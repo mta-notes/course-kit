@@ -47,7 +47,6 @@ const art = (name: string) => `
   <rect class="a-text" x="168" y="206" width="204" height="7" rx="3.5"/>
 
   <rect class="a-callout" x="40" y="228" width="332" height="64" rx="8"/>
-  <rect class="a-callout-edge" x="368" y="228" width="4" height="64" rx="2"/>
   <circle class="a-callout-icon" cx="350" cy="248" r="7"/>
   <text class="a-callout-title" x="336" y="253" direction="rtl" text-anchor="start">טיפ</text>
   <rect class="a-callout-text" x="84" y="268" width="270" height="7" rx="3.5"/>

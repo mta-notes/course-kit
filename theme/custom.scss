@@ -155,11 +155,23 @@ html {
 }
 
 body {
+  // אי אפשר לסמן ולהעתיק טקסט מהאתר, חוץ מקוד ושדות קלט (למטה). את ההעתקה
+  // עצמה (Ctrl+C, תפריט) חוסם גם הסקריפט ב-SiteFooter.
+  user-select: none;
+  -webkit-user-select: none;
   // עברית נקראת טוב יותר בגודל מעט גדול ובמרווח שורות רחב יותר מאנגלית:
   // לאותיות אין עולים ויורדים רבים, והניקוד (כשיש) צריך מקום.
   font-size: 1.0625rem;
   font-feature-settings: "kern" 1;
   font-kerning: normal;
+}
+
+pre,
+code,
+input,
+textarea {
+  user-select: text;
+  -webkit-user-select: text;
 }
 
 // "דילוג לתוכן": מחוץ למסך עד שמגיעים אליו ב-Tab.
@@ -1168,8 +1180,8 @@ blockquote,
   --color: var(--hd-callout-text);
   --border: rgba(var(--hd-callout), 0.25);
   --bg: rgba(var(--hd-callout), 0.07);
+  // גבול אחיד מכל הצדדים, בלי פס צבעוני עבה בצד אחד.
   border: 1px solid var(--border);
-  border-inline-start: 4px solid rgb(var(--hd-callout));
   border-radius: var(--hd-radius);
   padding-inline: 1rem;
 
@@ -1435,7 +1447,6 @@ blockquote,
     fill: rgba(var(--hd-cyan), 0.08);
     stroke: rgba(var(--hd-cyan), 0.25);
   }
-  & .a-callout-edge,
   & .a-callout-icon {
     fill: rgb(var(--hd-cyan));
   }
@@ -1777,7 +1788,7 @@ a.hd-card {
     color: var(--gray);
     font-weight: 500;
   }
-  // משמאל: "נערך על ידי …" והמתג.
+  // משמאל: המתג.
   & .hd-footer-end {
     flex: none;
     display: flex;

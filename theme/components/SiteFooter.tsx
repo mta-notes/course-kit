@@ -1,6 +1,5 @@
 // תחתית כל עמוד, שורה אחת לרוחב כל העמוד, בכל רוחב: מימין שם הקורס, משמאל
-// "נערך על ידי <editedBy>" ומתג מצב בהיר/כהה (אייקון בלבד). שם ארוך נחתך ב-…
-// ולא דוחף את הצד השמאלי לשורה שנייה.
+// מתג מצב בהיר/כהה (אייקון בלבד). שם ארוך נחתך ב-… ולא דוחף את המתג לשורה שנייה.
 //
 // המתג מצויר כאן, אבל מה שהוא עושה שייך ל-Quartz: הסקריפט של רכיב darkmode
 // (theme/site.ts מעביר אותו לכאן) מוצא כל אלמנט עם המחלקה darkmode, הופך את
@@ -12,8 +11,6 @@ import type { QuartzComponent, QuartzComponentConstructor } from "../../quartz/c
 interface Options {
   /** מימין: שם הקורס, מ-name שב-course.ts. */
   name: string
-  /** משמאל: "נערך על ידי <editedBy>". */
-  editedBy: string
   toggle?: QuartzComponent
 }
 
@@ -25,7 +22,6 @@ export default ((opts: Options) => {
         {opts.name}
       </p>
       <div class="hd-footer-end">
-        <span>נערך על ידי {opts.editedBy}</span>
         {Toggle && (
           <button type="button" class="darkmode hd-theme">
             <span class="hd-to-dark" title="מצב כהה">

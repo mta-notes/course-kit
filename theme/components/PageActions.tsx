@@ -14,6 +14,8 @@ interface Link {
 
 interface Options {
   repository: string
+  /** הכתובת של האתר בלי https://, לקישור לעמוד בתוך הדיווח על טעות. */
+  baseUrl: string
   branch: string
   contentDir: string
   place: "rail" | "end"
@@ -37,11 +39,18 @@ export default ((opts: Options) => {
     const repo = `https://github.com/${opts.repository}`
     const title = String(fileData.frontmatter?.title ?? "")
     const file = `${opts.contentDir}/${encodeURI(relativePath)}`
+    const slug = String(fileData.slug ?? "")
+    const page = `https://${opts.baseUrl}/${encodeURI(slug.replace(/(^|\/)index$/, "$1"))}`
+    // הדיווח נפתח עם קישור לעמוד ופתיח, והקורא ממשיך לכתוב מה מצא.
+    const report = new URLSearchParams({
+      title: `[טעות] ${title}: `,
+      body: `היי, נראה לי שמצאתי טעות בעמוד הזה:\n${page}\n\n`,
+    })
 
     const links: Link[] = [
       {
         text: "לדווח על טעות",
-        href: `${repo}/issues/new?title=${encodeURIComponent(`[טעות] ${title}: `)}`,
+        href: `${repo}/issues/new?${report.toString().replaceAll("+", "%20")}`,
         icon: "bug",
       },
       { text: "לערוך את העמוד", href: `${repo}/edit/${opts.branch}/${file}`, icon: "pencil" },

@@ -15,6 +15,7 @@ import ChapterPager from "./components/ChapterPager"
 import Exercises from "./components/Exercises"
 import HomeChapters from "./components/HomeChapters"
 import HomeHero from "./components/HomeHero"
+import NoCopy from "./components/NoCopy"
 import NotFound from "./components/NotFound"
 import PageActions from "./components/PageActions"
 import PageHeader from "./components/PageHeader"
@@ -42,8 +43,6 @@ export interface SiteOptions {
   hero: Options<typeof HomeHero>
   /** אופציונלי: איך נקראת הדרך חזרה בעמוד 404. ברירת מחדל: "לעמוד הבית". */
   notFound?: Omit<Options<typeof NotFound>, "repository">
-  /** אופציונלי: מי ערך את הסיכומים, בפוטר. ברירת מחדל: "ניב". */
-  footer?: { editedBy?: string }
 }
 
 export async function createSite(site: SiteOptions) {
@@ -69,13 +68,13 @@ export async function createSite(site: SiteOptions) {
   const [toggle] = base.defaults.footer ?? []
   const layout = await loadQuartzLayout({
     defaults: {
-      left: [SkipLink(), ...(base.defaults.left ?? []), ChapterNav()],
+      left: [SkipLink(), ...(base.defaults.left ?? []), ChapterNav(), NoCopy()],
       right: [
         TableOfContents(),
         // רק בעמודים שיש בהם exercises בראש הקובץ.
         Exercises(),
         ...(base.defaults.right ?? []).filter((component) => component.name !== "TableOfContents"),
-        PageActions({ repository, branch, contentDir, place: "rail" }),
+        PageActions({ repository, baseUrl, branch, contentDir, place: "rail" }),
       ],
       beforeBody: [HomeHero(site.hero), PageHeader(), ...(base.defaults.beforeBody ?? [])],
       afterBody: [
@@ -83,9 +82,9 @@ export async function createSite(site: SiteOptions) {
         ...(base.defaults.afterBody ?? []),
         ChapterPager(),
         // אותם קישורים מתחת למאמר, ברוחבים שאין בהם עמודה צדדית.
-        PageActions({ repository, branch, contentDir, place: "end" }),
+        PageActions({ repository, baseUrl, branch, contentDir, place: "end" }),
       ],
-      footer: [SiteFooter({ name, editedBy: site.footer?.editedBy ?? "ניב", toggle })],
+      footer: [SiteFooter({ name, toggle })],
     },
   })
 
