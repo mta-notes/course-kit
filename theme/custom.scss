@@ -943,84 +943,62 @@ h6 {
 }
 
 // ---------------------------------------------------------------- דוגמאות בעמוד
-// theme/components/Exercises.tsx: כפתור לכל דוגמה, ועוגן בלתי נראה בטקסט.
+// theme/components/Exercises.tsx: שורת טקסט לכל דוגמה, כמו בתוכן העניינים, שקופצת
+// לכותרת שלה בטקסט. בלי סימון לפי מיקום הגלילה.
 
 .hd-exercises {
   & > h3 {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
     margin: 0 0 0.6rem;
     font-size: 0.8rem;
     font-weight: 700;
     color: var(--gray);
   }
-  & .hd-exercises-count {
-    min-width: 1.3rem;
-    padding: 0 0.35rem;
-    border-radius: 999px;
-    background: var(--highlight);
-    color: var(--secondary);
-    font-size: 0.72rem;
-    line-height: 1.3rem;
-    text-align: center;
-  }
   & > ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
     list-style: none;
     margin: 0;
     padding: 0;
-    max-height: min(12rem, 26vh);
+    padding-inline-start: 0.9rem;
+    max-height: min(16rem, 32vh);
     overflow-y: auto;
+    overscroll-behavior: contain;
     scrollbar-width: thin;
+    font-size: 0.875rem;
   }
   & li {
-    margin: 0;
+    margin: 0.4rem 0;
+    line-height: 1.4;
+    &:first-child {
+      margin-top: 0;
+    }
+    &:last-child {
+      margin-bottom: 0;
+    }
   }
   & a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.1rem;
-    min-width: 2.1rem;
-    height: 2.1rem;
-    padding: 0 0.45rem;
-    border: 1px solid var(--lightgray);
-    border-radius: var(--hd-radius-small, 6px);
-    background: var(--hd-surface, transparent);
     color: var(--darkgray);
-    font-size: 0.85rem;
-    font-weight: 600;
-    font-variant-numeric: tabular-nums;
-    transition:
-      color 0.15s var(--hd-ease),
-      border-color 0.15s var(--hd-ease),
-      background-color 0.15s var(--hd-ease);
+    font-weight: 400;
+    border-radius: 4px;
+    transition: color 0.15s var(--hd-ease);
     &:hover {
-      border-color: var(--secondary);
       color: var(--secondary);
     }
     &.is-continued {
-      border-style: dashed;
       color: var(--gray);
-      & > span {
-        font-size: 0.7rem;
+      &:hover {
+        color: var(--secondary);
       }
-    }
-    &.current {
-      border-color: var(--secondary);
-      background: var(--secondary);
-      color: var(--light);
     }
   }
 }
 
+// הכותרת של הדוגמה בטקסט, שהשורה קופצת אליה: קצת מרווח מעליה כשקופצים.
+.hd-exercise,
+.hd-exercise-anchor {
+  scroll-margin-top: 1.5rem;
+}
 .hd-exercise-anchor {
   display: block;
   height: 0;
-  scroll-margin-top: 1.5rem;
 }
 
 // ---------------------------------------------------------------- קוד
