@@ -3,3 +3,4 @@
 mta-notes/computer-architecture
 mta-notes/statistics
 mta-notes/kaplat
+mta-notes/java
