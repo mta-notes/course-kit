@@ -2,3 +2,4 @@
 # ריפו אחד בכל שורה, owner/name. שורה שמתחילה ב-# היא הערה.
 mta-notes/computer-architecture
 mta-notes/statistics
+mta-notes/kaplat
