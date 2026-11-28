@@ -12,6 +12,7 @@
 import { loadQuartzConfig, loadQuartzLayout } from "../quartz/plugins/loader/config-loader"
 import ChapterNav from "./components/ChapterNav"
 import ChapterPager from "./components/ChapterPager"
+import Exercises from "./components/Exercises"
 import HomeChapters from "./components/HomeChapters"
 import HomeHero from "./components/HomeHero"
 import NotFound from "./components/NotFound"
@@ -71,6 +72,8 @@ export async function createSite(site: SiteOptions) {
       left: [SkipLink(), ...(base.defaults.left ?? []), ChapterNav()],
       right: [
         TableOfContents(),
+        // רק בעמודים שיש בהם exercises בראש הקובץ.
+        Exercises(),
         ...(base.defaults.right ?? []).filter((component) => component.name !== "TableOfContents"),
         PageActions({ repository, branch, contentDir, place: "rail" }),
       ],

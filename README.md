@@ -98,7 +98,7 @@ gh repo create mta-notes/algorithms --public --source . --push
 | `quartz.config.yaml` | ההגדרות המשותפות של Quartz: `locale: he-IL`, צבעים, גופנים, תוספים. |
 | `theme/site.ts` | `createSite`: מציב את `name` ואת `baseUrl` בהגדרות, ובונה את הפריסה. |
 | `theme/custom.scss` | כל העיצוב, במאפיינים לוגיים (`inline-start` במקום `left`). |
-| `theme/components/` | הרכיבים: רשימת פרקים ומגירה, ראש עמוד, תוכן עניינים, פרק קודם/הבא, קישורי העמוד, פוטר, 404. |
+| `theme/components/` | הרכיבים: רשימת פרקים ומגירה, ראש עמוד, תוכן עניינים, דוגמאות בעמוד (לעמודים שיש בהם `exercises` בראש הקובץ), פרק קודם/הבא, קישורי העמוד, פוטר, 404. |
 | `theme/transforms/` | עיבוד העמודים: כיוון לפסקאות באנגלית, כותרות הערה בעברית, עוגנים נגישים. |
 | `theme/static/` | גופנים (Heebo, JetBrains Mono), לוגו ואייקון. |
 | `scripts/assemble.mjs` | מרכיב קורס בתוך Quartz: הבסיס, ואחריו `course.ts`, `content/` ו-`overrides/` של הקורס. |
