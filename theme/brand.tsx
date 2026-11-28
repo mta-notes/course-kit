@@ -8,27 +8,28 @@
 //
 // האייקון: כותבים את quartz/static/logo.svg, שהוא גם הלוגו בראש האתר (custom.scss)
 // וגם האייקון בלשונית של הדפדפן (<link rel="icon"> שנוסף כאן, אחרי זה של Quartz,
-// ולכן גובר). שלוש צורות:
-//   - אמוג'י ("📊"): האמוג'י עצמו, בלי רקע;
-//   - אות או שתיים ("ס", "DB"): בלבן, על אריח בצבע האתר;
+// ולכן גובר), ואת icon.png ממנו (בשביל favicon.ico). שתי צורות:
+//   - שם של אייקון מ-Lucide (https://lucide.dev/icons), למשל "chart-column":
+//     מצויר בלבן על אריח בצבע האתר. הבנייה מורידה רק את האייקון הזה, בגרסה
+//     הקבועה שב-LUCIDE_VERSION, ושומרת עותק ב-quartz/.hd-icons/;
 //   - נתיב לתמונה בריפו של הקורס ("icon.svg", "icon.png"): התמונה כמו שהיא.
 // בלי icon, הלוגו של הבסיס (הנוצה), צבוע בצבע האתר אם יש color.
-//
-// icon.png (בשביל favicon.ico ודפדפנים ישנים) נוצר מהלוגו עם sharp, חוץ מבאייקון
-// של טקסט: sharp לא מצייר אמוג'י ועברית נכון, ולכן אז אין icon.png בכלל, תוסף
-// ה-favicon של Quartz (שממיר אותו ל-favicon.ico) כבוי, והדפדפן משתמש ב-SVG.
 //
 // Quartz רץ מתוך תיקיית quartz/ של הקורס (ראו scripts/build.sh), ולכן הנתיבים כאן
 // יחסיים אליה: הקבצים הסטטיים ב-quartz/static, והקורס עצמו ב-../
 
-import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { extname, join, resolve } from "node:path"
 import type { QuartzTransformerPluginInstance } from "../quartz/plugins/types"
 import type { QuartzPluginData } from "../quartz/plugins/vfile"
 import { pathToRoot, type FullSlug } from "../quartz/util/path"
 
 const STATIC = resolve("quartz", "static")
+const ICON_CACHE = resolve(".hd-icons")
 const COURSE = resolve("..")
+
+/** גרסת Lucide שממנה האייקונים נלקחים. אותה גרסה בכל הקורסים ובכל בנייה. */
+const LUCIDE_VERSION = "1.72.0"
 
 // ---------------------------------------------------------------- צבעים
 
@@ -106,8 +107,28 @@ const QUILL = `<g fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="
     <path d="M29 35 C21 37 19 42 20 48"/>
   </g>`
 
-// הגופן כאן הוא של המערכת: SVG שמוצג כתמונה לא טוען את הגופנים של האתר.
-const FONT = `"Segoe UI", "Arial Hebrew", "Noto Sans Hebrew", system-ui, sans-serif`
+// הצורות שבתוך האייקון, בלי תגית ה-<svg> שעוטפת אותן.
+async function lucide(name: string) {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(name)) {
+    throw new Error(`icon ב-course.ts: "${name}" הוא לא שם של אייקון מ-Lucide (למשל "chart-column") וגם לא קובץ.`)
+  }
+  const cached = join(ICON_CACHE, `${LUCIDE_VERSION}-${name}.svg`)
+  let svg = existsSync(cached) ? readFileSync(cached, "utf8") : undefined
+  if (!svg) {
+    const url = `https://cdn.jsdelivr.net/npm/lucide-static@${LUCIDE_VERSION}/icons/${name}.svg`
+    const response = await fetch(url)
+    if (response.status === 404) {
+      throw new Error(`icon ב-course.ts: אין ב-Lucide אייקון בשם "${name}". השמות ב-https://lucide.dev/icons`)
+    }
+    if (!response.ok) throw new Error(`לא הצלחתי להוריד את האייקון ${name} מ-${url} (${response.status}).`)
+    svg = await response.text()
+    mkdirSync(ICON_CACHE, { recursive: true })
+    writeFileSync(cached, svg)
+  }
+  const inner = /<svg[^>]*>([\s\S]*)<\/svg>/.exec(svg)?.[1]
+  if (!inner) throw new Error(`האייקון ${name} מ-Lucide לא נראה כמו SVG.`)
+  return inner.trim()
+}
 
 const IMAGE_TYPES: Record<string, string> = {
   ".svg": "image/svg+xml",
@@ -117,49 +138,46 @@ const IMAGE_TYPES: Record<string, string> = {
   ".webp": "image/webp",
 }
 
-/** כותב את logo.svg ו-icon.png לפי icon ו-color. מחזיר false אם אין icon.png. */
+/** כותב את logo.svg ואת icon.png לפי icon ו-color. בלי שניהם, הקבצים של הבסיס נשארים. */
 export async function writeBrandIcon(name: string, icon: string | undefined, color: RGB | undefined) {
-  if (!icon && !color) return true
+  if (!icon && !color) return
   const purple: RGB = [76, 69, 201]
   const rgb = color ?? purple
-  const logo = join(STATIC, "logo.svg")
-  const png = join(STATIC, "icon.png")
-  const sharp = (await import("sharp")).default
-  let raster: Buffer | undefined
+  let logo: Buffer
 
   const type = icon ? IMAGE_TYPES[extname(icon).toLowerCase()] : undefined
   if (icon && type) {
     const file = resolve(COURSE, icon)
     if (!existsSync(file)) throw new Error(`icon ב-course.ts: אין קובץ ${icon} בריפו של הקורס.`)
     const data = readFileSync(file)
-    raster = data
-    writeFileSync(
-      logo,
+    writeFileSync(join(STATIC, "icon.png"), await raster(data))
+    logo =
       type === "image/svg+xml"
         ? data
-        : `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><image href="data:${type};base64,${data.toString("base64")}" width="64" height="64" preserveAspectRatio="xMidYMid meet"/></svg>\n`,
-    )
-  } else if (icon && /\p{Extended_Pictographic}/u.test(icon)) {
-    writeFileSync(
-      logo,
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="${escapeXml(name)}"><text x="32" y="34" font-size="52" text-anchor="middle" dominant-baseline="central">${escapeXml(icon)}</text></svg>\n`,
-    )
+        : Buffer.from(
+            `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><image href="data:${type};base64,${data.toString("base64")}" width="64" height="64" preserveAspectRatio="xMidYMid meet"/></svg>\n`,
+          )
   } else if (icon) {
-    const size = [...icon].length > 1 ? 28 : 38
-    const text = `<text x="32" y="34" font-family='${FONT}' font-size="${size}" font-weight="800" fill="#ffffff" text-anchor="middle" dominant-baseline="central">${escapeXml(icon)}</text>`
-    writeFileSync(logo, tile(rgb, text, name))
+    // 24 יחידות של Lucide, מוגדלות פי 1.5 וממורכזות באריח של 64.
+    const shapes = `<!-- ${icon} מ-Lucide v${LUCIDE_VERSION}, ISC License -->
+  <g transform="translate(14 14) scale(1.5)" fill="none" stroke="#ffffff" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+    ${await lucide(icon)}
+  </g>`
+    logo = Buffer.from(tile(rgb, shapes, name))
   } else {
-    const svg = tile(rgb, QUILL, name)
-    writeFileSync(logo, svg)
-    raster = Buffer.from(svg)
+    logo = Buffer.from(tile(rgb, QUILL, name))
   }
 
-  if (raster) {
-    await sharp(raster, { density: 300 }).resize(192, 192, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toFile(png)
-    return true
-  }
-  rmSync(png, { force: true })
-  return false
+  writeFileSync(join(STATIC, "logo.svg"), logo)
+  if (!type) writeFileSync(join(STATIC, "icon.png"), await raster(logo))
+}
+
+async function raster(image: Buffer) {
+  const sharp = (await import("sharp")).default
+  return sharp(image, { density: 300 })
+    .resize(192, 192, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } })
+    .png()
+    .toBuffer()
 }
 
 /** <link rel="icon"> ל-logo.svg, אחרי זה של Quartz (icon.png), ולכן הדפדפן בוחר בו. */

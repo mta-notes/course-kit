@@ -9,9 +9,9 @@ const site = await createSite({
   name: "__NAME__",
   repository,
   baseUrl: "__BASEURL__",
-  // אופציונלי: האייקון (בלשונית ובראש האתר) והצבע המרכזי. אמוג'י, אות ("ס") או
-  // קובץ בריפו ("icon.svg"); צבע כ-"#rrggbb".
-  // icon: "📘",
+  // אופציונלי: האייקון (בלשונית ובראש האתר) והצבע המרכזי. אייקון: שם מ-
+  // https://lucide.dev/icons או קובץ בריפו ("icon.svg"); צבע כ-"#rrggbb".
+  // icon: "book-open",
   // color: "#0f766e",
 
   hero: {

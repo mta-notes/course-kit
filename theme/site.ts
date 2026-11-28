@@ -46,8 +46,8 @@ export interface SiteOptions {
   notFound?: Omit<Options<typeof NotFound>, "repository">
   /**
    * אופציונלי: האייקון של האתר, בלשונית של הדפדפן ובראש האתר. אחד מאלה:
-   *   - אמוג'י: "📊"
-   *   - אות או שתיים, בלבן על אריח בצבע האתר: "ס"
+   *   - שם של אייקון מ-Lucide (https://lucide.dev/icons), בלבן על אריח בצבע
+   *     האתר: "chart-column", "cpu", "sigma"
    *   - נתיב לתמונה בריפו של הקורס: "icon.svg" או "icon.png" (ריבועית)
    * ברירת מחדל: הנוצה של הבסיס, בצבע האתר.
    */
@@ -77,9 +77,7 @@ export async function createSite(site: SiteOptions) {
     Object.assign(colors.lightMode, brand.lightMode)
     Object.assign(colors.darkMode, brand.darkMode)
   }
-  if (!(await writeBrandIcon(name, site.icon, brand?.base))) {
-    config.plugins.emitters = config.plugins.emitters.filter((emitter) => emitter.name !== "Favicon")
-  }
+  await writeBrandIcon(name, site.icon, brand?.base)
 
   // עמוד 404 משלנו, במקום הכותרת הריקה של Quartz.
   const notFound = config.plugins.pageTypes?.find((pageType) => pageType.name === "404")
