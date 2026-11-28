@@ -91,9 +91,10 @@
   --hd-shadow-hover: 0 2px 4px rgb(27 28 40 / 0.08), 0 10px 28px rgb(27 28 40 / 0.1);
   --hd-button-text: #ffffff;
   --hd-surface: #ffffff;
-  --hd-band-from: #efeefe;
-  --hd-band-to: #f7f6ff;
-  --hd-band-number: rgb(76 69 201 / 0.13);
+  // הגוונים האלה נגזרים מ-secondary, כדי שצבע אחר לאתר (color ב-course.ts) יגיע גם אליהם.
+  --hd-band-from: color-mix(in srgb, var(--secondary) 7%, var(--light));
+  --hd-band-to: color-mix(in srgb, var(--secondary) 3%, var(--light));
+  --hd-band-number: color-mix(in srgb, var(--secondary) 13%, transparent);
 
   // צבעי ההערות (callouts), "r, g, b", וגוון כהה מספיק לטקסט (4.5:1).
   --hd-red: 220, 53, 69;
@@ -119,9 +120,9 @@
   --hd-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.35), 0 10px 28px rgb(0 0 0 / 0.35);
   --hd-button-text: #15161c;
   --hd-surface: #1c1d25;
-  --hd-band-from: #22213a;
-  --hd-band-to: #1b1b28;
-  --hd-band-number: rgb(167 163 255 / 0.14);
+  --hd-band-from: color-mix(in srgb, var(--secondary) 10%, var(--light));
+  --hd-band-to: color-mix(in srgb, var(--secondary) 4%, var(--light));
+  --hd-band-number: color-mix(in srgb, var(--secondary) 14%, transparent);
 
   --hd-red: 248, 81, 99;
   --hd-red-text: #ff7b8a;
@@ -431,7 +432,7 @@ h6 {
     align-items: center;
     gap: 0.6rem;
     color: var(--dark);
-    // הלוגו: אות א' באריח, מ-theme/static/logo.svg.
+    // הלוגו: theme/static/logo.svg, או מה ש-icon ב-course.ts כתב במקומו (theme/brand.tsx).
     &::before {
       content: "";
       flex: none;
@@ -621,11 +622,6 @@ h6 {
       background-color: var(--highlight);
       color: var(--secondary);
       font-weight: 600;
-      // פס דק בצד ההתחלה (ימין) מסמן את העמוד הנוכחי.
-      box-shadow: inset -3px 0 0 var(--secondary);
-      [dir="ltr"] & {
-        box-shadow: inset 3px 0 0 var(--secondary);
-      }
       & .hd-nav-number {
         color: var(--secondary);
       }
@@ -1270,7 +1266,7 @@ blockquote,
 // ---------------------------------------------------------------- עמוד הבית
 
 .hd-hero {
-  --hd-hero-glow: rgb(76 69 201 / 0.16);
+  --hd-hero-glow: color-mix(in srgb, var(--secondary) 16%, transparent);
   position: relative;
   overflow: hidden;
   display: grid;
@@ -1284,9 +1280,6 @@ blockquote,
     radial-gradient(ellipse at 15% 0%, var(--hd-hero-glow), transparent 60%),
     linear-gradient(to bottom, var(--hd-band-from), var(--hd-band-to));
   outline: none;
-  :root[saved-theme="dark"] & {
-    --hd-hero-glow: rgb(167 163 255 / 0.16);
-  }
   @media all and ($mobile) {
     padding: 1.75rem 1.25rem 0;
   }

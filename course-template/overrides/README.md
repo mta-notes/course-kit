@@ -9,11 +9,13 @@
 | `config.yaml` | מתמזג לתוך `quartz.config.yaml` של הבסיס. `plugins` ממוזג לפי `source`. |
 | `static/` | קבצים שמחליפים את אלה של הבסיס באותו שם, למשל `logo.svg` או `icon.png`. |
 
-דוגמה ל-`custom.scss`, צבע מבטא אחר:
+את האייקון והצבע המרכזי לא צריך לשנות כאן: `icon` ו-`color` ב-`course.ts`.
+
+דוגמה ל-`custom.scss`, כותרות בצבע אחר:
 
 ```scss
-:root:root {
-  --secondary: #0f766e;
+article h2 {
+  color: var(--tertiary);
 }
 ```
 

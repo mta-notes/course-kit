@@ -9,6 +9,10 @@ const site = await createSite({
   name: "__NAME__",
   repository,
   baseUrl: "__BASEURL__",
+  // אופציונלי: האייקון (בלשונית ובראש האתר) והצבע המרכזי. אמוג'י, אות ("ס") או
+  // קובץ בריפו ("icon.svg"); צבע כ-"#rrggbb".
+  // icon: "📘",
+  // color: "#0f766e",
 
   hero: {
     eyebrow: "סיכומי הקורס",

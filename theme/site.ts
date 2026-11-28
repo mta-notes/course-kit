@@ -10,6 +10,7 @@
 // הם הנתיבים שבתוכה.
 
 import { loadQuartzConfig, loadQuartzLayout } from "../quartz/plugins/loader/config-loader"
+import { BrandIconLink, brandColors, writeBrandIcon } from "./brand"
 import ChapterNav from "./components/ChapterNav"
 import ChapterPager from "./components/ChapterPager"
 import Exercises from "./components/Exercises"
@@ -43,6 +44,20 @@ export interface SiteOptions {
   hero: Options<typeof HomeHero>
   /** אופציונלי: איך נקראת הדרך חזרה בעמוד 404. ברירת מחדל: "לעמוד הבית". */
   notFound?: Omit<Options<typeof NotFound>, "repository">
+  /**
+   * אופציונלי: האייקון של האתר, בלשונית של הדפדפן ובראש האתר. אחד מאלה:
+   *   - אמוג'י: "📊"
+   *   - אות או שתיים, בלבן על אריח בצבע האתר: "ס"
+   *   - נתיב לתמונה בריפו של הקורס: "icon.svg" או "icon.png" (ריבועית)
+   * ברירת מחדל: הנוצה של הבסיס, בצבע האתר.
+   */
+  icon?: string
+  /**
+   * אופציונלי: הצבע המרכזי של האתר (קישורים, כפתורים, סימונים, האריח של האייקון),
+   * כ-"#rrggbb". הגוון למצב כהה מחושב ממנו, וצבע בהיר מדי מוכהה עד שהוא קריא.
+   * ברירת מחדל: הסגול של הבסיס.
+   */
+  color?: string
 }
 
 export async function createSite(site: SiteOptions) {
@@ -53,7 +68,18 @@ export async function createSite(site: SiteOptions) {
   config.configuration.pageTitle = name
   config.configuration.pageTitleSuffix = ` | ${name}`
   config.configuration.baseUrl = baseUrl
-  config.plugins.transformers.push(CalloutTitles(), BidiDirection(), HeadingAnchors(), FontPreload())
+  config.plugins.transformers.push(CalloutTitles(), BidiDirection(), HeadingAnchors(), FontPreload(), BrandIconLink(baseUrl))
+
+  // הצבע והאייקון של הקורס (theme/brand.tsx).
+  const colors = config.configuration.theme.colors
+  const brand = site.color ? brandColors(site.color, colors.lightMode.light, colors.darkMode.light) : undefined
+  if (brand) {
+    Object.assign(colors.lightMode, brand.lightMode)
+    Object.assign(colors.darkMode, brand.darkMode)
+  }
+  if (!(await writeBrandIcon(name, site.icon, brand?.base))) {
+    config.plugins.emitters = config.plugins.emitters.filter((emitter) => emitter.name !== "Favicon")
+  }
 
   // עמוד 404 משלנו, במקום הכותרת הריקה של Quartz.
   const notFound = config.plugins.pageTypes?.find((pageType) => pageType.name === "404")
