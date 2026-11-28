@@ -44,7 +44,7 @@ export default ((opts: Options) => {
     // הדיווח נפתח עם קישור לעמוד ופתיח, והקורא ממשיך לכתוב מה מצא.
     const report = new URLSearchParams({
       title: `[טעות] ${title}: `,
-      body: `היי, נראה לי שמצאתי טעות בעמוד הזה:\n${page}\n\n`,
+      body: `היי, נראה לי שמצאתי טעות בעמוד הזה:\n${page}\n\nהטעות היא `,
     })
 
     const links: Link[] = [
