@@ -6,8 +6,11 @@
 
 - [algorithms](https://github.com/mta-notes/algorithms)
 - [computer-architecture](https://github.com/mta-notes/computer-architecture)
+- [deep-learning](https://github.com/mta-notes/deep-learning)
 - [java](https://github.com/mta-notes/java)
 - [kaplat](https://github.com/mta-notes/kaplat)
 - [statistics](https://github.com/mta-notes/statistics)
+
+איך הכול בנוי, איך עורכים ואיך פותחים קורס חדש: [GUIDE.md](GUIDE.md).
 
 </div>
