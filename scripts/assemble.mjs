@@ -1,11 +1,11 @@
 // מרכיב אתר של קורס בתוך תיקיית Quartz, משני שורשים:
 //   - הבסיס (הריפו הזה): theme/, quartz.config.yaml, quartz-version.txt;
 //   - הקורס: course.ts, content/ ו-overrides/ (אופציונלי).
-// בריפו הבסיס שני השורשים הם אותה תיקייה (אתר ההדגמה). dev.sh, build.sh ותהליך
-// הפרסום ב-GitHub Actions מריצים אותו, כך שכולם בונים בדיוק אותו דבר.
+// dev.sh, build.sh ותהליך הפרסום ב-GitHub Actions של כל קורס מריצים אותו, כך
+// שכולם בונים בדיוק אותו דבר.
 //
-// שימוש: node scripts/assemble.mjs [שורש הקורס] [תיקיית Quartz]
-//   ברירות מחדל: שורש הקורס הוא ריפו הבסיס, ותיקיית Quartz היא <קורס>/quartz.
+// שימוש: node scripts/assemble.mjs <שורש הקורס> [תיקיית Quartz]
+//   ברירת מחדל: תיקיית Quartz היא <קורס>/quartz.
 //
 // מה הוא עושה, לפי הסדר:
 //   1. מעתיק את theme/ של הבסיס ל-<Quartz>/theme (הרכיבים מייבאים ממנה), ואת
