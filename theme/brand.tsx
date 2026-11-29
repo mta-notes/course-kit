@@ -150,7 +150,7 @@ export async function writeBrandIcon(name: string, icon: string | undefined, col
     const file = resolve(COURSE, icon)
     if (!existsSync(file)) throw new Error(`icon ב-course.ts: אין קובץ ${icon} בריפו של הקורס.`)
     const data = readFileSync(file)
-    writeFileSync(join(STATIC, "icon.png"), await raster(data))
+    writeIfChanged(join(STATIC, "icon.png"), await raster(data))
     logo =
       type === "image/svg+xml"
         ? data
@@ -168,8 +168,16 @@ export async function writeBrandIcon(name: string, icon: string | undefined, col
     logo = Buffer.from(tile(rgb, QUILL, name))
   }
 
-  writeFileSync(join(STATIC, "logo.svg"), logo)
-  if (!type) writeFileSync(join(STATIC, "icon.png"), await raster(logo))
+  writeIfChanged(join(STATIC, "logo.svg"), logo)
+  if (!type) writeIfChanged(join(STATIC, "icon.png"), await raster(logo))
+}
+
+// כותב רק כשהתוכן השתנה. dev.sh עוקב אחרי quartz/static, וכל כתיבה שם (גם של
+// אותו קובץ בדיוק) נראית לו כשינוי בקוד: הוא בונה מחדש, הבנייה כותבת שוב, וכן
+// הלאה בלי סוף, עד ששתי בניות מתנגשות ונופלות.
+function writeIfChanged(file: string, data: Buffer) {
+  if (existsSync(file) && readFileSync(file).equals(data)) return
+  writeFileSync(file, data)
 }
 
 async function raster(image: Buffer) {
