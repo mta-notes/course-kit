@@ -1,8 +1,13 @@
-# בכל push ל-main של הבסיס: מריץ את deploy.yml בכל ריפו שרשום ב-courses.txt,
-# כדי ששינוי עיצוב יגיע לכל הקורסים מיד ולא רק בפעם הבאה שהם נבנים.
+# בכל push ל-main של הבסיס: מריץ את deploy.yml בכל קורס, כדי ששינוי עיצוב יגיע
+# לכל האתרים מיד ולא רק בפעם הבאה שהם נבנים.
 #
-# צריך secret בשם COURSES_TOKEN: טוקן fine-grained של mta-notes, על ריפואי הקורסים
-# בלבד, עם Repository permissions ← Actions: Read and write. בלעדיו הג'וב מדלג בשקט.
+# קורס הוא כל ריפו בארגון שיש בו .github/workflows/deploy.yml. אין רשימה לתחזק:
+# קורס חדש נכנס לבד.
+#
+# ההרשאה להריץ workflows בריפואים אחרים באה מהאפליקציה mta-notes-rebuild
+# (GitHub App של הארגון, מותקנת על All repositories, עם הרשאה אחת: Actions:
+# Read and write). בכל ריצה היא נותנת טוקן שתקף לשעה. המפתח שלה שמור ב-secret
+# בשם COURSES_APP_KEY. בלעדיו, או אם קורס לא נבנה, הריצה נכשלת באדום.
 name: Rebuild courses
 
 on:
@@ -17,16 +22,36 @@ jobs:
   rebuild:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - name: Token from the mta-notes-rebuild app
+        id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          # ה-Client ID של mta-notes-rebuild (App ID 5981854). לא סוד.
+          client-id: Iv23lisEjqPYKYiybw9i
+          private-key: ${{ secrets.COURSES_APP_KEY }}
+          owner: mta-notes
+          permission-actions: write
+
       - name: Run deploy.yml in every course
         env:
-          GH_TOKEN: ${{ secrets.COURSES_TOKEN }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
         run: |
-          if [[ -z "$GH_TOKEN" ]]; then
-            echo "אין COURSES_TOKEN; מדלג."
-            exit 0
-          fi
-          grep -v '^\s*\(#\|$\)' courses.txt | while read -r repo; do
-            echo "בונה מחדש את $repo"
-            gh workflow run deploy.yml -R "$repo" || echo "::warning::לא הצלחתי להריץ את deploy.yml ב-$repo"
+          failed=0
+          started=0
+          repos="$(gh api /installation/repositories --paginate --jq '.repositories[] | select(.archived | not) | .full_name' | sort)"
+          for repo in $repos; do
+            # רק ריפו של קורס: יש בו deploy.yml.
+            gh api "repos/$repo/actions/workflows/deploy.yml" --silent 2>/dev/null || continue
+            if gh workflow run deploy.yml -R "$repo"; then
+              echo "בונה מחדש את $repo"
+              started=$((started + 1))
+            else
+              echo "::error::לא הצלחתי להריץ את deploy.yml ב-$repo"
+              failed=1
+            fi
           done
+          if [[ "$started" -eq 0 ]]; then
+            echo "::error::לא נמצא אף קורס. האפליקציה mta-notes-rebuild מותקנת על All repositories?"
+            exit 1
+          fi
+          exit "$failed"

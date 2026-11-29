@@ -38,7 +38,7 @@
 3. `scripts/assemble.mjs` מעתיק לתוכו את `theme/`, את `course.ts` (בתור `quartz.ts`), את `quartz.config.yaml` ממוזג עם `overrides/config.yaml`, את `custom.scss` של הבסיס ואחריו של הקורס, ואת הקבצים הסטטיים.
 4. Quartz בונה את `content/` אל `public/`.
 
-בכל push ל-main של הבסיס, `.github/workflows/rebuild-courses.yml` מריץ את `deploy.yml` בכל ריפו שרשום ב-`courses.txt`. זה דורש secret בשם `COURSES_TOKEN` בבסיס: טוקן fine-grained של mta-notes, על ריפואי הקורסים בלבד, עם Actions: Read and write. בלעדיו הקורסים מתעדכנים רק ב-push הבא שלהם.
+בכל push ל-main של הבסיס, `.github/workflows/rebuild-courses.yml` מריץ את `deploy.yml` בכל קורס, כלומר בכל ריפו בארגון שיש בו `deploy.yml`. אין רשימה לתחזק. ההרשאה באה מהאפליקציה **mta-notes-rebuild**: GitHub App של הארגון (App ID 5981854), מותקנת על All repositories, עם הרשאה אחת בלבד, Actions: Read and write. המפתח שלה שמור בבסיס ב-secret בשם `COURSES_APP_KEY`, והיא נותנת לכל ריצה טוקן שתקף לשעה. אם משהו לא בסדר (המפתח חסר, האפליקציה לא מותקנת, קורס לא נבנה), הריצה נכשלת באדום ב-Actions של הבסיס. כדי להחליף מפתח: בהגדרות של mta-notes ← Developer settings ← GitHub Apps ← mta-notes-rebuild ← Edit, בתחתית העמוד Generate a private key, ואז `gh secret set COURSES_APP_KEY -R mta-notes/quartz-hebrew < <הקובץ>.pem`.
 
 ## לכתוב תוכן
 
@@ -105,7 +105,7 @@ scripts/new-course.sh mta-notes/<שם> "<שם הקורס>" ../<שם>
 1. ב-`course.ts`: אייקון, צבע וטקסטים של עמוד הבית. ב-`content/`: הפרקים.
 2. `git init -b main`, commit, ו-`gh repo create mta-notes/<שם> --public --source . --push`.
 3. ב-GitHub של הריפו: Settings ← Pages ← Source: **GitHub Actions**.
-4. בבסיס: להוסיף את הריפו ל-`courses.txt` ולרשימה ב-`README.md`, ולהוסיף אותו לטוקן `COURSES_TOKEN` (ב-GitHub: Settings ← Developer settings ← Fine-grained tokens ← Repository access). בלי זה הקורס לא ייבנה מחדש כשהבסיס משתנה.
+4. בבסיס: להוסיף את הריפו לרשימה ב-`README.md`. לבנייה מחדש כשהבסיס משתנה לא צריך לעשות כלום: הקורס נכנס אליה לבד, כי יש בו `deploy.yml` והאפליקציה מותקנת על כל הריפואים.
 5. אם התוכן בא מ-Obsidian: להעתיק `scripts/import-notes.mjs` מקורס דומה ולהתאים אותו.
 
 ## מה משנים איפה
