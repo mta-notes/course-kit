@@ -40,8 +40,10 @@ jobs:
           started=0
           repos="$(gh api /installation/repositories --paginate --jq '.repositories[] | select(.archived | not) | .full_name' | sort)"
           for repo in $repos; do
-            # רק ריפו של קורס: יש בו deploy.yml.
-            gh api "repos/$repo/actions/workflows/deploy.yml" --silent 2>/dev/null || continue
+            # רק ריפו של קורס: יש בו deploy.yml פעיל. (GitHub זוכר גם workflow שהקובץ
+            # שלו נמחק, עם state: deleted, כמו deploy.yml הישן של אתר ההדגמה בבסיס.)
+            state="$(gh api "repos/$repo/actions/workflows/deploy.yml" --jq .state 2>/dev/null || true)"
+            [[ "$state" == "active" ]] || continue
             if gh workflow run deploy.yml -R "$repo"; then
               echo "בונה מחדש את $repo"
               started=$((started + 1))
