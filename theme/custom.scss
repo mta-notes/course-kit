@@ -1251,7 +1251,7 @@ blockquote,
   grid-template-columns: minmax(0, 1fr);
   gap: 2rem;
   margin-top: 0.5rem;
-  padding: 2.5rem 2rem 0;
+  padding: 2.5rem 2rem 2.75rem;
   border-radius: 20px;
   border: 1px solid color-mix(in srgb, var(--secondary) 20%, var(--lightgray));
   background:
@@ -1259,7 +1259,7 @@ blockquote,
     linear-gradient(to bottom, var(--hd-band-from), var(--hd-band-to));
   outline: none;
   @media all and ($mobile) {
-    padding: 1.75rem 1.25rem 0;
+    padding: 1.75rem 1.25rem 2rem;
   }
 }
 
@@ -1320,132 +1320,6 @@ blockquote,
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1.6rem;
-}
-
-// התמונה נחתכת בתחתית החלון, כך שקצה הלוח חותך אותו והוא נראה כאילו עולה ממנו.
-.hd-hero-picture {
-  margin-inline: auto;
-  width: min(100%, 34rem);
-  margin-bottom: -1px;
-}
-.hd-hero-art {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 12px 30px rgb(27 28 40 / 0.12));
-
-  & text {
-    font-family: var(--bodyFont);
-  }
-  & .a-window {
-    fill: var(--light);
-    stroke: color-mix(in srgb, var(--secondary) 22%, var(--lightgray));
-  }
-  & .a-rule {
-    stroke: var(--lightgray);
-  }
-  & .a-dot-1 {
-    fill: #ff5f57;
-  }
-  & .a-dot-2 {
-    fill: #febc2e;
-  }
-  & .a-dot-3 {
-    fill: #28c840;
-  }
-  & .a-address {
-    fill: var(--highlight);
-  }
-  & .a-url {
-    fill: var(--gray);
-    font: 10px var(--codeFont);
-  }
-  & .a-panel {
-    fill: color-mix(in srgb, var(--secondary) 4%, var(--light));
-  }
-  & .a-logo {
-    fill: var(--secondary);
-  }
-  & .a-logo-letter {
-    fill: var(--light);
-    font-size: 12px;
-    font-weight: 800;
-  }
-  & .a-site {
-    fill: var(--dark);
-    font-size: 12px;
-    font-weight: 800;
-  }
-  & .a-search {
-    fill: var(--light);
-    stroke: var(--lightgray);
-  }
-  & .a-group {
-    fill: var(--dark);
-    font-size: 10px;
-    font-weight: 700;
-  }
-  & .a-num {
-    fill: var(--gray);
-    font: 9px var(--codeFont);
-  }
-  & .a-num-on {
-    fill: var(--secondary);
-  }
-  & .a-current {
-    fill: var(--highlight);
-  }
-  & .a-line {
-    fill: var(--lightgray);
-  }
-  & .a-line-on {
-    fill: color-mix(in srgb, var(--secondary) 55%, var(--light));
-  }
-  & .a-eyebrow {
-    fill: var(--secondary);
-    font-size: 11px;
-    font-weight: 700;
-  }
-  & .a-title {
-    fill: var(--dark);
-    font-size: 24px;
-    font-weight: 800;
-  }
-  & .a-text {
-    fill: var(--lightgray);
-  }
-  & .a-callout {
-    fill: rgba(var(--hd-cyan), 0.08);
-    stroke: rgba(var(--hd-cyan), 0.25);
-  }
-  & .a-callout-icon {
-    fill: rgb(var(--hd-cyan));
-  }
-  & .a-callout-title {
-    fill: var(--hd-cyan-text);
-    font-size: 12px;
-    font-weight: 700;
-  }
-  & .a-callout-text {
-    fill: rgba(var(--hd-cyan), 0.25);
-  }
-  & .a-code {
-    fill: var(--hd-surface);
-    stroke: var(--lightgray);
-  }
-  & .a-mono {
-    fill: var(--darkgray);
-    font: 11px var(--codeFont);
-  }
-  & .a-mono-dim {
-    fill: var(--gray);
-  }
-  & .a-mono-key {
-    fill: var(--secondary);
-  }
-  & .a-mono-ok {
-    fill: var(--hd-green-text);
-  }
 }
 
 // כרטיסי הפרקים בעמוד הבית (theme/components/HomeChapters.tsx).
@@ -1936,8 +1810,7 @@ a.hd-card {
   .hd-pager,
   .hd-page-actions,
   .hd-onpage,
-  .hd-skip,
-  .hd-hero-picture {
+  .hd-skip {
     display: none !important;
   }
   .page > #quartz-body .center {
