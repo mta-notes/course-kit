@@ -13,6 +13,7 @@ import { loadQuartzConfig, loadQuartzLayout } from "../quartz/plugins/loader/con
 import { BrandIconLink, brandColors, writeBrandIcon } from "./brand"
 import ChapterNav from "./components/ChapterNav"
 import ChapterPager from "./components/ChapterPager"
+import CodeCopy from "./components/CodeCopy"
 import Exercises from "./components/Exercises"
 import HomeChapters from "./components/HomeChapters"
 import HomeHero from "./components/HomeHero"
@@ -20,6 +21,7 @@ import NoCopy from "./components/NoCopy"
 import NotFound from "./components/NotFound"
 import PageActions from "./components/PageActions"
 import PageHeader from "./components/PageHeader"
+import PageScroll from "./components/PageScroll"
 import RailToggle from "./components/RailToggle"
 import SiteFooter from "./components/SiteFooter"
 import SkipLink from "./components/SkipLink"
@@ -97,7 +99,7 @@ export async function createSite(site: SiteOptions) {
   const [toggle] = base.defaults.footer ?? []
   const layout = await loadQuartzLayout({
     defaults: {
-      left: [SkipLink(), ...(base.defaults.left ?? []), ChapterNav(), NoCopy()],
+      left: [SkipLink(), ...(base.defaults.left ?? []), ChapterNav(), NoCopy(), CodeCopy(), PageScroll()],
       right: [
         // הכפתור שמסתיר את העמודה הזו ומחזיר אותה (ברוחב מחשב בלבד).
         RailToggle(),

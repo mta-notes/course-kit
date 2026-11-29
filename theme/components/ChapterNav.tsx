@@ -144,7 +144,8 @@ ChapterNav.afterDOMLoaded = `
     // מחליקים החוצה; ה-observer סוגר את הדיאלוג כשהמגירה יצאה מהמסך.
     const closeDrawer = () => scroller.scrollTo({ left: closedLeft(), behavior: "auto" })
 
-    const visible = 1 / window.innerWidth
+    // (בחלון מוסתר innerWidth יכול להיות 0, ו-threshold אינסופי זורק שגיאה.)
+    const visible = 1 / Math.max(1, window.innerWidth)
     const observer = new IntersectionObserver((entries) => {
       const entry = entries[entries.length - 1]
       if (!drawer.open) return

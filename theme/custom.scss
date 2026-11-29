@@ -156,8 +156,9 @@ html {
 }
 
 body {
-  // אי אפשר לסמן ולהעתיק טקסט מהאתר, חוץ מקוד ושדות קלט (למטה). את ההעתקה
-  // עצמה (Ctrl+C, תפריט) חוסם גם הסקריפט ב-SiteFooter.
+  // אי אפשר לסמן ולהעתיק טקסט מהאתר, גם לא קוד; רק שדות קלט (למטה). בלוק קוד
+  // מעתיקים בכפתור שבפינה שלו (theme/components/CodeCopy.tsx). את ההעתקה עצמה
+  // (Ctrl+C, תפריט) חוסם גם הסקריפט ב-theme/components/NoCopy.tsx.
   user-select: none;
   -webkit-user-select: none;
   // עברית נקראת טוב יותר בגודל מעט גדול ובמרווח שורות רחב יותר מאנגלית:
@@ -167,8 +168,6 @@ body {
   font-kerning: normal;
 }
 
-pre,
-code,
 input,
 textarea {
   user-select: text;
@@ -1050,6 +1049,165 @@ kbd {
   font: 0.8em/1.5 var(--codeFont);
 }
 
+// ---------------------------------------------------------------- כפתור ההעתקה של בלוק קוד
+
+// theme/components/CodeCopy.tsx. הכפתור בפינה העליונה של הבלוק, בצד שבו השורות
+// נגמרות (ימין: קוד כתוב משמאל לימין, וה-<pre> הוא ltr). הוא תמיד גלוי, כי זו הדרך
+// היחידה להעתיק קוד, אבל שקט עד שהעכבר על הבלוק. אחרי העתקה: אייקון ההעתקה מתכווץ
+// ומסתובב החוצה, וי מצויר במקומו, והכיתוב "הועתק" נשלף משמאל לכפתור.
+$hd-copy-size: 1.9rem;
+$hd-copy-inset: 0.45rem;
+
+.hd-copy {
+  position: absolute;
+  top: $hd-copy-inset;
+  inset-inline-end: $hd-copy-inset;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: $hd-copy-size;
+  height: $hd-copy-size;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  border-radius: var(--hd-radius-small);
+  // הרקע של הבלוק, כדי ששורה ארוכה שעוברת מתחת לכפתור לא תיראה דרכו.
+  background: var(--hd-surface);
+  color: var(--gray);
+  cursor: pointer;
+  opacity: 0.7;
+  & svg {
+    width: 1rem;
+    height: 1rem;
+    overflow: visible;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  & .hd-copy-copy,
+  & .hd-copy-check {
+    transform-box: view-box;
+    transform-origin: 12px 12px;
+  }
+  // הווי מצויר לאורך הקו: pathLength="1", ו-dashoffset יורד מ-1 (מוסתר) ל-0.
+  & .hd-copy-check {
+    stroke-width: 2.5;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  &:hover,
+  &:focus-visible {
+    opacity: 1;
+    color: var(--secondary);
+    border-color: color-mix(in srgb, var(--secondary) 45%, var(--lightgray));
+  }
+  &[data-copied] {
+    opacity: 1;
+  }
+  &[data-copied="yes"] {
+    color: var(--hd-green-text);
+    border-color: rgba(var(--hd-green), 0.45);
+    background: color-mix(in srgb, rgb(var(--hd-green)) 10%, var(--hd-surface));
+    & .hd-copy-copy {
+      opacity: 0;
+      scale: 0.4;
+      rotate: -25deg;
+    }
+    & .hd-copy-check {
+      stroke-dashoffset: 0;
+    }
+  }
+  &[data-copied="failed"] {
+    color: var(--hd-red-text);
+    border-color: rgba(var(--hd-red), 0.45);
+  }
+}
+pre:hover > .hd-copy {
+  opacity: 1;
+}
+// בלי ריחוף (טלפון, טאבלט) הכפתור גלוי לגמרי.
+@media (hover: none) {
+  .hd-copy {
+    opacity: 1;
+  }
+}
+
+.hd-copy-note {
+  position: absolute;
+  top: $hd-copy-inset;
+  inset-inline-end: calc(#{$hd-copy-inset} + #{$hd-copy-size} + 0.35rem);
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  height: $hd-copy-size;
+  box-sizing: border-box;
+  padding-inline: 0.65rem;
+  border: 1px solid rgba(var(--hd-green), 0.45);
+  border-radius: var(--hd-radius-small);
+  background: color-mix(in srgb, rgb(var(--hd-green)) 10%, var(--hd-surface));
+  color: var(--hd-green-text);
+  // עברית בתוך ה-<pre> שהוא ltr. לא direction: rtl, שהיה הופך גם את inset-inline-end
+  // (מאפיין לוגי מתפרש לפי הכיוון של האלמנט עצמו) ושולח את הכיתוב לצד השני של הבלוק.
+  unicode-bidi: plaintext;
+  font: 600 0.8rem/1 var(--bodyFont);
+  white-space: nowrap;
+  pointer-events: none;
+  // מוסתר, צמוד לכפתור; נשלף ממנו שמאלה.
+  opacity: 0;
+  translate: 0.6rem 0;
+  scale: 0.92;
+}
+.hd-copy[data-copied] + .hd-copy-note {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+}
+.hd-copy[data-copied="failed"] + .hd-copy-note {
+  border-color: rgba(var(--hd-red), 0.45);
+  background: color-mix(in srgb, rgb(var(--hd-red)) 10%, var(--hd-surface));
+  color: var(--hd-red-text);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  $hd-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  .hd-copy {
+    transition:
+      opacity 0.2s var(--hd-ease),
+      color 0.2s var(--hd-ease),
+      border-color 0.2s var(--hd-ease),
+      background-color 0.2s var(--hd-ease);
+    // חוזרים: הווי נמחק, ואחריו אייקון ההעתקה קופץ בחזרה.
+    & .hd-copy-copy {
+      transition:
+        opacity 0.2s var(--hd-ease) 0.12s,
+        scale 0.4s $hd-spring 0.12s,
+        rotate 0.4s $hd-spring 0.12s;
+    }
+    & .hd-copy-check {
+      transition: stroke-dashoffset 0.2s var(--hd-ease);
+    }
+    // מעתיקים: אייקון ההעתקה נעלם מהר, והווי מצויר אחריו.
+    &[data-copied="yes"] {
+      & .hd-copy-copy {
+        transition:
+          opacity 0.15s var(--hd-ease),
+          scale 0.2s var(--hd-ease),
+          rotate 0.2s var(--hd-ease);
+      }
+      & .hd-copy-check {
+        transition: stroke-dashoffset 0.35s cubic-bezier(0.65, 0, 0.35, 1) 0.1s;
+      }
+    }
+  }
+  .hd-copy-note {
+    transition:
+      opacity 0.2s var(--hd-ease),
+      translate 0.35s $hd-spring,
+      scale 0.35s $hd-spring;
+  }
+}
+
 // ---------------------------------------------------------------- נוסחאות (מ-math-rtl-fix.css)
 
 // אלגוריתם ה-bidi של הדפדפן "מראה" סוגריים בהקשר RTL: ב-$f(x)$ בתוך משפט
@@ -1114,6 +1272,11 @@ pre:has(> .mermaid) {
 
 // ---------------------------------------------------------------- טבלאות
 
+// יישור: כל עמודה מיושרת לימין, כמו שאר העמוד: הכותרת שלה, וגם תא שכולו באנגלית
+// (dir="ltr", ראו "כל הטקסט מיושר לימין" למעלה). עמודה שסומנה בשורת המפריד של
+// ה-Markdown מקבלת את מה שסומן: |:---:| באמצע, |---:| לימין, |:---| לשמאל. Quartz
+// כותב את זה כ-style על כל תא בעמודה, כולל הכותרת, ולכן זה גובר על הכללים כאן.
+// כלומר היישור הוא תמיד לפי עמודה, ונקבע בקובץ ה-Markdown.
 .table-container {
   margin: 1.5rem 0;
   border: 1px solid var(--lightgray);
@@ -1122,18 +1285,25 @@ pre:has(> .mermaid) {
     margin: 0;
     width: 100%;
     border-collapse: collapse;
+    // Quartz נותן לכל שורה בטבלה גובה שורה של 2rem, ותא שנשבר לכמה שורות נפתח
+    // לרווחים גדולים בין השורות שלו.
+    & > * {
+      line-height: 1.6;
+    }
   }
 }
 th {
-  // RTL: Quartz כותב text-align: left.
-  text-align: start;
   background: var(--highlight);
   border-bottom: 1px solid var(--lightgray);
   font-weight: 700;
 }
 td,
 th {
+  // RTL: Quartz כותב text-align: left לכותרות.
+  text-align: start;
   padding: 0.55rem 0.9rem;
+  // ספרות ברוחב אחיד, כדי שמספרים באותה עמודה יעמדו זה מתחת לזה.
+  font-variant-numeric: tabular-nums;
 }
 tr:not(:last-child) > td {
   border-bottom: 1px solid var(--lightgray);
@@ -1163,6 +1333,14 @@ blockquote,
 
   & > .callout-title {
     gap: 0.5rem;
+  }
+  // התוכן של הערה הוא רשת של עמודה אחת (Quartz, בשביל אנימציית הקיפול), ופריט ברשת
+  // לא מצטמצם מתחת לרוחב התוכן שלו. לכן בלוק קוד עם שורה ארוכה (או טבלה רחבה) מתח
+  // את העמודה לרוחב השורה, וההערה, שהיא overflow: hidden, פשוט חתכה אותו: בלי פס
+  // גלילה ובלי דרך לראות את סוף השורה. עם minmax(0, 1fr) העמודה ברוחב ההערה, והבלוק
+  // עצמו נגלל לצדדים, כמו מחוץ להערה.
+  & > .callout-content {
+    grid-template-columns: minmax(0, 1fr);
   }
   // RTL: חץ הקיפול של הערה סגורה מצביע שמאלה, לכיוון הקריאה.
   &.is-collapsed > .callout-title > .fold-callout-icon {
@@ -1468,6 +1646,9 @@ a.hd-card {
   .page > #quartz-body .sidebar.right {
     gap: 0;
     overflow-y: auto;
+    // התוכן רחב כמו העמודה בדיוק (min-width למטה); פס גלילה שתופס מקום לא יוסיף
+    // לו גלילה לצדדים.
+    overflow-x: hidden;
     scrollbar-width: thin;
     & > * {
       flex-shrink: 0;
@@ -1486,6 +1667,11 @@ a.hd-card {
 // theme/components/RailToggle.tsx. הכפתור בפינה החיצונית של העמודה (שמאל, ב-RTL),
 // בגובה הכותרת הראשונה שלה. כשהעמודה מוסתרת נשאר ממנה פס צר ובו רק הכפתור,
 // באותו מקום על המסך.
+//
+// הסגירה והפתיחה מונפשות: רוחב העמודה משתנה בהדרגה (grid-template-columns), מה
+// שבתוכה דוהה, והמאמר זז למקומו החדש. מה שבעמודה שומר על הרוחב הרגיל שלו כל
+// הזמן, והעמודה רק חותכת אותו: כך הטקסט לא נשבר לשורות חדשות בכל פריים, והגרף לא
+// מצטייר מחדש.
 $hd-rail-strip: 4rem;
 
 .hd-rail-toggle {
@@ -1533,36 +1719,78 @@ $hd-rail-strip: 4rem;
     [dir="ltr"] & svg {
       scale: -1 1;
     }
-    & .hd-rail-open {
-      display: none;
+    // החץ מסתובב סביב המרכז של עצמו (ביחידות של ה-viewBox).
+    & .hd-rail-chevron {
+      transform-box: view-box;
+      transform-origin: 14.5px 12px;
     }
   }
 
+  // שני המצבים באותה צורה (minmax באמצע, ולא ה-auto של Quartz), אחרת הדפדפן לא
+  // יכול להנפיש ביניהם והעמודה קופצת. רק בעמוד רגיל (data-frame="default"): בעמוד
+  // 404 אין עמודות צדדיות, ושם הרשת של Quartz נשארת.
+  .page[data-frame="default"] > #quartz-body {
+    grid-template-columns: #{$sidePanelWidth} minmax(0, 1fr) #{$sidePanelWidth};
+  }
+  // רוחב התוכן של העמודה הפתוחה (320px פחות 2rem ריפוד מכל צד).
+  .page > #quartz-body .sidebar.right > :not(.hd-rail-toggle) {
+    min-width: calc(#{$sidePanelWidth} - 4rem);
+  }
+
   :root[data-hd-rail="hidden"] {
-    & .page > #quartz-body {
+    & .page[data-frame="default"] > #quartz-body {
       grid-template-columns: #{$sidePanelWidth} minmax(0, 1fr) $hd-rail-strip;
     }
     & .page > #quartz-body .sidebar.right {
-      padding-inline: 0;
       overflow: hidden;
-      // התוכן נשאר ברוחב הרגיל שלו, רק חתוך ובלתי נראה: כך הגרף לא צריך להצטייר
-      // מחדש כשהעמודה חוזרת. visibility גם מוציא אותו מסדר ה-Tab ומקוראי המסך.
+      // הקווים שבין החלקים.
       & > :not(.hd-rail-toggle) {
-        visibility: hidden;
-        width: calc(#{$sidePanelWidth} - 4rem);
+        border-top-color: transparent;
       }
-      // הגרף הגלובלי (Ctrl/Cmd+G) נפתח גם כשהעמודה מוסתרת.
-      & .global-graph-outer {
-        visibility: visible;
+      // כל מה שבעמודה דוהה, ואחר כך visibility מוציא אותו מסדר ה-Tab ומקוראי
+      // המסך. בגרף: הכול חוץ מהגרף הגלובלי (Ctrl/Cmd+G), שנפתח מעל כל העמוד גם
+      // כשהעמודה מוסתרת.
+      & > :not(.hd-rail-toggle, .graph),
+      & > .graph > :not(.global-graph-outer) {
+        opacity: 0;
+        visibility: hidden;
       }
     }
-    & .hd-rail-toggle {
-      & .hd-rail-close {
-        display: none;
+    & .hd-rail-chevron {
+      rotate: 180deg;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .page > #quartz-body {
+      transition: grid-template-columns 0.35s var(--hd-ease);
+      // נפתחת: התוכן מופיע אחרי שהעמודה כבר התחילה להתרחב.
+      & .sidebar.right {
+        & > :not(.hd-rail-toggle) {
+          transition: border-top-color 0.25s var(--hd-ease) 0.1s;
+        }
+        & > :not(.hd-rail-toggle, .graph),
+        & > .graph > :not(.global-graph-outer) {
+          transition:
+            opacity 0.25s var(--hd-ease) 0.1s,
+            visibility 0s;
+        }
       }
-      & .hd-rail-open {
-        display: inline;
+    }
+    // נסגרת: התוכן דוהה מהר, והעמודה ממשיכה להצטמצם אחריו.
+    :root[data-hd-rail="hidden"] .page > #quartz-body .sidebar.right {
+      & > :not(.hd-rail-toggle) {
+        transition: border-top-color 0.15s var(--hd-ease);
       }
+      & > :not(.hd-rail-toggle, .graph),
+      & > .graph > :not(.global-graph-outer) {
+        transition:
+          opacity 0.15s var(--hd-ease),
+          visibility 0s 0.15s;
+      }
+    }
+    .hd-rail-chevron {
+      transition: rotate 0.35s var(--hd-ease);
     }
   }
 }
@@ -1899,7 +2127,9 @@ $hd-rail-strip: 4rem;
   .hd-pager,
   .hd-page-actions,
   .hd-onpage,
-  .hd-skip {
+  .hd-skip,
+  .hd-copy,
+  .hd-copy-note {
     display: none !important;
   }
   .page > #quartz-body .center {
