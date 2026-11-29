@@ -5,3 +5,4 @@ mta-notes/statistics
 mta-notes/kaplat
 mta-notes/java
 mta-notes/algorithms
+mta-notes/deep-learning
