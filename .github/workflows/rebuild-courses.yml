@@ -1,7 +1,8 @@
 # בכל push ל-main של הבסיס: מריץ את deploy.yml בכל ריפו שרשום ב-courses.txt,
 # כדי ששינוי עיצוב יגיע לכל הקורסים מיד ולא רק בפעם הבאה שהם נבנים.
 #
-# צריך secret בשם COURSES_TOKEN (ראו README.md). בלעדיו הג'וב מדלג בשקט.
+# צריך secret בשם COURSES_TOKEN: טוקן fine-grained של mta-notes, על ריפואי הקורסים
+# בלבד, עם Repository permissions ← Actions: Read and write. בלעדיו הג'וב מדלג בשקט.
 name: Rebuild courses
 
 on:
