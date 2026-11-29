@@ -270,6 +270,8 @@ article {
 // כל הטקסט מיושר לימין, גם שורה שמתחילה באנגלית (כמו force-rtl-text.css).
 // פסקה שאין בה עברית בכלל מקבלת dir="ltr" (theme/transforms/bidiDirection.ts)
 // כדי שהנקודה בסוף המשפט תהיה במקומה, אבל נשארת מיושרת לימין כמו כל העמוד.
+// כותרות לא מקבלות dir="ltr" בכלל: הן תמיד RTL (מספר הסעיף מימין), וגם כותרת
+// שנכתבה ידנית עם dir="ltr" מיושרת לימין.
 article :is(p, h1, h2, h3, h4, h5, h6, td, th, dt, dd, figcaption, summary)[dir="ltr"] {
   text-align: right;
 }
@@ -1470,10 +1472,97 @@ a.hd-card {
     & > * {
       flex-shrink: 0;
     }
-    & > * + * {
+    // הכפתור שמסתיר את העמודה (RailToggle) לא נחשב: הוא מרחף בפינה.
+    & > :not(.hd-rail-toggle) + :not(.hd-rail-toggle) {
       margin-top: 1rem;
       padding-top: 1rem;
       border-top: 1px solid var(--lightgray);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- הסתרת העמודה הצדדית
+
+// theme/components/RailToggle.tsx. הכפתור בפינה החיצונית של העמודה (שמאל, ב-RTL),
+// בגובה הכותרת הראשונה שלה. כשהעמודה מוסתרת נשאר ממנה פס צר ובו רק הכפתור,
+// באותו מקום על המסך.
+$hd-rail-strip: 4rem;
+
+.hd-rail-toggle {
+  display: none;
+}
+
+@media all and ($desktop) {
+  .hd-rail-toggle {
+    position: absolute;
+    top: calc(#{$topSpacing} - 0.4rem);
+    inset-inline-end: 1rem;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: var(--hd-radius-small);
+    background: none;
+    color: var(--gray);
+    cursor: pointer;
+    transition:
+      color 0.15s var(--hd-ease),
+      background-color 0.15s var(--hd-ease),
+      border-color 0.15s var(--hd-ease);
+    &:hover {
+      color: var(--secondary);
+      background: var(--highlight);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--secondary);
+      outline-offset: 2px;
+    }
+    & svg {
+      width: 1.15rem;
+      height: 1.15rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    // האייקון מצייר עמודה בצד שמאל; באתר משמאל לימין העמודה מימין.
+    [dir="ltr"] & svg {
+      scale: -1 1;
+    }
+    & .hd-rail-open {
+      display: none;
+    }
+  }
+
+  :root[data-hd-rail="hidden"] {
+    & .page > #quartz-body {
+      grid-template-columns: #{$sidePanelWidth} minmax(0, 1fr) $hd-rail-strip;
+    }
+    & .page > #quartz-body .sidebar.right {
+      padding-inline: 0;
+      overflow: hidden;
+      // התוכן נשאר ברוחב הרגיל שלו, רק חתוך ובלתי נראה: כך הגרף לא צריך להצטייר
+      // מחדש כשהעמודה חוזרת. visibility גם מוציא אותו מסדר ה-Tab ומקוראי המסך.
+      & > :not(.hd-rail-toggle) {
+        visibility: hidden;
+        width: calc(#{$sidePanelWidth} - 4rem);
+      }
+      // הגרף הגלובלי (Ctrl/Cmd+G) נפתח גם כשהעמודה מוסתרת.
+      & .global-graph-outer {
+        visibility: visible;
+      }
+    }
+    & .hd-rail-toggle {
+      & .hd-rail-close {
+        display: none;
+      }
+      & .hd-rail-open {
+        display: inline;
+      }
     }
   }
 }

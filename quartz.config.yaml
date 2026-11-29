@@ -69,6 +69,10 @@ configuration:
   contentIndex:
     enableSiteMap: true
     enableRSS: true
+    # עמודים ריקים לא נכנסים לאינדקס, שממנו הגרף, החיפוש, מפת האתר וה-RSS נבנים.
+    # בפועל אלה העמודים ש-Quartz מייצר לבד: עמוד לכל תיקייה, ועמוד התגיות (בגרף
+    # הוא היה צומת בשם "#"). הם עדיין קיימים בכתובת שלהם, רק לא בגרף ובחיפוש.
+    includeEmptyFiles: false
 plugins:
   - source: "@quartz-community/created-modified-date"
     enabled: true

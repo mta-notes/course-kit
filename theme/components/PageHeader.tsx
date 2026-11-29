@@ -8,6 +8,7 @@
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../../quartz/components/types"
 import type { FullSlug } from "../../quartz/util/path"
 import { findChapter } from "./chapters"
+import { HeadingText } from "./HeadingText"
 
 interface TocEntry {
   depth: number
@@ -31,7 +32,9 @@ export default (() => {
         <div class={chapter ? "hd-band" : "hd-band hd-band-plain"}>
           <div class="hd-band-text">
             {chapter?.group && <p class="hd-band-eyebrow">{chapter.group}</p>}
-            <h1 class="article-title">{title}</h1>
+            <h1 class="article-title">
+              <HeadingText text={title} />
+            </h1>
           </div>
           {chapter?.number && (
             <span class="hd-band-number" aria-hidden="true">
@@ -45,7 +48,9 @@ export default (() => {
             <ul>
               {toc.map((entry) => (
                 <li class={`depth-${entry.depth}`}>
-                  <a href={`#${entry.slug}`}>{entry.text}</a>
+                  <a href={`#${entry.slug}`}>
+                    <HeadingText text={entry.text} />
+                  </a>
                 </li>
               ))}
             </ul>

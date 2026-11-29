@@ -3,7 +3,7 @@
 
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../../quartz/components/types"
 import { resolveRelative, type FullSlug } from "../../quartz/util/path"
-import { chapterList } from "./chapters"
+import { chapterGroups } from "./chapters"
 import { Icon, type IconName } from "./icons"
 
 interface Options {
@@ -22,7 +22,8 @@ export default ((opts: Options) => {
   const HomeHero: QuartzComponent = ({ fileData, allFiles }: QuartzComponentProps) => {
     const slug = fileData.slug as FullSlug
     if (slug !== "index") return null
-    const first = chapterList(allFiles)[0]
+    // הפרק הראשון לפי סדר הקריאה (פרק 01).
+    const first = chapterGroups(allFiles)[0]?.chapters[0]
     const primaryHref = opts.primary.href ?? (first ? resolveRelative(slug, first.slug as FullSlug) : "#")
     return (
       <section class="hd-hero" id="hd-content" tabindex={-1} aria-labelledby="hd-hero-title">

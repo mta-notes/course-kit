@@ -6,6 +6,7 @@
 // בנוסף, פס דק לאורך הרשימה מראה כמה מהעמוד כבר נקרא.
 
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../../quartz/components/types"
+import { HeadingText } from "./HeadingText"
 
 interface TocEntry {
   depth: number
@@ -27,7 +28,7 @@ const TableOfContents: QuartzComponent = ({ fileData }: QuartzComponentProps) =>
           {toc.map((entry) => (
             <li class={`depth-${entry.depth}`}>
               <a href={`#${entry.slug}`} data-for={entry.slug}>
-                {entry.text}
+                <HeadingText text={entry.text} />
               </a>
             </li>
           ))}

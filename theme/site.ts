@@ -20,11 +20,13 @@ import NoCopy from "./components/NoCopy"
 import NotFound from "./components/NotFound"
 import PageActions from "./components/PageActions"
 import PageHeader from "./components/PageHeader"
+import RailToggle from "./components/RailToggle"
 import SiteFooter from "./components/SiteFooter"
 import SkipLink from "./components/SkipLink"
 import TableOfContents from "./components/TableOfContents"
 import { BidiDirection } from "./transforms/bidiDirection"
 import { CalloutTitles } from "./transforms/calloutTitles"
+import { ChapterNumbers } from "./transforms/chapterNumbers"
 import { FontPreload } from "./transforms/fontPreload"
 import { HeadingAnchors } from "./transforms/headingAnchors"
 
@@ -69,6 +71,9 @@ export async function createSite(site: SiteOptions) {
   config.configuration.pageTitleSuffix = ` | ${name}`
   config.configuration.baseUrl = baseUrl
   config.plugins.transformers.push(CalloutTitles(), BidiDirection(), HeadingAnchors(), FontPreload(), BrandIconLink(baseUrl))
+  // ראשון מכולם: מספרי הסעיפים מתחלפים לפני שתוכן העניינים נבנה מהכותרות ולפני
+  // שהקישורים ([[#2.1 …]]) הופכים לכתובות (theme/transforms/chapterNumbers.ts).
+  config.plugins.transformers.unshift(ChapterNumbers())
 
   // הצבע והאייקון של הקורס (theme/brand.tsx).
   const colors = config.configuration.theme.colors
@@ -94,6 +99,8 @@ export async function createSite(site: SiteOptions) {
     defaults: {
       left: [SkipLink(), ...(base.defaults.left ?? []), ChapterNav(), NoCopy()],
       right: [
+        // הכפתור שמסתיר את העמודה הזו ומחזיר אותה (ברוחב מחשב בלבד).
+        RailToggle(),
         TableOfContents(),
         // רק בעמודים שיש בהם exercises בראש הקובץ.
         Exercises(),

@@ -1,8 +1,8 @@
 // פרקי המדריך, לפי סדר הקריאה, והקבוצות שהם מחולקים אליהן.
 //
 // הסדר הוא סדר שמות הקבצים (01, 02, … 10, 11): שם הקובץ קובע את הסדר בלבד.
-// המספר שמוצג ליד פרק הוא המקום שלו בתוך הקבוצה, כך שכל קבוצה מתחילה מ-01.
-// הקבוצה של פרק נכתבת בראש הקובץ שלו, בשדה group:
+// המספר שמוצג ליד פרק הוא המקום שלו בכל האתר, ברצף מ-01 ועד הפרק האחרון: הוא
+// לא מתחיל מחדש בכל קבוצה. הקבוצה של פרק נכתבת בראש הקובץ שלו, בשדה group:
 //
 //   ---
 //   title: התקנה והרצה
@@ -11,7 +11,12 @@
 //   ---
 //
 // הקבוצות מופיעות לפי הפרק הראשון בכל אחת. פרק בלי group נכנס לקבוצה "עוד".
-// אתר שאף פרק בו לא כתב group מקבל רשימה אחת, בלי כותרות, וממוספרת ברצף מ-01.
+// אתר שאף פרק בו לא כתב group מקבל רשימה אחת, בלי כותרות.
+//
+// אותו מספר מופיע גם בכותרות הסעיפים שבתוך הפרק ("8.1", "8.2"…):
+// theme/transforms/chapterNumbers.ts מחליף בזמן הבנייה את המספר הראשון של כל
+// כותרת ממוספרת, ואת הקישורים אליה, במספר הפרק. הוא מסדר את הפרקים עם
+// groupChapters שכאן, כך ששני המקומות תמיד מסכימים.
 //
 // כל מה שמציג מספר פרק לוקח אותו מ-chapterGroups או מ-findChapter, לא מ-chapterList.
 
@@ -21,7 +26,7 @@ export interface Chapter {
   slug: string
   title: string
   description?: string
-  /** המקום בתוך הקבוצה: "01", "02", … נקבע רק ב-chapterGroups. */
+  /** המקום בכל האתר: "01", "02", … נקבע רק ב-groupChapters. */
   number?: string
   group?: string
 }
@@ -35,15 +40,13 @@ export interface ChapterGroup {
 
 const OTHER = "עוד"
 
-const isChapter = (file: QuartzPluginData) => {
-  const slug = file.slug ?? ""
-  // לא עמוד הבית, עמודי תיקיות, עמודי תגיות או עמוד 404.
-  return slug !== "" && slug !== "index" && slug !== "404" && !slug.endsWith("/index") && !slug.startsWith("tags/")
-}
+/** לא עמוד הבית, עמודי תיקיות, עמודי תגיות או עמוד 404. */
+export const isChapterSlug = (slug: string) =>
+  slug !== "" && slug !== "index" && slug !== "404" && !slug.endsWith("/index") && !slug.startsWith("tags/")
 
 export function chapterList(allFiles: QuartzPluginData[]): Chapter[] {
   return allFiles
-    .filter(isChapter)
+    .filter((file) => isChapterSlug(file.slug ?? ""))
     .filter((file) => file.frontmatter?.unlisted !== true)
     .map((file) => {
       const slug = file.slug as string
@@ -56,29 +59,42 @@ export function chapterList(allFiles: QuartzPluginData[]): Chapter[] {
         group: typeof group === "string" && group.trim() ? group.trim() : undefined,
       }
     })
-    .sort((a, b) => a.slug.localeCompare(b.slug, "en", { numeric: true, sensitivity: "base" }))
 }
 
-const numbered = (group: ChapterGroup): ChapterGroup => ({
-  ...group,
-  chapters: group.chapters.map((chapter, i) => ({ ...chapter, number: String(i + 1).padStart(2, "0") })),
-})
+/**
+ * מסדר פרקים לפי שם הקובץ, מחלק לקבוצות וממספר ברצף לפי סדר הקריאה.
+ * theme/transforms/chapterNumbers.ts קורא לה עם הפרקים שהוא מוצא בתיקיית התוכן.
+ */
+export function groupChapters<T extends Chapter>(list: T[]): ChapterGroup[] {
+  const chapters = [...list].sort((a, b) => a.slug.localeCompare(b.slug, "en", { numeric: true, sensitivity: "base" }))
+
+  let groups: ChapterGroup[]
+  if (!chapters.some((chapter) => chapter.group)) {
+    groups = [{ id: "all", chapters }]
+  } else {
+    const byTitle = new Map<string, ChapterGroup>()
+    for (const chapter of chapters) {
+      const title = chapter.group ?? OTHER
+      if (!byTitle.has(title)) byTitle.set(title, { id: `g${byTitle.size + 1}`, title, chapters: [] })
+      byTitle.get(title)!.chapters.push(chapter)
+    }
+    // "עוד" תמיד בסוף.
+    groups = [...byTitle.values()].sort((a, b) => Number(a.title === OTHER) - Number(b.title === OTHER))
+  }
+
+  // מספור רציף לפי סדר הקריאה: הקבוצות לפי הסדר, והפרקים בכל קבוצה לפי הסדר.
+  let n = 0
+  return groups.map((group) => ({
+    ...group,
+    chapters: group.chapters.map((chapter) => ({ ...chapter, number: String(++n).padStart(2, "0") })),
+  }))
+}
 
 export function chapterGroups(allFiles: QuartzPluginData[]): ChapterGroup[] {
-  const chapters = chapterList(allFiles)
-  if (!chapters.some((chapter) => chapter.group)) return [numbered({ id: "all", chapters })]
-
-  const groups = new Map<string, ChapterGroup>()
-  for (const chapter of chapters) {
-    const title = chapter.group ?? OTHER
-    if (!groups.has(title)) groups.set(title, { id: `g${groups.size + 1}`, title, chapters: [] })
-    groups.get(title)!.chapters.push(chapter)
-  }
-  // "עוד" תמיד בסוף.
-  return [...groups.values()].sort((a, b) => Number(a.title === OTHER) - Number(b.title === OTHER)).map(numbered)
+  return groupChapters(chapterList(allFiles))
 }
 
-/** הפרק של העמוד, עם המספר שלו בתוך הקבוצה; undefined לעמוד שאינו פרק. */
+/** הפרק של העמוד, עם המספר שלו; undefined לעמוד שאינו פרק. */
 export function findChapter(allFiles: QuartzPluginData[], slug: string): Chapter | undefined {
   return chapterGroups(allFiles)
     .flatMap((group) => group.chapters)
