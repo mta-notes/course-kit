@@ -21,6 +21,10 @@
 //
 // רק מספרים עם נקודה (2.1, 1.2.3) נחשבים מספרי סעיפים. "פרק 3" או "סעיף 2" לבד
 // לא משתנים: ב-Markdown "סעיף 2" הוא לרוב פריט ברשימה.
+//
+// מספר יכול להסתיים באות לטינית אחת, לסעיף שחולק לחלקים ("3.3a", "3.3b"): האות
+// נשארת, והמספר הראשון מוחלף כרגיל ("13.3a"). הפניה לסעיף בלי האות ("בפרק 3.3")
+// מתעדכנת גם היא, כל עוד אין בנושא סעיף שהוא באמת "3.3".
 
 import { readFileSync, statSync } from "node:fs"
 import matter from "gray-matter"
@@ -49,8 +53,11 @@ interface Index {
   byGroup: Map<number, Map<string, string | null>>
 }
 
-// "2.1", "1.2.3" (לפחות נקודה אחת).
-const NUMBER = String.raw`\d+(?:\.\d+)+`
+// "2.1", "1.2.3" (לפחות נקודה אחת), ואולי אות אחת בסוף: "3.3a".
+const NUMBER = String.raw`\d+(?:\.\d+)+[a-z]?`
+// מה שאסור שיבוא מיד אחרי מספר שלם: עוד ספרה, אות ("3.3" בתוך "3.3a") או עוד חלק.
+const NUMBER_END = String.raw`(?![\da-z]|\.\d)`
+const LETTER_SUFFIX = /[a-z]$/
 const HEADING_LINE = new RegExp(String.raw`^ {0,3}#{1,6}[ \t]+(${NUMBER})\.?(?=\s|$)`)
 const LEADING_NUMBER = new RegExp(String.raw`^(\s*)(${NUMBER})(?=\.?(?:\s|$))`)
 const FENCE = /^ {0,3}(`{3,}|~{3,})/
@@ -72,11 +79,13 @@ function sectionsOf(source: string): string[] {
   return sections
 }
 
-/** המספר החדש של סעיף בעמוד: הראשון הוא מספר הפרק, השני מוזז ב-offset, השאר כמו שהם. */
+/** המספר החדש של סעיף בעמוד: הראשון הוא מספר הפרק, השני מוזז ב-offset, השאר (וגם אות בסוף) כמו שהם. */
 function renumber(entry: Entry, old: string): string {
   const [, minor, ...rest] = old.split(".")
-  const shifted = Number(minor) - entry.offset
-  return [String(entry.number), String(shifted >= 0 ? shifted : Number(minor)), ...rest].join(".")
+  const letter = minor.match(LETTER_SUFFIX)?.[0] ?? ""
+  const digits = Number(minor.slice(0, minor.length - letter.length))
+  const shifted = digits - entry.offset
+  return [String(entry.number), String(shifted >= 0 ? shifted : digits) + letter, ...rest].join(".")
 }
 
 function isDraft(data: Record<string, unknown>) {
@@ -120,9 +129,11 @@ function indexOf(ctx: BuildCtx): Index {
   groupChapters(chapters).forEach((group, g) => {
     const table = new Map<string, string | null>()
     index.byGroup.set(g + 1, table)
+    // "3.3" של סעיף שחולק ל-"3.3a", "3.3b"; null כשהוא בא מיותר מעמוד אחד.
+    const stems = new Map<string, string | null>()
     for (const chapter of group.chapters) {
       const sections = (chapter as (typeof chapters)[number]).sections
-      const first = Number(sections[0]?.split(".")[1] ?? 1)
+      const first = parseInt(sections[0]?.split(".")[1] ?? "1", 10)
       const entry: Entry = {
         slug: chapter.slug,
         group: g + 1,
@@ -131,8 +142,15 @@ function indexOf(ctx: BuildCtx): Index {
         sections,
       }
       index.bySlug.set(chapter.slug, entry)
-      for (const old of sections) table.set(old, table.has(old) ? null : renumber(entry, old))
+      for (const old of sections) {
+        table.set(old, table.has(old) ? null : renumber(entry, old))
+        const stem = old.replace(LETTER_SUFFIX, "")
+        if (stem === old) continue
+        const fresh = renumber(entry, stem)
+        stems.set(stem, stems.has(stem) && stems.get(stem) !== fresh ? null : fresh)
+      }
     }
+    for (const [stem, fresh] of stems) if (!table.has(stem)) table.set(stem, fresh)
   })
   cached = { key, index }
   return index
@@ -150,12 +168,12 @@ function resolve(index: Index, current: Entry | undefined, path: string): Entry 
   return matches.length === 1 ? matches[0] : undefined
 }
 
-// מספר כמילה שלמה: לא חלק ממספר ארוך יותר ("2.1" לא בתוך "12.1" או "2.10").
+// מספר כמילה שלמה: לא חלק ממספר ארוך יותר ("2.1" לא בתוך "12.1", "2.10" או "2.1a").
 const exactly = (number: string) =>
-  new RegExp(String.raw`(?<![\d.])${number.replace(/\./g, "\\.")}(?!\d|\.\d)`, "g")
+  new RegExp(String.raw`(?<![\d.])${number.replace(/\./g, "\\.")}${NUMBER_END}`, "g")
 
-// "בפרק 3.7", "מפרק 2.3", "ובסעיף 1.4", "פרקים 2.1".
-const PROSE = new RegExp(String.raw`(?<![\p{L}\d])([ובלמשהכ]{0,3}(?:פרקים|פרק|סעיפים|סעיף)\s+)(${NUMBER})(?!\d|\.\d)`, "gu")
+// "בפרק 3.7", "מפרק 2.3", "ובסעיף 1.4", "פרקים 2.1", "בפרק 3.3a".
+const PROSE = new RegExp(String.raw`(?<![\p{L}\d])([ובלמשהכ]{0,3}(?:פרקים|פרק|סעיפים|סעיף)\s+)(${NUMBER})${NUMBER_END}`, "gu")
 const GROUP_NUMBER = /(?:קובץ|נושא)\s+(?:מספר\s+)?(\d+)/u
 const NOT_LETTER = String.raw`(?![\p{L}])`
 const FIRST_FILE = new RegExp(String.raw`קובץ\s+ה?ראשון${NOT_LETTER}`, "u")

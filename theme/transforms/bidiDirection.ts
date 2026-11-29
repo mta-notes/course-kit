@@ -24,8 +24,8 @@ const HEADINGS = new Set(["h1", "h2", "h3", "h4", "h5", "h6"])
 // אותיות עבריות (כולל ניקוד וצורות מצגת) וערביות.
 export const RTL_LETTER = /[֐-׿יִ-ﭏ؀-ۿ]/
 export const LATIN_LETTER = /[A-Za-zÀ-ɏ]/
-// מספר סעיף בתחילת כותרת: "6.4 ", "2.1.3 ", "3. ".
-export const SECTION_NUMBER = /^\s*\d+(?:\.\d+)*\.?\s+/
+// מספר סעיף בתחילת כותרת: "6.4 ", "2.1.3 ", "3. ", "13.3a ".
+export const SECTION_NUMBER = /^\s*(?:\d+(?:\.\d+)+[a-z]?|\d+)\.?\s+/
 
 /** כותרת שכולה באנגלית: אין בה עברית, ויש בה אות לטינית. */
 export const isLatinHeading = (text: string) => !RTL_LETTER.test(text) && LATIN_LETTER.test(text)
