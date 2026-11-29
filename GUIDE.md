@@ -10,7 +10,7 @@
 | --- | --- |
 | הארגון | [github.com/mta-notes](https://github.com/orgs/mta-notes/repositories) |
 | הבסיס (הריפו הזה) | `mta-notes/quartz-hebrew`: העיצוב, הרכיבים, הגדרות Quartz ותהליך הבנייה, משותפים לכל הקורסים |
-| קורס | ריפו לכל קורס: `algorithms`, `computer-architecture`, `deep-learning`, `java`, `kaplat`, `statistics` |
+| קורס | ריפו לכל קורס: `algorithms`, `computer-architecture`, `deep-learning`, `java`, `kaplat`, `patmal`, `statistics` |
 | אתר של קורס | `https://mta-notes.github.io/<שם הריפו>/` |
 | העותקים המקומיים | `~/Documents/GitHub/<שם הריפו>` (deep-learning נמצא ב-`deep-learning-mta`) |
 
@@ -70,13 +70,14 @@ exercises: [...]                    # אופציונלי: רשימת הדוגמ�
 
 ## קורסים שמיובאים מ-Obsidian
 
-ב-`algorithms`, `java`, `kaplat` ו-`statistics` התוכן נכתב בכספת ב-OneDrive, ו-`node scripts/import-notes.mjs` כותב ממנה את `content/`. **הסקריפט מוחק ובונה מחדש את תיקיות הנושאים בכל הרצה**, אז בקורסים האלה עורכים בכספת ומייבאים מחדש; שינוי ידני ב-`content/` (חוץ מ-`index.md`) יימחק בייבוא הבא. ההוראות, הכספת והפיצולים כתובים בראש הסקריפט של כל קורס.
+ב-`algorithms`, `java`, `kaplat`, `patmal` ו-`statistics` התוכן נכתב בכספת ב-OneDrive, ו-`node scripts/import-notes.mjs` כותב ממנה את `content/`. **הסקריפט מוחק ובונה מחדש את תיקיות הנושאים בכל הרצה**, אז בקורסים האלה עורכים בכספת ומייבאים מחדש; שינוי ידני ב-`content/` (חוץ מ-`index.md`) יימחק בייבוא הבא. ההוראות, הכספת והפיצולים כתובים בראש הסקריפט של כל קורס.
 
 | קורס | הכספת (תחת `~/Library/CloudStorage/OneDrive-Personal/Computer Science/`) |
 | --- | --- |
 | algorithms | `Courses/אלגוריתמים/Algorithms book` |
 | java | `ת ארכיון קורסים/Java/Java BOOK` |
 | kaplat | `ת ארכיון קורסים/Kaplat` |
+| patmal | `Courses/E2E Dev/E2E Dev BOOK` (הדוגמאות לאתר כתובות בריפו, ב-`examples/`) |
 | statistics | `ת ארכיון קורסים/סטטיסטיקה מכוונת למידה/Learning Oriented Statistics BOOK` |
 
 ב-`computer-architecture` וב-`deep-learning` אין סקריפט ייבוא: עורכים את `content/` ישירות.

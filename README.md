@@ -9,6 +9,7 @@
 - [deep-learning](https://github.com/mta-notes/deep-learning)
 - [java](https://github.com/mta-notes/java)
 - [kaplat](https://github.com/mta-notes/kaplat)
+- [patmal](https://github.com/mta-notes/patmal)
 - [statistics](https://github.com/mta-notes/statistics)
 
 איך הכול בנוי, איך עורכים ואיך פותחים קורס חדש: [GUIDE.md](GUIDE.md).
