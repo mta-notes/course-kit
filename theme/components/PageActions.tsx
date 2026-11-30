@@ -14,7 +14,7 @@ interface Link {
 
 interface Options {
   repository: string
-  /** הכתובת של האתר בלי https://, לקישור לעמוד בתוך הדיווח על טעות. */
+  /** הכתובת של האתר בלי https://, לקישור לעמוד בשדה של הדיווח על טעות. */
   baseUrl: string
   branch: string
   contentDir: string
@@ -41,10 +41,13 @@ export default ((opts: Options) => {
     const file = `${opts.contentDir}/${encodeURI(relativePath)}`
     const slug = String(fileData.slug ?? "")
     const page = `https://${opts.baseUrl}/${encodeURI(slug.replace(/(^|\/)index$/, "$1"))}`
-    // הדיווח נפתח עם קישור לעמוד ופתיח, והקורא ממשיך לכתוב מה מצא.
+    // הדיווח נפתח בטופס report.yml (בריפו mta-notes/.github, ראו GUIDE.md), עם הכתובת
+    // של העמוד כבר בשדה החובה "הקישור לעמוד" (המפתח page הוא ה-id של השדה בטופס),
+    // וכותרת עם שם הפרק. הקורא משלים רק מה הטעות.
     const report = new URLSearchParams({
+      template: "report.yml",
       title: `[טעות] ${title}: `,
-      body: `היי, נראה לי שמצאתי טעות בעמוד הזה:\n${page}\n\nהטעות היא `,
+      page,
     })
 
     const links: Link[] = [

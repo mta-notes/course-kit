@@ -18,19 +18,19 @@ export default ((opts: Options) => {
   const Toggle = opts.toggle
   const SiteFooter: QuartzComponent = () => (
     <footer class="hd-footer">
-      <p class="hd-footer-name" title={opts.name}>
+      <p class="hd-footer-name" data-tooltip={opts.name} data-tooltip-clipped>
         {opts.name}
       </p>
       <div class="hd-footer-end">
         {Toggle && (
           <button type="button" class="darkmode hd-theme">
-            <span class="hd-to-dark" title="מצב כהה">
+            <span class="hd-to-dark" data-tooltip="מצב כהה">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
               </svg>
               <span class="hd-sr">מצב כהה</span>
             </span>
-            <span class="hd-to-light" title="מצב בהיר">
+            <span class="hd-to-light" data-tooltip="מצב בהיר">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle cx="12" cy="12" r="4" />
                 <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />

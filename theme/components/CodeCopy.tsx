@@ -2,9 +2,10 @@
 // טקסט כבוי בכל העמוד, גם בקוד (theme/custom.scss, theme/components/NoCopy.tsx).
 //
 // במקום הכפתור של התוסף syntax-highlighting (clipboard: false ב-quartz.config.yaml):
-// הוא בעברית, תמיד גלוי (גם בטלפון, שאין בו ריחוף), ומראה שההעתקה הצליחה באנימציה:
-// אייקון ההעתקה מתכווץ ונעלם, וי מצויר במקומו, והכיתוב "הועתק" נשלף לצידו.
-// אחרי רגע הכול חוזר. העיצוב ב-custom.scss ("כפתור ההעתקה").
+// הוא בעברית, מופיע כשהעכבר מעל בלוק הקוד (או כשהמקלדת הגיעה אליו; בטלפון, שאין
+// בו ריחוף, הוא תמיד גלוי), ומראה שההעתקה הצליחה באנימציה: אייקון ההעתקה מתכווץ
+// ונעלם, וי מצויר במקומו, והכיתוב "הועתק" נשלף לצידו. אחרי רגע הכול חוזר.
+// העיצוב ב-custom.scss ("כפתור ההעתקה"), והטולטיפ שלו ב-Tooltip.tsx.
 //
 // לא מצייר כלום בעצמו: הסקריפט מוסיף כפתור לכל <pre> שיש בו <code>, בכל צפייה
 // בעמוד. תרשימי Mermaid (גם הם <pre><code>) לא מקבלים כפתור.
@@ -76,7 +77,7 @@ export default (() => {
       const button = document.createElement("button")
       button.type = "button"
       button.className = "hd-copy"
-      button.title = LABEL
+      button.dataset.tooltip = LABEL
       button.setAttribute("aria-label", LABEL)
       button.innerHTML = ICON
       const note = document.createElement("span")

@@ -1,0 +1,23 @@
+# הטופס שנפתח מהכפתורים באתרי הקורסים: "לדווח על טעות" (בכל עמוד) ו"לדווח על קישור
+# שבור" (בעמוד 404). הם מקשרים אליו עם ?template=report.yml, ומכניסים לשדה page את
+# הכתובת של העמוד דרך הפרמטר page (theme/components/PageActions.tsx, NotFound.tsx).
+# אם משנים כאן את ה-id של שדה, צריך לשנות גם שם.
+name: דיווח על בעיה באתר
+description: טעות בתוכן, בקוד, בניסוח או בקישור שלא עובד
+title: "[טעות] "
+body:
+  - type: input
+    id: page
+    attributes:
+      label: הקישור לעמוד
+      description: הכתובת של העמוד שבו מצאתם את הבעיה. כשפותחים את הדיווח מהכפתור באתר היא כבר כאן.
+      placeholder: https://mta-notes.github.io/…
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: מה הבעיה?
+      description: אפשר לצטט את המשפט או את השורה, ולכתוב מה לדעתכם צריך להיות במקומם.
+    validations:
+      required: true

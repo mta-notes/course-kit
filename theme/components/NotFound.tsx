@@ -25,8 +25,10 @@ const CASE_REDIRECT = `
       }
     });
   }
+  // אותו טופס כמו "לדווח על טעות" בעמודים: הכתובת השבורה נכנסת לשדה החובה page.
   var report = document.getElementById("hd-404-report");
-  if (report) report.href += "?title=" + encodeURIComponent("קישור שבור: " + decodeURIComponent(window.location.pathname));
+  if (report) report.href += "&title=" + encodeURIComponent("קישור שבור: " + decodeURIComponent(window.location.pathname)) +
+    "&page=" + encodeURIComponent(window.location.href);
 `
 
 interface Options {
@@ -52,7 +54,7 @@ export default ((opts: Options) => {
             <Icon name="home" />
             {opts.homeText}
           </a>
-          <a class="hd-button" id="hd-404-report" href={`https://github.com/${opts.repository}/issues/new`}>
+          <a class="hd-button" id="hd-404-report" href={`https://github.com/${opts.repository}/issues/new?template=report.yml`}>
             <Icon name="github" />
             לדווח על קישור שבור
           </a>

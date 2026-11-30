@@ -1,0 +1,3 @@
+# issue ריק, בלי טופס, אפשר לפתוח רק מ-GitHub עצמו (New issue ← Open a blank issue).
+# הכפתורים באתרים תמיד פותחים את הטופס report.yml, שבו הקישור לעמוד הוא שדה חובה.
+blank_issues_enabled: true

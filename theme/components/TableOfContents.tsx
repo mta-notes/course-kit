@@ -1,9 +1,14 @@
 // תוכן העניינים, בראש העמודה הצדדית (שב-RTL מוצגת משמאל). הוא מחליף את זה של
 // Quartz (התוסף table-of-contents עדיין קורא את הכותרות), משתי סיבות:
 //   - של Quartz הוא כפתור שמקפל את הרשימה, וכאן היא תמיד פתוחה;
-//   - הוא מסמן את הסעיף שקוראים עכשיו, וכשהרשימה ארוכה מהתיבה שלה הוא גולל
-//     אותה כדי שהסעיף המסומן יישאר גלוי.
+//   - הוא מסמן את הסעיף שקוראים עכשיו.
 // בנוסף, פס דק לאורך הרשימה מראה כמה מהעמוד כבר נקרא.
+//
+// הרשימה מוצגת כולה, בלי תיבה שנגללת בתוכה. כשהיא ארוכה מגובה העמודה הצדדית
+// הסקריפט מצמצם אותה בשלבים (data-density על .toc, והעיצוב ב-custom.scss): קודם
+// המרווחים בין השורות, ואחר כך הגופן. רק אם גם זה לא מספיק (עמוד עם עשרות
+// כותרות על מסך נמוך) העמודה כולה נגללת, והסקריפט גולל אותה כך שהסעיף המסומן יישאר
+// גלוי. הגרף והקישורים שמתחת לרשימה לא נכנסים לחישוב: הם יורדים למטה והעמודה נגללת.
 
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../../quartz/components/types"
 import { HeadingText } from "./HeadingText"
@@ -49,17 +54,32 @@ TableOfContents.afterDOMLoaded = `
       .filter((entry) => entry.heading)
     if (entries.length === 0) return
 
+    const toc = list.closest(".toc")
+    const rail = toc.closest(".sidebar")
     let marked = -2
     let frame
 
-    // גולל את הרשימה, אף פעם לא את העמוד, כך שהסעיף יהיה באמצע.
+    // מצמצם את הרשימה עד שהיא נכנסת בגובה העמודה (בלי מה שמתחתיה). בטאבלט ובטלפון
+    // תוכן העניינים מוסתר ואין מה למדוד.
+    function fit() {
+      toc.removeAttribute("data-density")
+      if (!rail || toc.offsetHeight === 0) return
+      const style = getComputedStyle(rail)
+      const room = rail.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom)
+      for (let density = 1; density <= 3 && toc.offsetHeight > room; density++) {
+        toc.setAttribute("data-density", String(density))
+      }
+    }
+
+    // רק כשהעמודה כולה נגללת: גוללת אותה, אף פעם לא את העמוד, כך שהסעיף יהיה באמצע.
     function reveal(link) {
-      const box = list.getBoundingClientRect()
+      if (!rail || rail.scrollHeight <= rail.clientHeight + 1) return
+      const box = rail.getBoundingClientRect()
       const item = link.getBoundingClientRect()
       if (item.top >= box.top + 8 && item.bottom <= box.bottom - 8) return
-      const top = list.scrollTop + item.top - box.top - (box.height - item.height) / 2
+      const top = rail.scrollTop + item.top - box.top - (box.height - item.height) / 2
       const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      list.scrollTo({ top, behavior: calm ? "auto" : "smooth" })
+      rail.scrollTo({ top, behavior: calm ? "auto" : "smooth" })
     }
 
     function update() {
@@ -93,15 +113,26 @@ TableOfContents.afterDOMLoaded = `
     const request = () => {
       if (frame === undefined) frame = requestAnimationFrame(update)
     }
+    let alive = true
+    const refit = () => {
+      if (!alive) return
+      fit()
+      marked = -2
+      request()
+    }
     window.addEventListener("scroll", request, { passive: true })
-    window.addEventListener("resize", request, { passive: true })
+    window.addEventListener("resize", refit, { passive: true })
     if (window.addCleanup) {
       window.addCleanup(() => {
+        alive = false
         window.removeEventListener("scroll", request)
-        window.removeEventListener("resize", request)
+        window.removeEventListener("resize", refit)
         if (frame !== undefined) cancelAnimationFrame(frame)
       })
     }
+    fit()
+    // הגופן נטען אחרי הציור הראשון, והשורות משתנות איתו.
+    if (document.fonts) document.fonts.ready.then(refit)
     update()
   }
 
