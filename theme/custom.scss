@@ -1054,6 +1054,12 @@ pre {
 figure[data-rehype-pretty-code-figure] {
   direction: ltr;
 }
+// שורה ארוכה נגללת לצדדים בתוך ה-<code>, וגוררים אותה בעכבר (יד פתוחה מעליו,
+// theme/components/DragScroll.tsx). הסקריפט מסמן רק קוד שבאמת נגלל.
+pre > code[data-scrollable] {
+  cursor: grab;
+  overscroll-behavior-x: contain;
+}
 // קוד בתא של טבלה לא נשבר באמצע מילה (localho-st); טבלה רחבה מדי נגללת לצדדים.
 :is(td, th) code {
   white-space: nowrap;
@@ -1399,7 +1405,7 @@ pre:has(> .mermaid) {
 //
 // רוחב: הטבלה לא נדחסת לרוחב העמוד. כל עמודה מקבלת את מה שהתא הרחב בה צריך, בשורה
 // אחת, וטבלה שיוצאת מהעמוד נגללת בתוך המסגרת שלה: בגרירה בעכבר (יד פתוחה כשהעכבר
-// מעליה), באצבע או ב-trackpad (theme/components/TableScroll.tsx). רק טקסט ארוך באמת
+// מעליה), באצבע או ב-trackpad (theme/components/DragScroll.tsx). רק טקסט ארוך באמת
 // (יותר מ-$hd-table-cell-max) נשבר לכמה שורות. טבלה צרה מהעמוד נמתחת לרוחבו.
 $hd-table-cell-max: min(24rem, 80vw);
 
@@ -1407,14 +1413,11 @@ $hd-table-cell-max: min(24rem, 80vw);
   margin: 1.5rem 0;
   border: 1px solid var(--lightgray);
   border-radius: var(--hd-radius);
-  // הסקריפט מסמן טבלה שנגללת. בלי העכבר ל-trackpad: החלקה בקצה הטבלה לא תחזיר
-  // את הדפדפן לעמוד הקודם.
+  // הסקריפט מסמן טבלה שנגללת. ב-trackpad: החלקה בקצה הטבלה לא תחזיר את הדפדפן
+  // לעמוד הקודם.
   &[data-scrollable] {
     cursor: grab;
     overscroll-behavior-x: contain;
-  }
-  &[data-dragging] {
-    cursor: grabbing;
   }
   & > table {
     margin: 0;
@@ -1432,6 +1435,14 @@ $hd-table-cell-max: min(24rem, 80vw);
     & > * {
       line-height: 1.6;
     }
+  }
+}
+// בזמן גרירה (טבלה או קוד) היד סגורה בכל העמוד, גם כשהעכבר יוצא מהתיבה (הסקריפט
+// מסמן את <html>).
+html[data-hd-drag] {
+  &,
+  & * {
+    cursor: grabbing !important;
   }
 }
 th {
