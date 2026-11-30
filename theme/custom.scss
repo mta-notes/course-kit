@@ -1086,11 +1086,18 @@ kbd {
 
 // theme/components/CodeCopy.tsx. הכפתור בפינה העליונה של הבלוק, בצד שבו השורות
 // נגמרות (ימין: קוד כתוב משמאל לימין, וה-<pre> הוא ltr). הוא מופיע רק כשהעכבר מעל
-// הבלוק או כשהמקלדת הגיעה אליו (הוא נשאר בסדר ה-Tab גם כשהוא שקוף), ובמסך בלי ריחוף
+// הבלוק או כשהמקלדת הגיעה אליו (הוא נשאר בסדר ה-Tab גם כשהוא שקוף; לחיצה בעכבר
+// לא מציגה אותו, רק ריחוף), ובמסך בלי ריחוף
 // הוא גלוי תמיד, כי זו הדרך היחידה להעתיק קוד. אחרי העתקה: אייקון ההעתקה מתכווץ
 // ומסתובב החוצה, וי מצויר במקומו, והכיתוב "הועתק" נשלף משמאל לכפתור.
 $hd-copy-size: 1.9rem;
 $hd-copy-inset: 0.45rem;
+
+@mixin hd-copy-active {
+  opacity: 1;
+  color: var(--secondary);
+  border-color: color-mix(in srgb, var(--secondary) 45%, var(--lightgray));
+}
 
 .hd-copy {
   position: absolute;
@@ -1130,11 +1137,15 @@ $hd-copy-inset: 0.45rem;
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
   }
-  &:hover,
   &:focus-visible {
-    opacity: 1;
-    color: var(--secondary);
-    border-color: color-mix(in srgb, var(--secondary) 45%, var(--lightgray));
+    @include hd-copy-active;
+  }
+  // :hover רק במכשיר שיש בו ריחוף. במגע הוא "נתקע" אחרי הנגיעה, והכפתור היה נשאר
+  // בצבע ההדגשה עד הנגיעה הבאה.
+  @media (hover: hover) {
+    &:hover {
+      @include hd-copy-active;
+    }
   }
   &[data-copied] {
     opacity: 1;
@@ -1157,11 +1168,20 @@ $hd-copy-inset: 0.45rem;
     border-color: rgba(var(--hd-red), 0.45);
   }
 }
-pre:hover > .hd-copy,
-pre:focus-within > .hd-copy {
+// לא :focus-within: לחיצה בעכבר על הקוד (או על הכפתור) נותנת פוקוס ל-<pre> או
+// לכפתור, והכפתור היה נשאר גלוי עד הלחיצה הבאה. :focus-visible לא מופעל בלחיצה.
+// הפוקוס יכול להיות על ה-<pre> או על ה-<code> שבתוכו, לפי מי שנגלל.
+pre:focus-visible > .hd-copy,
+pre:has(:focus-visible) > .hd-copy {
   opacity: 1;
 }
-// בלי ריחוף (טלפון, טאבלט) הכפתור גלוי לגמרי.
+@media (hover: hover) {
+  pre:hover > .hd-copy {
+    opacity: 1;
+  }
+}
+// בלי ריחוף (טלפון, טאבלט) אין מה להציג ולהסתיר: הכפתור גלוי תמיד, כי זו הדרך
+// היחידה להעתיק קוד, ולכן גם לחיצה על הקוד לא משנה בו כלום.
 @media (hover: none) {
   .hd-copy {
     opacity: 1;
