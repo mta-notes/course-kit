@@ -1376,14 +1376,37 @@ pre:has(> .mermaid) {
 // ה-Markdown מקבלת את מה שסומן: |:---:| באמצע, |---:| לימין, |:---| לשמאל. Quartz
 // כותב את זה כ-style על כל תא בעמודה, כולל הכותרת, ולכן זה גובר על הכללים כאן.
 // כלומר היישור הוא תמיד לפי עמודה, ונקבע בקובץ ה-Markdown.
+//
+// רוחב: הטבלה לא נדחסת לרוחב העמוד. כל עמודה מקבלת את מה שהתא הרחב בה צריך, בשורה
+// אחת, וטבלה שיוצאת מהעמוד נגללת בתוך המסגרת שלה: בגרירה בעכבר (יד פתוחה כשהעכבר
+// מעליה), באצבע או ב-trackpad (theme/components/TableScroll.tsx). רק טקסט ארוך באמת
+// (יותר מ-$hd-table-cell-max) נשבר לכמה שורות. טבלה צרה מהעמוד נמתחת לרוחבו.
+$hd-table-cell-max: min(24rem, 80vw);
+
 .table-container {
   margin: 1.5rem 0;
   border: 1px solid var(--lightgray);
   border-radius: var(--hd-radius);
+  // הסקריפט מסמן טבלה שנגללת. בלי העכבר ל-trackpad: החלקה בקצה הטבלה לא תחזיר
+  // את הדפדפן לעמוד הקודם.
+  &[data-scrollable] {
+    cursor: grab;
+    overscroll-behavior-x: contain;
+  }
+  &[data-dragging] {
+    cursor: grabbing;
+  }
   & > table {
     margin: 0;
-    width: 100%;
+    width: max-content;
+    min-width: 100%;
     border-collapse: collapse;
+    // Quartz נותן לכל תא רוחב מינימלי של 75px, ובטבלה של ספרות בודדות (17 עמודות)
+    // זה היה פי שלושה ממה שהתוכן צריך.
+    & th,
+    & td {
+      min-width: 0;
+    }
     // Quartz נותן לכל שורה בטבלה גובה שורה של 2rem, ותא שנשבר לכמה שורות נפתח
     // לרווחים גדולים בין השורות שלו.
     & > * {
@@ -1403,6 +1426,15 @@ th {
   padding: 0.55rem 0.9rem;
   // ספרות ברוחב אחיד, כדי שמספרים באותה עמודה יעמדו זה מתחת לזה.
   font-variant-numeric: tabular-nums;
+  // התא לא נמתח מעבר לזה: טקסט ארוך יותר נשבר לשורות. נוסחה (למטה) לא נשברת, אז
+  // נוסחה רחבה עדיין מרחיבה את העמודה שלה.
+  max-width: $hd-table-cell-max;
+}
+// נוסחה בשורה נשברת בין הסימנים שלה כשאין לה מקום (= ו-+), ובתא צר היא יצאה כמה
+// שורות קצרות. בטבלה היא נשארת שלמה, והעמודה מתרחבת בשבילה.
+td .katex,
+th .katex {
+  white-space: nowrap;
 }
 tr:not(:last-child) > td {
   border-bottom: 1px solid var(--lightgray);

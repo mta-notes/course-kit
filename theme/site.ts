@@ -26,6 +26,7 @@ import RailToggle from "./components/RailToggle"
 import SiteFooter from "./components/SiteFooter"
 import SkipLink from "./components/SkipLink"
 import TableOfContents from "./components/TableOfContents"
+import TableScroll from "./components/TableScroll"
 import Tooltip from "./components/Tooltip"
 import { BidiDirection } from "./transforms/bidiDirection"
 import { CalloutTitles } from "./transforms/calloutTitles"
@@ -100,7 +101,7 @@ export async function createSite(site: SiteOptions) {
   const [toggle] = base.defaults.footer ?? []
   const layout = await loadQuartzLayout({
     defaults: {
-      left: [SkipLink(), ...(base.defaults.left ?? []), ChapterNav(), NoCopy(), CodeCopy(), Tooltip(), PageScroll()],
+      left: [SkipLink(), ...(base.defaults.left ?? []), ChapterNav(), NoCopy(), CodeCopy(), TableScroll(), Tooltip(), PageScroll()],
       right: [
         // הכפתור שמסתיר את העמודה הזו ומחזיר אותה (ברוחב מחשב בלבד).
         RailToggle(),

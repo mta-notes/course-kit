@@ -195,17 +195,6 @@ ChapterNav.afterDOMLoaded = `
     })
   }
 
-  // טבלה רחבה נגללת בתוך התיבה שלה; המקלדת יכולה להגיע אליה.
-  function labelWideTables() {
-    for (const box of document.querySelectorAll("article .table-container")) {
-      if (box.scrollWidth > box.clientWidth + 1) {
-        box.tabIndex = 0
-        box.setAttribute("role", "region")
-        box.setAttribute("aria-label", "טבלה, נגללת לצדדים")
-      }
-    }
-  }
-
   // תיבת החיפוש מציגה את קיצור המקשים כפי שהמחשב הזה כותב אותו.
   const apple = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent)
   document.documentElement.dataset.hdPlatform = apple ? "apple" : "other"
@@ -213,7 +202,6 @@ ChapterNav.afterDOMLoaded = `
   document.addEventListener("nav", () => {
     setupGroups()
     setupDrawer()
-    labelWideTables()
   })
 })()
 `
