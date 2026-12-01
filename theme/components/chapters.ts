@@ -1,6 +1,8 @@
 // פרקי המדריך, לפי סדר הקריאה, והקבוצות שהם מחולקים אליהן.
 //
-// הסדר הוא סדר שמות הקבצים (01, 02, … 10, 11): שם הקובץ קובע את הסדר בלבד.
+// הסדר הוא סדר שמות הקבצים (01, 02, … 10, 11): שם הקובץ קובע את הסדר בלבד. כשהעמודים
+// בתיקיות ("נושא/12-שם"), מסדרים לפי שם הקובץ, בלי התיקייה, וכך מספר שלא מתחיל מחדש
+// בכל תיקייה קובע את הסדר בין התיקיות. עמודים עם אותו שם קובץ מסודרים לפי הכתובת המלאה.
 // המספר שמוצג ליד פרק הוא המקום שלו בכל האתר, ברצף מ-01 ועד הפרק האחרון: הוא
 // לא מתחיל מחדש בכל קבוצה. הקבוצה של פרק נכתבת בראש הקובץ שלו, בשדה group:
 //
@@ -66,7 +68,9 @@ export function chapterList(allFiles: QuartzPluginData[]): Chapter[] {
  * theme/transforms/chapterNumbers.ts קורא לה עם הפרקים שהוא מוצא בתיקיית התוכן.
  */
 export function groupChapters<T extends Chapter>(list: T[]): ChapterGroup[] {
-  const chapters = [...list].sort((a, b) => a.slug.localeCompare(b.slug, "en", { numeric: true, sensitivity: "base" }))
+  const compare = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" })
+  const fileName = (slug: string) => slug.split("/").pop() ?? slug
+  const chapters = [...list].sort((a, b) => compare(fileName(a.slug), fileName(b.slug)) || compare(a.slug, b.slug))
 
   let groups: ChapterGroup[]
   if (!chapters.some((chapter) => chapter.group)) {
