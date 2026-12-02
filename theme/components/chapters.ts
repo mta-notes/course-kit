@@ -9,7 +9,6 @@
 //   ---
 //   title: התקנה והרצה
 //   group: צעדים ראשונים
-//   description: משפט אחד על מה שיש בפרק.
 //   ---
 //
 // הקבוצות מופיעות לפי הפרק הראשון בכל אחת. פרק בלי group נכנס לקבוצה "עוד".
@@ -27,7 +26,6 @@ import type { QuartzPluginData } from "../../quartz/plugins/vfile"
 export interface Chapter {
   slug: string
   title: string
-  description?: string
   /** המקום בכל האתר: "01", "02", … נקבע רק ב-groupChapters. */
   number?: string
   group?: string
@@ -57,7 +55,6 @@ export function chapterList(allFiles: QuartzPluginData[]): Chapter[] {
       return {
         slug,
         title: String(file.frontmatter?.title ?? name),
-        description: (file.frontmatter?.description as string | undefined) ?? file.description,
         group: typeof group === "string" && group.trim() ? group.trim() : undefined,
       }
     })

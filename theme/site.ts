@@ -15,7 +15,6 @@ import ChapterNav from "./components/ChapterNav"
 import ChapterPager from "./components/ChapterPager"
 import CodeCopy from "./components/CodeCopy"
 import Exercises from "./components/Exercises"
-import HomeChapters from "./components/HomeChapters"
 import HomeHero from "./components/HomeHero"
 import NoCopy from "./components/NoCopy"
 import NotFound from "./components/NotFound"
@@ -113,7 +112,6 @@ export async function createSite(site: SiteOptions) {
       ],
       beforeBody: [HomeHero(site.hero), PageHeader(), ...(base.defaults.beforeBody ?? [])],
       afterBody: [
-        HomeChapters(),
         ...(base.defaults.afterBody ?? []),
         ChapterPager(),
         // אותם קישורים מתחת למאמר, ברוחבים שאין בהם עמודה צדדית.

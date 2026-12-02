@@ -88,7 +88,6 @@
   --hd-reading: 42rem;
   --hd-ease: cubic-bezier(0.2, 0, 0, 1);
   --hd-shadow: 0 1px 2px rgb(27 28 40 / 0.06), 0 4px 16px rgb(27 28 40 / 0.06);
-  --hd-shadow-hover: 0 2px 4px rgb(27 28 40 / 0.08), 0 10px 28px rgb(27 28 40 / 0.1);
   --hd-button-text: #ffffff;
   --hd-surface: #ffffff;
   // הגוונים האלה נגזרים מ-secondary, כדי שצבע אחר לאתר (color ב-course.ts) יגיע גם אליהם.
@@ -117,7 +116,6 @@
 
 :root[saved-theme="dark"] {
   --hd-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px rgb(0 0 0 / 0.25);
-  --hd-shadow-hover: 0 2px 4px rgb(0 0 0 / 0.35), 0 10px 28px rgb(0 0 0 / 0.35);
   --hd-button-text: #15161c;
   --hd-surface: #1c1d25;
   --hd-band-from: color-mix(in srgb, var(--secondary) 10%, var(--light));
@@ -1662,77 +1660,6 @@ blockquote,
   flex-wrap: wrap;
   gap: 0.75rem;
   margin-top: 1.6rem;
-}
-
-// כרטיסי הפרקים בעמוד הבית (theme/components/HomeChapters.tsx).
-.hd-home-chapters {
-  margin-top: 0.5rem;
-  & h2 {
-    margin: 2.25rem 0 0.9rem;
-    font-size: 1.25rem;
-    font-weight: 700;
-  }
-}
-.hd-cards {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  gap: 0.75rem;
-  & li {
-    margin: 0;
-  }
-}
-a.hd-card {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  grid-template-rows: auto 1fr;
-  column-gap: 0.75rem;
-  row-gap: 0.25rem;
-  height: 100%;
-  box-sizing: border-box;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--lightgray);
-  border-radius: var(--hd-radius);
-  background: var(--hd-surface);
-  box-shadow: var(--hd-shadow);
-  color: var(--darkgray);
-  font-weight: 400;
-  transition:
-    border-color 0.15s var(--hd-ease),
-    box-shadow 0.15s var(--hd-ease),
-    background-color 0.15s var(--hd-ease);
-  &:hover {
-    border-color: var(--secondary);
-    box-shadow: var(--hd-shadow-hover);
-    background: color-mix(in srgb, var(--secondary) 4%, var(--hd-surface));
-    & .hd-card-title {
-      color: var(--secondary);
-    }
-  }
-}
-.hd-card-number {
-  grid-row: 1 / span 2;
-  display: grid;
-  place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 8px;
-  background: var(--highlight);
-  color: var(--secondary);
-  font: 600 0.8rem/1 var(--codeFont);
-}
-.hd-card-title {
-  font-weight: 700;
-  color: var(--dark);
-  line-height: 1.4;
-  transition: color 0.15s var(--hd-ease);
-}
-.hd-card-text {
-  font-size: 0.9rem;
-  line-height: 1.55;
-  color: var(--gray);
 }
 
 // ---------------------------------------------------------------- סוף העמוד
