@@ -379,7 +379,9 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
   position: absolute;
   inset-inline-end: 1.25rem;
   top: 50%;
-  translate: 0 -50%;
+  // ממרכזים את הספרות עצמן ולא את תיבת השורה: ב-Heebo קו הבסיס ממוקם כך
+  // שספרה יושבת כ-0.05em מעל אמצע התיבה.
+  translate: 0 calc(-50% + 0.05em);
   font: 800 6.5rem/1 var(--headerFont);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
