@@ -164,6 +164,7 @@ scripts/new-course.sh mta-notes/<שם> "<שם הקורס>" ../<שם>
 
 - ב-`theme/site.ts` השמות `left` ו-`right` הם של Quartz. ב-RTL הרשת מתהפכת: `left` (רשימת הפרקים) מוצג מימין, ו-`right` (העמודה הצדדית) משמאל.
 - ב-CSS משתמשים במאפיינים לוגיים (`margin-inline-start`, `inset-inline-end`) ולא ב-left/right.
+- Safari חותך חלון `position: fixed` שנמצא בתוך עמודה צדדית שנגללת. לכן חלון החיפוש והגרף המלא נפתחים ב-top layer של הדפדפן (`theme/components/TopLayer.tsx`).
 - לא לכתוב מספר פרק קבוע בתוך טקסט שאמור להישאר נכון; עדיף קישור לסעיף, שהבנייה מתקנת.
 - push ל-main של הבסיס בונה מחדש את כל האתרים. קורס ש-`theme-version.txt` שלו מצביע על תג נשאר על הגרסה הישנה.
 - בקורסים המיובאים, לערוך בכספת ולא ב-`content/`.

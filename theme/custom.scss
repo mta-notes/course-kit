@@ -472,6 +472,9 @@ h6 {
   transition: border-color 0.15s var(--hd-ease);
   & > p {
     color: var(--gray);
+    // דוחף את קיצור המקשים לקצה השני של הכפתור. כאן ולא ב-::after: הוא ltr, ולכן
+    // inline-start שלו הוא הצד הרחוק מהטקסט.
+    margin-inline-end: auto;
   }
   &:hover {
     border-color: color-mix(in srgb, var(--secondary) 45%, var(--lightgray));
@@ -480,7 +483,6 @@ h6 {
   &::after {
     content: "Ctrl K";
     direction: ltr;
-    margin-inline-start: auto;
     padding: 0.05rem 0.4rem;
     border: 1px solid var(--lightgray);
     border-radius: 4px;
@@ -496,6 +498,19 @@ h6 {
       display: none;
     }
   }
+}
+
+// חלון החיפוש והגרף המלא נפתחים ב-top layer כ-popover (theme/components/TopLayer.tsx).
+// כאן מתבטל העיצוב שהדפדפן נותן ל-popover, והמיקום והגודל נשארים אלה של Quartz.
+.search > .search-container[popover],
+.graph > .global-graph-outer[popover] {
+  inset-inline-start: auto;
+  inset-block-end: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
 }
 
 // RTL: תוצאות החיפוש. Quartz שם את הקו בין הרשימה לתצוגה המקדימה בצד ימין.
