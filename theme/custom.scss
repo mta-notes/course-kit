@@ -1509,6 +1509,28 @@ mjx-container[display="true"] {
     unicode-bidi: plaintext;
     font-family: var(--bodyFont) !important;
   }
+  // טקסט של SVG (לא HTML בתוך foreignObject) נשאר LTR. Mermaid ממקם אותו לפי
+  // text-anchor, ובטקסט RTL הקצה start מתחלף לימין: ב-gitGraph שמות ה-commit
+  // והענף היו נשלפים מהתיבות שלהם. plaintext עדיין קובע לכל שורה את הכיוון לפי
+  // האות החזקה הראשונה בה, כך ששורה בעברית נקראת נכון.
+  & :is(text, tspan) {
+    direction: ltr;
+    unicode-bidi: plaintext;
+    font-family: var(--bodyFont) !important;
+  }
+  // Quartz צובע כל <text> ב---darkgray (בכלל של p, ul, text...), וזה גובר על הצבע
+  // שהטקסט יורש: Mermaid צובע חלק מהתוויות דרך האלמנט שעוטף אותן (שם הענף
+  // ב-gitGraph), ובמצב כהה הן יצאו בהירות על רקע בהיר. טקסט שיש עליו fill משלו
+  // נשאר בצבע של Quartz, כמו קודם.
+  & text:not([fill]) {
+    fill: inherit;
+  }
+  // שמות ה-commit ב-gitGraph: Mermaid גוזר את הצבע שלהם מהצבע של האתר, ובמצב בהיר
+  // יצא כתום על רקע תכלת, כמעט בלתי קריא. בצבע הטקסט של העמוד הם קריאים בשני
+  // המצבים. (!important: הצבע של Mermaid כתוב עם selector של id.)
+  & .commit-label {
+    fill: var(--dark) !important;
+  }
 }
 // Quartz שם את התרשים בתוך <pre>, שהוא LTR (למעלה). התרשים ממורכז.
 pre:has(> code.mermaid),
@@ -1516,6 +1538,12 @@ pre:has(> .mermaid) {
   text-align: center;
   border: 0;
   background: none;
+}
+// ה-<code> שבתוך <pre> הוא רשת (בשביל השורות של בלוק קוד), ו-text-align לא ממרכז
+// פריט של רשת. ה-SVG רחב כמו העמוד ועד max-width שהוא קיבל מ-Mermaid, ובלי זה
+// תרשים צר נצמד לשמאל.
+.mermaid > svg {
+  margin-inline: auto;
 }
 
 // ---------------------------------------------------------------- טבלאות
