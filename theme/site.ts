@@ -29,6 +29,7 @@ import TableOfContents from "./components/TableOfContents"
 import DragScroll from "./components/DragScroll"
 import Tooltip from "./components/Tooltip"
 import TopLayer from "./components/TopLayer"
+import { DiscoveryHead, LlmsTxt } from "./discovery"
 import { BidiDirection } from "./transforms/bidiDirection"
 import { CalloutTitles } from "./transforms/calloutTitles"
 import { ChapterNumbers } from "./transforms/chapterNumbers"
@@ -79,6 +80,11 @@ export async function createSite(site: SiteOptions) {
   // ראשון מכולם: מספרי הסעיפים מתחלפים לפני שתוכן העניינים נבנה מהכותרות ולפני
   // שהקישורים ([[#2.1 …]]) הופכים לכתובות (theme/transforms/chapterNumbers.ts).
   config.plugins.transformers.unshift(ChapterNumbers())
+
+  // canonical, ‏JSON-LD ו-llms.txt, למנועי חיפוש ולסוכני AI (theme/discovery.tsx).
+  const course = { name, description: site.hero.lead, baseUrl }
+  config.plugins.transformers.push(DiscoveryHead(course))
+  config.plugins.emitters.push(LlmsTxt(course))
 
   // הצבע והאייקון של הקורס (theme/brand.tsx).
   const colors = config.configuration.theme.colors
