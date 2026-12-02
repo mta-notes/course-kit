@@ -432,23 +432,63 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
       background-color: var(--gray);
       mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>')
         no-repeat center / contain;
-      transition: rotate 0.2s var(--hd-ease);
     }
   }
   &[open] > summary::after {
     rotate: 180deg;
   }
+
+  // פתיחה וסגירה מחליקות במקום לקפוץ, כמו הנושאים ברשימת הפרקים (::details-content
+  // כרשת של שורה אחת, שעוברת בין 1fr ל-0fr). דפדפן בלי ::details-content פשוט פותח וסוגר.
+  &::details-content {
+    content-visibility: visible;
+    display: grid;
+    grid-template-rows: 1fr;
+  }
+  &:not([open])::details-content {
+    grid-template-rows: 0fr;
+  }
   & ul {
     list-style: none;
-    margin: 0;
-    padding: 0 1rem 0.75rem;
+    min-height: 0;
+    overflow: hidden;
+    // הריפוד למעלה הוא מקום למסגרת של קישור בפוקוס, וה-margin השלילי מבטל אותו,
+    // כדי שרשימה סגורה לא תשאיר רווח. הרווח בתחתית הוא ה-margin של השורה האחרונה,
+    // שנשאר בתוך הרשימה (overflow) ונעלם איתה.
+    margin: -4px 0 0;
+    padding: 4px 1rem 0;
+  }
+  &:not([open]) ul {
+    opacity: 0;
+    visibility: hidden;
   }
   & li {
     margin: 0;
+    &:last-child {
+      margin-bottom: 0.75rem;
+    }
     @for $depth from 2 through 5 {
       &.depth-#{$depth} {
         padding-inline-start: #{($depth - 1)}rem;
       }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    &::details-content {
+      transition: grid-template-rows 0.3s var(--hd-ease);
+    }
+    & ul {
+      transition:
+        opacity 0.25s var(--hd-ease),
+        visibility 0s;
+    }
+    &:not([open]) ul {
+      transition:
+        opacity 0.25s var(--hd-ease),
+        visibility 0s linear 0.3s;
+    }
+    & > summary::after {
+      transition: rotate 0.3s var(--hd-ease);
     }
   }
   & a {
