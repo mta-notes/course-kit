@@ -86,6 +86,9 @@
   --hd-radius: 10px;
   --hd-radius-small: 6px;
   --hd-reading: 42rem;
+  // הקו שמעל כותרות: העובי שלו, והרווח שמעליו ומתחתיו.
+  --hd-section-line: 3px;
+  --hd-section-space: 2.5rem;
   --hd-ease: cubic-bezier(0.2, 0, 0, 1);
   --hd-shadow: 0 1px 2px rgb(27 28 40 / 0.06), 0 4px 16px rgb(27 28 40 / 0.06);
   --hd-button-text: #ffffff;
@@ -228,9 +231,6 @@ textarea {
 article {
   line-height: 1.8;
 
-  & > * + h2 {
-    margin-top: 3rem;
-  }
   & h2,
   & h3,
   & h4 {
@@ -302,6 +302,34 @@ h6 {
     color: var(--gray);
     font-size: 0.85em;
   }
+}
+
+// ---------------------------------------------------------------- קו מעל כותרות
+
+// כל כותרת במאמר מקבלת מעליה קו, כמו ___ אבל עבה יותר, עם אותו רווח מעליו (עד
+// השורה האחרונה של מה שקדם) ומתחתיו (עד הכותרת). בלי קו: כותרת שפותחת את העמוד,
+// וכותרת שבאה מיד אחרי כותרת אחרת (אין ביניהן מה להפריד). כותרות בתוך הערה או
+// ציטוט לא נחשבות. Quartz עוטף את התוכן ב-.markdown-preview-view, ולכן שני ההורים.
+$hd-body: ":is(article, article > .markdown-preview-view)";
+$hd-heading: "h1, h2, h3, h4, h5, h6";
+
+#{$hd-body} > :not(#{$hd-heading}) + :is(#{$hd-heading}) {
+  margin-top: var(--hd-section-space);
+  padding-top: var(--hd-section-space);
+  border-top: var(--hd-section-line) solid var(--lightgray);
+}
+
+// אחרי תיבה (הערה, קוד, טבלה, איור) הקו נמדד מהמסגרת עצמה, ואין מעליו את הרווח
+// שמתחת לאותיות של שורת טקסט. התוספת הקטנה משווה את שני הצדדים לעין.
+$hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-container";
+#{$hd-body} > :is(#{$hd-box}) + :is(#{$hd-heading}),
+#{$hd-body} > :is(#{$hd-box}) + hr + :is(#{$hd-heading}) {
+  margin-top: calc(var(--hd-section-space) + 0.375rem);
+}
+
+// ___ שנכתב ממש לפני כותרת היה נותן שני קווים; נשאר רק הקו של הכותרת.
+#{$hd-body} > hr:has(+ :is(#{$hd-heading})) {
+  display: none;
 }
 
 // ---------------------------------------------------------------- ראש העמוד
