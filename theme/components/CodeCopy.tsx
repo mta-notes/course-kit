@@ -13,6 +13,7 @@
 // theme/site.ts מציב אותו פעם אחת בעמודה הימנית.
 
 import type { QuartzComponent, QuartzComponentConstructor } from "../../quartz/components/types"
+import { WRITE_CLIPBOARD } from "./clipboard"
 
 // Lucide copy ו-check (ISC License).
 const ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><g class="hd-copy-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g><path class="hd-copy-check" pathLength="1" d="M20 6 9 17l-5-5"/></svg>`
@@ -32,24 +33,7 @@ export default (() => {
   // השורות, שמצוירים ב-::before.
   const source = (code) => code.textContent.replace(/\\n$/, "")
 
-  async function write(text) {
-    try {
-      await navigator.clipboard.writeText(text)
-      return true
-    } catch {}
-    // בלי Clipboard API (כתובת לא מאובטחת, דפדפן ישן): דרך textarea זמני.
-    // NoCopy.tsx לא חוסם העתקה מ-textarea.
-    const area = document.createElement("textarea")
-    area.value = text
-    area.readOnly = true
-    area.style.cssText = "position:fixed;top:0;opacity:0;pointer-events:none"
-    document.body.append(area)
-    area.select()
-    let ok = false
-    try { ok = document.execCommand("copy") } catch {}
-    area.remove()
-    return ok
-  }
+  ${WRITE_CLIPBOARD}
 
   async function copy(button, code, note) {
     const ok = await write(source(code))

@@ -15,6 +15,7 @@ import ChapterNav from "./components/ChapterNav"
 import ChapterPager from "./components/ChapterPager"
 import CodeCopy from "./components/CodeCopy"
 import Exercises from "./components/Exercises"
+import HeadingLink from "./components/HeadingLink"
 import HomeHero from "./components/HomeHero"
 import NoCopy from "./components/NoCopy"
 import NotFound from "./components/NotFound"
@@ -101,7 +102,7 @@ export async function createSite(site: SiteOptions) {
   const [toggle] = base.defaults.footer ?? []
   const layout = await loadQuartzLayout({
     defaults: {
-      left: [SkipLink(), ...(base.defaults.left ?? []), ChapterNav(), NoCopy(), CodeCopy(), DragScroll(), Tooltip(), PageScroll(), TopLayer()],
+      left: [SkipLink(), ...(base.defaults.left ?? []), ChapterNav(), NoCopy(), CodeCopy(), HeadingLink(), DragScroll(), Tooltip(), PageScroll(), TopLayer()],
       right: [
         // הכפתור שמסתיר את העמודה הזו ומחזיר אותה (ברוחב מחשב בלבד).
         RailToggle(),

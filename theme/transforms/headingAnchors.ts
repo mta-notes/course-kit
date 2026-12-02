@@ -4,6 +4,8 @@
 //
 // בנוסף, Quartz מציג תצוגה מקדימה כשהעכבר עומד על קישור פנימי; לקישור הזה
 // התצוגה הייתה העמוד שכבר פתוח, אז המחלקה internal מוסרת.
+//
+// לחיצה עליו גם מעתיקה את הקישור (theme/components/HeadingLink.tsx).
 
 import type { Element, Root } from "hast"
 import { visit } from "unist-util-visit"
@@ -19,7 +21,11 @@ export const HeadingAnchors = (): QuartzTransformerPluginInstance => ({
           delete node.properties.role
           node.properties.ariaHidden = "true"
           const classes = node.properties.className
-          if (Array.isArray(classes)) node.properties.className = classes.filter((c) => c !== "internal")
+          node.properties.className = [
+            ...(Array.isArray(classes) ? classes.filter((c) => c !== "internal") : []),
+            "hd-heading-link",
+          ]
+          node.properties["data-tooltip"] = "להעתיק קישור לסעיף"
         })
       },
     ]

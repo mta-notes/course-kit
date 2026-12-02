@@ -1310,6 +1310,44 @@ pre:has(:focus-visible) > .hd-copy {
   }
 }
 
+// ---------------------------------------------------------------- הודעה קופצת
+
+// theme/components/HeadingLink.tsx: "הקישור הועתק", בתחתית המסך ובאמצעו.
+.hd-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%; // RTL: מרכוז, יחד עם translate; זהה בשני הכיוונים
+  z-index: 1000;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: 0.6rem 1rem;
+  border: 1px solid transparent; // נראה בהגדרות ניגודיות גבוהה (forced-colors)
+  border-radius: var(--hd-radius-small);
+  background: var(--dark);
+  color: var(--light);
+  box-shadow: var(--hd-shadow);
+  font: 600 0.9rem/1.35 var(--bodyFont);
+  pointer-events: none;
+  translate: -50% 0.75rem;
+  opacity: 0;
+  visibility: hidden;
+  &[data-open] {
+    translate: -50% 0;
+    opacity: 1;
+    visibility: visible;
+  }
+  &[data-failed] {
+    background: var(--hd-red-text);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 0.2s var(--hd-ease),
+      translate 0.2s var(--hd-ease),
+      visibility 0.2s;
+  }
+}
+
 // ---------------------------------------------------------------- טולטיפ
 
 // theme/components/Tooltip.tsx: תיבה אחת לכל האתר שהסקריפט ממקם מעל האלמנט עם
@@ -2265,6 +2303,7 @@ $hd-rail-strip: 4rem;
   .hd-onpage,
   .hd-skip,
   .hd-tooltip,
+  .hd-toast,
   .hd-copy,
   .hd-copy-note {
     display: none !important;
