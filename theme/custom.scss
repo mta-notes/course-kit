@@ -2124,6 +2124,79 @@ $hd-rail-strip: 4rem;
   }
 }
 
+// ---------------------------------------------------------------- ללמוד עם AI
+
+// theme/components/AskAI.tsx: כפתור טקסט לכל עוזר AI, בלי לוגואים. בעמודה הצדדית
+// הקו שמעל הקבוצה בא מהכלל שמפריד בין חלקי העמודה.
+.hd-ai {
+  font-size: 0.875rem;
+  & h3 {
+    margin: 0 0 0.6rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--gray);
+  }
+  & .hd-ai-services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+  & a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2rem;
+    padding-inline: 0.75rem;
+    border: 1px solid var(--lightgray);
+    border-radius: var(--hd-radius-small);
+    color: var(--darkgray);
+    font-weight: 500;
+    background: none;
+    transition:
+      color 0.15s var(--hd-ease),
+      background-color 0.15s var(--hd-ease),
+      border-color 0.15s var(--hd-ease);
+    &:hover {
+      color: var(--secondary);
+      border-color: var(--secondary);
+      background: var(--highlight);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--secondary);
+      outline-offset: 2px;
+    }
+  }
+  & .hd-ai-note {
+    margin: 0.5rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--gray);
+    &[data-failed] {
+      color: var(--hd-red-text);
+    }
+  }
+}
+.hd-ai-rail {
+  display: none;
+  @media all and ($desktop) {
+    display: block;
+    // שניים בשורה: ארבעתם לא נכנסים לשורה אחת ברוחב העמודה.
+    & .hd-ai-services {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+}
+.hd-ai-end {
+  margin: 1rem 0 0;
+  & a {
+    min-height: 44px;
+  }
+  @media all and ($desktop) {
+    display: none;
+  }
+}
+
 // ---------------------------------------------------------------- פוטר
 
 // שורה שקטה אחת לרוחב כל העמוד (שתי העמודות והמאמר שביניהן).
@@ -2376,6 +2449,7 @@ $hd-rail-strip: 4rem;
   .hd-footer,
   .hd-pager,
   .hd-page-actions,
+  .hd-ai,
   .hd-onpage,
   .hd-skip,
   .hd-tooltip,

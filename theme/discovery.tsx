@@ -23,7 +23,8 @@ export interface CourseInfo {
   baseUrl: string
 }
 
-const pageUrl = (baseUrl: string, slug: string) =>
+/** הכתובת הרשמית של עמוד: ל-canonical, ל-llms.txt ולבקשה שב-components/AskAI.tsx. */
+export const pageUrl = (baseUrl: string, slug: string) =>
   `https://${joinSegments(baseUrl, encodeURI(simplifySlug(slug as FullSlug)))}`
 
 // אותו תיאור ש-Quartz כותב ב-<meta name="description">.

@@ -11,6 +11,7 @@
 
 import { loadQuartzConfig, loadQuartzLayout } from "../quartz/plugins/loader/config-loader"
 import { BrandIconLink, brandColors, writeBrandIcon } from "./brand"
+import AskAI from "./components/AskAI"
 import ChapterNav from "./components/ChapterNav"
 import ChapterPager from "./components/ChapterPager"
 import CodeCopy from "./components/CodeCopy"
@@ -117,6 +118,8 @@ export async function createSite(site: SiteOptions) {
         Exercises(),
         ...(base.defaults.right ?? []).filter((component) => component.name !== "TableOfContents"),
         PageActions({ repository, baseUrl, branch, contentDir, place: "rail" }),
+        // "ללמוד עם AI": רק בפרקים.
+        AskAI({ course: name, baseUrl, place: "rail" }),
       ],
       beforeBody: [HomeHero(site.hero), PageHeader(), ...(base.defaults.beforeBody ?? [])],
       afterBody: [
@@ -124,6 +127,7 @@ export async function createSite(site: SiteOptions) {
         ChapterPager(),
         // אותם קישורים מתחת למאמר, ברוחבים שאין בהם עמודה צדדית.
         PageActions({ repository, baseUrl, branch, contentDir, place: "end" }),
+        AskAI({ course: name, baseUrl, place: "end" }),
       ],
       footer: [SiteFooter({ name, toggle })],
     },
