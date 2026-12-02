@@ -1477,6 +1477,11 @@ mjx-math {
 .math-inline {
   display: inline-block;
 }
+// ה-MathML הנסתר שליד כל נוסחה (לקוראי מסך ולסוכני AI) ממוקם absolute. בלי עוגן
+// בתוך הנוסחה הוא יוצא מהתיבה שנגללת סביבה, ובטלפון כל העמוד נגלל לצדדים.
+.katex {
+  position: relative;
+}
 .katex-display,
 .math-block,
 mjx-container[display="true"] {
@@ -1503,8 +1508,7 @@ mjx-container[display="true"] {
 // הגופן עם selector של id.)
 .mermaid {
   & foreignObject :is(div, span, p),
-  & :is(.nodeLabel, .edgeLabel, .label),
-  & :is(text, tspan) {
+  & :is(.nodeLabel, .edgeLabel, .label) {
     direction: rtl;
     unicode-bidi: plaintext;
     font-family: var(--bodyFont) !important;

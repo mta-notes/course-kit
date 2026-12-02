@@ -37,10 +37,25 @@ const ignored = (node: ElementContent) =>
     node.tagName === "pre" ||
     (Array.isArray(node.properties?.className) && node.properties.className.includes("katex")))
 
+// ה-MathML שליד כל נוסחה (ובו קוד ה-LaTeX שלה) לא נראה על המסך, ולכן לא משפיע על
+// הכיוון, בכל עומק: גם בנוסחת בלוק או בנוסחה שבתוך הדגשה. בלי זה "\begin" בקוד של
+// מטריצת מספרים היה נחשב טקסט באנגלית.
+const isMathML = (node: ElementContent) =>
+  node.type === "element" &&
+  Array.isArray(node.properties?.className) &&
+  node.properties.className.includes("katex-mathml")
+
+const withoutMathML = (node: Element): Element => ({
+  ...node,
+  children: node.children
+    .filter((child) => !isMathML(child))
+    .map((child) => (child.type === "element" ? withoutMathML(child) : child)),
+})
+
 function textOf(node: Element): string {
   return node.children
     .filter((child) => !ignored(child))
-    .map((child) => (child.type === "element" ? toText(child) : child.type === "text" ? child.value : ""))
+    .map((child) => (child.type === "element" ? toText(withoutMathML(child)) : child.type === "text" ? child.value : ""))
     .join("")
 }
 

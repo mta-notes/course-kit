@@ -115,6 +115,11 @@ plugins:
     enabled: true
     options:
       renderEngine: katex
+      # ברירת המחדל של התוסף היא HTML בלבד, שמוסתר מקוראי מסך (aria-hidden): הנוסחה
+      # נעלמת להם, ובחילוץ טקסט "p^k" הופך ל-"pk". עם MathML לצד ה-HTML יש לקוראי
+      # מסך ולסוכני AI גם את המבנה וגם את קוד ה-LaTeX. מה שרואים על המסך לא משתנה.
+      katexOptions:
+        output: htmlAndMathml
     order: 80
   - source: "@quartz-community/alias-redirects"
     enabled: true
