@@ -34,6 +34,7 @@ import { DiscoveryHead, LlmsTxt } from "./discovery"
 import { BidiDirection } from "./transforms/bidiDirection"
 import { CalloutTitles } from "./transforms/calloutTitles"
 import { ChapterNumbers } from "./transforms/chapterNumbers"
+import { withoutDiagramDescriptions } from "./transforms/diagramText"
 import { FontPreload } from "./transforms/fontPreload"
 import { HeadingAnchors } from "./transforms/headingAnchors"
 
@@ -77,6 +78,10 @@ export async function createSite(site: SiteOptions) {
   config.configuration.pageTitle = name
   config.configuration.pageTitleSuffix = ` | ${name}`
   config.configuration.baseUrl = baseUrl
+  // התיאורים של ציורי Sketcode נשארים ב-HTML ולא בטקסט של העמוד (theme/transforms/diagramText.ts).
+  config.plugins.transformers = config.plugins.transformers.map((plugin) =>
+    plugin.name === "Description" ? withoutDiagramDescriptions(plugin) : plugin,
+  )
   config.plugins.transformers.push(CalloutTitles(), BidiDirection(), HeadingAnchors(), FontPreload(), BrandIconLink(baseUrl))
   // ראשון מכולם: מספרי הסעיפים מתחלפים לפני שתוכן העניינים נבנה מהכותרות ולפני
   // שהקישורים ([[#2.1 …]]) הופכים לכתובות (theme/transforms/chapterNumbers.ts).

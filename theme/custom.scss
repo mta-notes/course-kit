@@ -1499,6 +1499,23 @@ mjx-container[display="true"] {
   unicode-bidi: plaintext;
 }
 
+// ---------------------------------------------------------------- כיתוב של ציורי Sketcode
+
+// scripts/import/sketcode.mjs כותב את שורת ה-caption של ציור כ-<figcaption> מתחתיו, עם
+// "איור N: " לפניה. שאר העיצוב של הציורים הוא של הקורס (overrides/custom.scss). קורס ששם
+// את ה-figure ב-flex, כדי לגלול ציור רחב, היה שם את הכיתוב לצד הציור ולא מתחתיו.
+figure.sketcode:has(> figcaption) {
+  flex-direction: column;
+}
+figure.sketcode > figcaption {
+  margin-block-start: 0.5rem;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 0.92rem;
+  font-style: italic;
+  color: var(--gray);
+}
+
 // ---------------------------------------------------------------- תרשימי Mermaid (מ-RTL mermaid.css)
 
 // התוויות בתוך התרשים בעברית. התרשים עצמו (החצים, הסדר) לא מתהפך.
