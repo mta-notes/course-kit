@@ -2,6 +2,7 @@
 // הקורסים; מה שמיוחד לקורס כתוב ב-import.config.mjs שבשורש הריפו שלו.
 //
 //   node scripts/import-notes.mjs <שורש הקורס> [תיקיית הכספת]
+//   node scripts/import-notes.mjs <שורש הקורס> --if-in-repo
 //
 // מריצים אותו דרך scripts/import-notes.mjs של הקורס, שמושך את הבסיס. הכספת היא הארגומנט,
 // ואם לא נתנו אחד, NOTES_DIR, ואם גם הוא לא מוגדר, vault ב-import.config.mjs.
@@ -9,9 +10,10 @@
 // הוא מוחק ובונה מחדש את כל התיקיות שב-content/ (העמודים ו-images), ולא נוגע
 // ב-content/index.md. לכן את content/ לא עורכים ביד: עורכים בכספת ומייבאים מחדש.
 //
-// כספת בתוך ריפו הקורס (vault/): הבנייה (build.sh, dev.sh) מריצה את הייבוא בעצמה, ו-content/
-// לא נשמר ב-Git (scripts/import/repo.mjs). כל עמוד זוכר גם מאיזה קובץ בא (sourceFile, ל"לערוך
-// את העמוד" ול"ללמוד עם AI") ומתי הקובץ השתנה (modified).
+// כספת בתוך ריפו הקורס (<קורס>-notes/): הבנייה (build.sh, dev.sh) מריצה את הייבוא בעצמה, עם
+// --if-in-repo, שלא עושה כלום כשהכספת מחוץ לריפו. content/ לא נשמר ב-Git
+// (scripts/import/repo.mjs), וכל עמוד זוכר מאיזה קובץ בא (sourceFile, ל"לערוך את העמוד"
+// ול"ללמוד עם AI") ומתי הקובץ השתנה (modified).
 //
 // מבנה הכספת (ההסבר המלא ב-GUIDE.md): נושא הוא תיקייה "א - שם הנושא", וחלק הוא קובץ
 // "NN - שם החלק.md" בתוכה, עם מספר רציף בכל הקורס, שנפתח כך:
@@ -65,13 +67,16 @@ if (!existsSync(content)) fail(`אין תיקיית content ב-${course}.`)
 const configFile = join(course, "import.config.mjs")
 if (!existsSync(configFile)) fail(`אין import.config.mjs ב-${course}.`)
 const config = (await import(pathToFileURL(configFile).href)).default
-const given = process.argv[3] ?? process.env.NOTES_DIR
+const forBuild = process.argv[3] === "--if-in-repo"
+const given = forBuild ? undefined : (process.argv[3] ?? process.env.NOTES_DIR)
 const source = given ?? config.vault
+if (forBuild && !source) process.exit(0)
 if (!source) fail("לא ידוע איפה הכספת: העבירו תיקייה, הגדירו NOTES_DIR, או כתבו vault ב-import.config.mjs.")
 // נתיב שהועבר לסקריפט יחסי לתיקייה הנוכחית, ו-vault שב-import.config.mjs לשורש הקורס.
 const vault = resolve(given === undefined ? course : ".", source.replace(/^~(?=\/)/, homedir()))
-if (!existsSync(vault)) fail(`אין כספת ב-${vault}. content/ לא שונה.`)
 const inRepo = vaultInRepo(course, vault)
+if (forBuild && !inRepo) process.exit(0)
+if (!existsSync(vault)) fail(`אין כספת ב-${vault}. content/ לא שונה.`)
 
 const report = { problems: [], warnings: [], notes: [], pending: new Set() }
 

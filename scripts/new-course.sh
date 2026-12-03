@@ -4,7 +4,8 @@
 # שימוש: scripts/new-course.sh <owner/name> "<שם הקורס>" <תיקיית יעד>
 #   scripts/new-course.sh mta-notes/algorithms "אלגוריתמים" ../algorithms
 #
-# מעתיק את התבנית לתיקיית היעד (שלא קיימת או ריקה), כולל הכספת שב-vault/, ממלא את
+# מעתיק את התבנית לתיקיית היעד (שלא קיימת או ריקה), כולל הכספת, בשם <name>-notes/
+# (שם שונה לכל קורס, כדי להבדיל בין הכספות ב-Obsidian), ממלא את
 # course.ts ואת עמוד הבית בשם, בריפו ובכתובת <owner>.github.io/<name>, ופותח ריפו Git.
 # אחרי אישור הוא גם יוצר את הריפו ב-GitHub, מפעיל את Pages ומפרסם.
 set -euo pipefail
@@ -29,12 +30,15 @@ owner="${repository%%/*}"
 repo="${repository#*/}"
 base_url="$(printf '%s' "$owner" | tr '[:upper:]' '[:lower:]').github.io/$repo"
 
+notes="$repo-notes"
+
 mkdir -p "$target"
 cp -R "$base/course-template/." "$target/"
+mv "$target/notes" "$target/$notes"
 
 # ממלאים את המקומות שמסומנים ב-__…__. node ולא sed, כדי ששם בעברית (או עם / ו-&)
 # לא ישבור את ההחלפה.
-NAME="$name" REPOSITORY="$repository" BASEURL="$base_url" node -e '
+NAME="$name" REPOSITORY="$repository" BASEURL="$base_url" NOTES="$notes" node -e '
   const fs = require("node:fs"), path = require("node:path")
   const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const file = path.join(dir, entry.name)
@@ -45,6 +49,7 @@ NAME="$name" REPOSITORY="$repository" BASEURL="$base_url" node -e '
     const filled = text.replaceAll("__NAME__", process.env.NAME)
       .replaceAll("__REPOSITORY__", process.env.REPOSITORY)
       .replaceAll("__BASEURL__", process.env.BASEURL)
+      .replaceAll("__NOTES__", process.env.NOTES)
     if (filled !== text) fs.writeFileSync(file, filled)
   }
 ' "$target"
@@ -52,7 +57,7 @@ NAME="$name" REPOSITORY="$repository" BASEURL="$base_url" node -e '
 # הכספת של התבנית נבדקת בייבוא, ו-Git מתחיל. הייבוא בא אחרי git init, כדי שיסתיר
 # מ-Git את מה שהוא יוצר ב-content/.
 git -C "$target" init -q -b main
-node "$base/scripts/import-notes.mjs" "$target" "$target/vault" >/dev/null
+node "$base/scripts/import-notes.mjs" "$target" --if-in-repo >/dev/null
 git -C "$target" add -A
 git -C "$target" commit -q -m "Start the $repo course site"
 echo "הקורס \"$name\" מוכן ב-$target."
@@ -72,6 +77,6 @@ else
   echo "  gh api -X POST repos/$repository/pages -f build_type=workflow"
 fi
 echo "ומה שנשאר:"
-echo "  לפתוח ב-Obsidian את $target/vault ולכתוב"
+echo "  לפתוח ב-Obsidian את $target/$notes ולכתוב"
 echo "  ב-course.ts: אייקון, צבע וטקסטים של עמוד הבית. ב-content/index.md: עמוד הבית"
 echo "  להוסיף את הקורס לרשימה ב-README.md של הבסיס"

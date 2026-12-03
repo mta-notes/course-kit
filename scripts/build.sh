@@ -7,10 +7,10 @@ set -euo pipefail
 base="$(cd "$(dirname "$0")/.." && pwd)"
 course="$(cd "${1:-$base}" && pwd)"
 
-# קורס שהכספת שלו בתוך הריפו (vault/): content/ נוצר ממנה כאן. עם בעיה בכספת הבנייה
-# נעצרת, והאתר נשאר כמו שהיה.
-if [[ -d "$course/vault" ]]; then
-  node "$base/scripts/import-notes.mjs" "$course" "$course/vault"
+# קורס שהכספת שלו בתוך הריפו: content/ נוצר ממנה כאן. עם בעיה בכספת הבנייה נעצרת,
+# והאתר נשאר כמו שהיה. כשהכספת מחוץ לריפו הייבוא לא עושה כלום.
+if [[ -f "$course/import.config.mjs" ]]; then
+  node "$base/scripts/import-notes.mjs" "$course" --if-in-repo
 fi
 
 "$base/scripts/setup-quartz.sh" "$course"

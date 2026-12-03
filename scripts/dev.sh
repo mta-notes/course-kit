@@ -6,14 +6,14 @@
 #
 # עמודים (content/) מתעדכנים בדפדפן מיד כששומרים. אחרי שינוי ב-theme/,
 # ב-course.ts, ב-quartz.config.yaml או ב-overrides/, עצרו (Ctrl+C) והריצו שוב.
-# בקורס עם vault/ הייבוא רץ בעלייה; אחרי שינוי בכספת מריצים בטרמינל נוסף
+# כשהכספת בתוך הריפו הייבוא רץ בעלייה; אחרי שינוי בכספת מריצים בטרמינל נוסף
 # node scripts/import-notes.mjs, והדפדפן מתעדכן.
 set -euo pipefail
 base="$(cd "$(dirname "$0")/.." && pwd)"
 course="$(cd "${1:-$base}" && pwd)"
 
-if [[ -d "$course/vault" ]]; then
-  node "$base/scripts/import-notes.mjs" "$course" "$course/vault" ||
+if [[ -f "$course/import.config.mjs" ]]; then
+  node "$base/scripts/import-notes.mjs" "$course" --if-in-repo ||
     echo "יש בעיות בכספת (למעלה). התצוגה עולה בכל זאת, אבל האתר לא יתפרסם עד שיתוקנו."
 fi
 

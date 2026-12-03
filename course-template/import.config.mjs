@@ -3,5 +3,5 @@
 
 export default {
   // הכספת, בתוך הריפו. את התיקייה הזו פותחים ב-Obsidian.
-  vault: "vault",
+  vault: "__NOTES__",
 }

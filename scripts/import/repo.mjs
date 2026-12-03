@@ -1,4 +1,4 @@
-// כספת שנמצאת בתוך ריפו הקורס (vault/): content/ נוצר ממנה בכל בנייה ולא נשמר ב-Git.
+// כספת שנמצאת בתוך ריפו הקורס: content/ נוצר ממנה בכל בנייה ולא נשמר ב-Git.
 
 import { spawnSync } from "node:child_process"
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs"
@@ -9,7 +9,7 @@ const git = (course, ...args) => {
   return run.status === 0 ? run.stdout.trim() : ""
 }
 
-// הנתיב של הכספת מתוך ריפו הקורס ("vault"), או null אם היא מחוץ לו.
+// הנתיב של הכספת מתוך ריפו הקורס ("java-notes"), או null אם היא מחוץ לו.
 export function vaultInRepo(course, vault) {
   const path = relative(course, vault)
   if (!path || path === ".." || path.startsWith(`..${sep}`) || isAbsolute(path)) return null
@@ -34,5 +34,5 @@ export function hideGenerated(course) {
   if (!missing.length) return
   mkdirSync(dirname(file), { recursive: true })
   const gap = current && !current.endsWith("\n") ? "\n" : ""
-  appendFileSync(file, `${gap}# content/ שנוצר מ-vault/ (scripts/import/repo.mjs)\n${missing.join("\n")}\n`)
+  appendFileSync(file, `${gap}# content/ שנוצר מהכספת שבריפו (scripts/import/repo.mjs)\n${missing.join("\n")}\n`)
 }
