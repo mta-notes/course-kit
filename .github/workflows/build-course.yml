@@ -26,7 +26,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          # כל ההיסטוריה, בשביל תאריכי השינוי של העמודים (מפת האתר, RSS).
+          # כל ההיסטוריה, בשביל תאריכי השינוי של העמודים (מפת האתר, RSS). בקורס עם
+          # vault/, ‏build.sh מייבא ממנה את content/ ולוקח את התאריכים של קבצי הכספת.
           fetch-depth: 0
       - uses: actions/setup-node@v7
         with:

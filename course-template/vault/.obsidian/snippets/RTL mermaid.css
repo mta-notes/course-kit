@@ -1,0 +1,10 @@
+.mermaid foreignObject div,
+.mermaid foreignObject span,
+.mermaid foreignObject p,
+.mermaid .nodeLabel,
+.mermaid .edgeLabel,
+.mermaid .label,
+.mermaid text,
+.mermaid tspan {
+  direction: rtl;
+}

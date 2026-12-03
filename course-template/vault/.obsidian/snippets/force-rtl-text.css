@@ -1,0 +1,44 @@
+/* ==========================================================
+   force-rtl-text.css
+   כפיית כיוון RTL ויישור לימין על כל הטקסט והכותרות,
+   גם כשהשורה מתחילה באות באנגלית (עוקף את dir="auto"),
+   מבלי לפגוע בבלוקי קוד ובנוסחאות מתמטיות.
+   ========================================================== */
+
+/* --- כותרת ההערה --- */
+.inline-title {
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+/* --- מצב עריכה (Live Preview + Source Mode) --- */
+.markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-codeblock):not(.HyperMD-math) {
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+/* --- תצוגת קריאה (Reading View) ו-Callouts --- */
+.markdown-rendered p,
+.markdown-rendered h1,
+.markdown-rendered h2,
+.markdown-rendered h3,
+.markdown-rendered h4,
+.markdown-rendered h5,
+.markdown-rendered h6,
+.markdown-rendered li,
+.markdown-rendered blockquote,
+.markdown-rendered table,
+.markdown-rendered th,
+.markdown-rendered td,
+.callout-title,
+.callout-content {
+  direction: rtl !important;
+  text-align: right !important;
+}
+
+/* --- שמירה על יישור תקין של בלוקי מתמטיקה בתצוגת קריאה --- */
+.markdown-rendered .math-block,
+.markdown-rendered mjx-container[display="true"] {
+  direction: ltr !important;
+  text-align: center !important;
+}

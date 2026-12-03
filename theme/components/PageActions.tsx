@@ -5,6 +5,7 @@
 
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../../quartz/components/types"
 import { Icon, type IconName } from "./icons"
+import { repoFile } from "./source"
 
 interface Link {
   text: string
@@ -34,11 +35,10 @@ const Links = ({ links }: { links: Link[] }) => (
 
 export default ((opts: Options) => {
   const PageActions: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
-    const relativePath = fileData.relativePath as string | undefined
-    if (!relativePath || fileData.slug === "404") return null
+    const file = repoFile(fileData, opts.contentDir)
+    if (!file || fileData.slug === "404") return null
     const repo = `https://github.com/${opts.repository}`
     const title = String(fileData.frontmatter?.title ?? "")
-    const file = `${opts.contentDir}/${encodeURI(relativePath)}`
     const slug = String(fileData.slug ?? "")
     const page = `https://${opts.baseUrl}/${encodeURI(slug.replace(/(^|\/)index$/, "$1"))}`
     // הדיווח נפתח בטופס report.yml (בריפו mta-notes/.github, ראו GUIDE.md), עם הכתובת

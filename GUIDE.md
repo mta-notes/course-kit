@@ -11,7 +11,7 @@
 | הארגון | [github.com/mta-notes](https://github.com/orgs/mta-notes/repositories) |
 | הבסיס (הריפו הזה) | `mta-notes/quartz-hebrew`: העיצוב, הרכיבים, הגדרות Quartz, תהליך הבנייה וסקריפט הייבוא, משותפים לכל הקורסים |
 | קורס | ריפו לכל קורס: `algorithms`, `aws`, `computer-architecture`, `deep-learning`, `java`, `kaplat`, `patmal`, `statistics` |
-| הכתיבה | בכספת של Obsidian, אחת לכל קורס (למטה) |
+| הכתיבה | בכספת של Obsidian, אחת לכל קורס: `vault/` בריפו הקורס, ובקורס שעוד לא עבר, ב-OneDrive ("הכספות והייבוא", למטה) |
 | אתר של קורס | `https://mta-notes.github.io/<שם הריפו>/` |
 | העותקים המקומיים | `~/Documents/GitHub/<שם הריפו>` (deep-learning נמצא ב-`deep-learning-mta`) |
 
@@ -22,7 +22,8 @@
 | קובץ | מה הוא |
 | --- | --- |
 | `course.ts` | ההגדרות היחידות שחובה: שם, ריפו, כתובת, אייקון (`icon`, שם מ-[Lucide](https://lucide.dev/icons) או קובץ), צבע (`color`), והטקסטים של עמוד הבית |
-| `content/` | העמודים, ב-Markdown של Obsidian. `index.md` הוא עמוד הבית ונערך כאן; כל התיקיות נוצרות מהכספת |
+| `vault/` | הכספת של Obsidian, מקום העריכה של התוכן (בקורסים שכבר עברו אליה) |
+| `content/` | העמודים, ב-Markdown של Obsidian. `index.md` הוא עמוד הבית ונערך כאן; כל התיקיות נוצרות מהכספת, ובקורס עם `vault/` הן לא נשמרות ב-Git |
 | `overrides/` | אופציונלי: `custom.scss`, `config.yaml` (מתמזג מעל `quartz.config.yaml` של הבסיס), `static/`. ההסבר ב-`course-template/overrides/README.md` |
 | `theme-version.txt` | איזה ענף או תג של הבסיס למשוך (`main`) |
 | `build.sh`, `dev.sh` | בנייה ותצוגה מקומית; שניהם קוראים לסקריפטים של הבסיס |
@@ -36,9 +37,10 @@
 ## איך אתר נבנה
 
 1. `build.sh` (או `dev.sh`) של הקורס משכפל את הבסיס ל-`.theme/`, בענף שב-`theme-version.txt`. עם `THEME_DIR=../quartz-hebrew` הוא משתמש בעותק המקומי של הבסיס כמו שהוא.
-2. `scripts/setup-quartz.sh` של הבסיס מתקין את Quartz בגרסה שב-`quartz-version.txt` לתוך `quartz/` של הקורס (פעם אחת, ומחדש כשהגרסה משתנה).
-3. `scripts/assemble.mjs` מעתיק לתוכו את `theme/`, את `course.ts` (בתור `quartz.ts`), את `quartz.config.yaml` ממוזג עם `overrides/config.yaml`, את `custom.scss` של הבסיס ואחריו של הקורס, ואת הקבצים הסטטיים.
-4. Quartz בונה את `content/` אל `public/`.
+2. אם יש בקורס `vault/`, ‏`scripts/build.sh` (או `scripts/dev.sh`) של הבסיס מייבא ממנה את `content/`.
+3. `scripts/setup-quartz.sh` של הבסיס מתקין את Quartz בגרסה שב-`quartz-version.txt` לתוך `quartz/` של הקורס (פעם אחת, ומחדש כשהגרסה משתנה).
+4. `scripts/assemble.mjs` מעתיק לתוכו את `theme/`, את `course.ts` (בתור `quartz.ts`), את `quartz.config.yaml` ממוזג עם `overrides/config.yaml`, את `custom.scss` של הבסיס ואחריו של הקורס, ואת הקבצים הסטטיים.
+5. Quartz בונה את `content/` אל `public/`.
 
 בכל push ל-main של הבסיס, `.github/workflows/rebuild-courses.yml` מריץ את `deploy.yml` בכל קורס, כלומר בכל ריפו בארגון שיש בו `deploy.yml`. אין רשימה לתחזק. ההרשאה באה מהאפליקציה **mta-notes-rebuild**: GitHub App של הארגון (App ID 5981854), מותקנת על All repositories, עם הרשאה אחת בלבד, Actions: Read and write. המפתח שלה שמור בבסיס ב-secret בשם `COURSES_APP_KEY`, והיא נותנת לכל ריצה טוקן שתקף לשעה. אם משהו לא בסדר (המפתח חסר, האפליקציה לא מותקנת, קורס לא נבנה), הריצה נכשלת באדום ב-Actions של הבסיס. כדי להחליף מפתח: בהגדרות של mta-notes ← Developer settings ← GitHub Apps ← mta-notes-rebuild ← Edit, בתחתית העמוד Generate a private key, ואז `gh secret set COURSES_APP_KEY -R mta-notes/quartz-hebrew < <הקובץ>.pem`.
 
@@ -79,7 +81,22 @@ exercises: [...]                    # אופציונלי: רשימת הדוגמ�
 
 ## הכספות והייבוא
 
-לכל קורס יש כספת של Obsidian, והיא **מקום העריכה היחיד** של התוכן. `node scripts/import-notes.mjs` בריפו של הקורס כותב ממנה את `content/`, **ומוחק ובונה מחדש את כל התיקיות שבו** בכל הרצה: שינוי ידני בהן יימחק בייבוא הבא. רק `content/index.md` (עמוד הבית) נערך בריפו.
+לכל קורס יש כספת של Obsidian, והיא **מקום העריכה היחיד** של התוכן. הייבוא כותב ממנה את `content/`, **ומוחק ובונה מחדש את כל התיקיות שבו** בכל הרצה: שינוי ידני בהן יימחק בייבוא הבא. רק `content/index.md` (עמוד הבית) נערך ביד.
+
+הקורסים עוברים בהדרגה לכספת בתוך ריפו הקורס. מה שקובע הוא אם יש בריפו תיקייה `vault/`.
+
+### כספת בתוך הריפו (`vault/`)
+
+זה המבנה של קורס חדש. פותחים ב-Obsidian את `~/Documents/GitHub/<קורס>/vault`, כותבים, ועושים commit ו-push (התוסף Git של Obsidian יכול לעשות את זה לבד). **כל push ל-main מפרסם.**
+
+- `build.sh` ו-`dev.sh` מייבאים מ-`vault/` בעצמם, גם ב-GitHub Actions. עם "בעיות שמונעות פרסום" הבנייה נכשלת והאתר נשאר כמו שהיה; הקבצים כבר שמורים ב-GitHub.
+- **`content/` לא נשמר ב-Git** (חוץ מ-`index.md`). הייבוא מסתיר את מה שהוא יוצר ב-`.git/info/exclude`, שהוא מקומי. לא להוסיף אותו ל-`.gitignore`: Quartz מדלג על כל מה שרשום שם, והאתר יוצא ריק.
+- כל עמוד זוכר מאיזה קובץ בכספת בא (`sourceFile`), ולשם מקשרים "לערוך את העמוד" ו"ללמוד עם AI", ואת תאריך ה-commit האחרון שלו (`modified`).
+- **הריפו ציבורי** (בתוכנית החינמית GitHub Pages עובד רק כך), ולכן כל מה שב-Git גלוי לכל אחד, כולל חלקים שלא מתפרסמים והערות `==🔴 … ==`, וגם אחרי מחיקה זה נשאר בהיסטוריה. תיקיות `ת ` חוץ מ-`ת תמונות` (מצגות, תמלולים, שיעורי בית, חומרים של אחרים) מוחרגות ב-`.gitignore` ולא עולות, ולכן עמוד לא יכול להציג תמונה שנמצאת בהן.
+
+### כספת ב-OneDrive (קורס שעוד לא עבר)
+
+`node scripts/import-notes.mjs` בריפו של הקורס כותב את `content/` מהכספת:
 
 ```bash
 cd ~/Documents/GitHub/<קורס>
@@ -122,12 +139,12 @@ THEME_DIR=../quartz-hebrew node scripts/import-notes.mjs   # עם העותק ה�
 
 הסקריפט עצמו בבסיס, `scripts/import-notes.mjs` ו-`scripts/import/`, וההסבר המלא בראשו.
 
-| קורס | הכספת (תחת `~/Library/CloudStorage/OneDrive-Personal/Computer Science/`) |
+| קורס | הכספת (`vault/` בריפו, או תחת `~/Library/CloudStorage/OneDrive-Personal/Computer Science/`) |
 | --- | --- |
 | algorithms | `Courses/אלגוריתמים/Algorithms book` |
 | aws | `Courses/aws/aws BOOK` |
 | computer-architecture | `ת ארכיון קורסים/מבנה המחשב/Computer Architecture BOOK` |
-| deep-learning | `Courses/למידה עמוקה/Deep Learning BOOK` |
+| deep-learning | `vault/` |
 | java | `ת ארכיון קורסים/Java/Java BOOK` |
 | kaplat | `ת ארכיון קורסים/Kaplat` |
 | patmal | `Courses/E2E Dev/E2E Dev BOOK` |
@@ -141,25 +158,26 @@ cd ~/Documents/GitHub/<קורס>
 THEME_DIR=../quartz-hebrew ./dev.sh   # עם העותק המקומי של הבסיס
 ```
 
-האתר ב-http://localhost:8080. עמודים מתעדכנים מיד; אחרי שינוי ב-`theme/`, ב-`course.ts`, ב-`quartz.config.yaml` או ב-`overrides/`, עוצרים ומריצים שוב. `./build.sh` בונה ל-`public/` בלי שרת.
+האתר ב-http://localhost:8080. בקורס עם `vault/` הייבוא רץ בעלייה, ואחרי שינוי בכספת מריצים בטרמינל נוסף `node scripts/import-notes.mjs`. עמודים מתעדכנים מיד; אחרי שינוי ב-`theme/`, ב-`course.ts`, ב-`quartz.config.yaml` או ב-`overrides/`, עוצרים ומריצים שוב. `./build.sh` בונה ל-`public/` בלי שרת.
 
 לפני push של שינוי בבסיס כדאי לבנות איתו כמה קורסים (`THEME_DIR=../quartz-hebrew ./build.sh` בכל אחד), כי push ל-main של הבסיס בונה מחדש את כל האתרים.
 
 ## קורס חדש
+
+פקודה אחת:
 
 ```bash
 cd ~/Documents/GitHub/quartz-hebrew
 scripts/new-course.sh mta-notes/<שם> "<שם הקורס>" ../<שם>
 ```
 
-ואחר כך:
+היא יוצרת מהתבנית (`course-template/`) תיקיית קורס עם כספת מוכנה ב-`vault/` ופותחת בה ריפו Git. אחרי אישור היא גם יוצרת את הריפו הציבורי ב-GitHub, מפעילה את Pages ומפרסמת את האתר. ואחר כך:
 
-1. לפתוח כספת במבנה שלמעלה (את `.obsidian` אפשר להעתיק מכספת קיימת, בלי `workspace.json`), ולכתוב את הנתיב שלה ב-`import.config.mjs`.
+1. לפתוח ב-Obsidian את `../<שם>/vault`, ולכתוב במבנה שלמעלה (עמודי הדוגמה הם התחלה).
 2. ב-`course.ts`: אייקון, צבע וטקסטים של עמוד הבית. ב-`content/index.md`: עמוד הבית.
-3. `node scripts/import-notes.mjs`: הפרקים מהכספת מחליפים את עמודי הדוגמה שב-`content/intro/`.
-4. `git init -b main`, commit, ו-`gh repo create mta-notes/<שם> --public --source . --push`.
-5. ב-GitHub של הריפו: Settings ← Pages ← Source: **GitHub Actions**.
-6. בבסיס: להוסיף את הריפו לרשימה ב-`README.md`. לבנייה מחדש כשהבסיס משתנה לא צריך לעשות כלום: הקורס נכנס אליה לבד, כי יש בו `deploy.yml` והאפליקציה מותקנת על כל הריפואים.
+3. בבסיס: להוסיף את הריפו לרשימה ב-`README.md`. לבנייה מחדש כשהבסיס משתנה לא צריך לעשות כלום: הקורס נכנס אליה לבד, כי יש בו `deploy.yml` והאפליקציה מותקנת על כל הריפואים.
+
+אין ריפו תבנית נפרד ב-GitHub, בכוונה: התבנית נמצאת פעם אחת בבסיס, והבסיס היה מתייחס לריפו תבנית כאל קורס (יש בו `deploy.yml`).
 
 ## מה משנים איפה
 
@@ -207,6 +225,7 @@ scripts/new-course.sh mta-notes/<שם> "<שם הקורס>" ../<שם>
 - לא לכתוב מספר פרק קבוע בתוך טקסט שאמור להישאר נכון; עדיף קישור לסעיף, שהבנייה מתקנת.
 - push ל-main של הבסיס בונה מחדש את כל האתרים. קורס ש-`theme-version.txt` שלו מצביע על תג נשאר על הגרסה הישנה.
 - לערוך בכספת ולא ב-`content/`: התיקיות שם נמחקות בכל ייבוא.
+- לא להחריג את `content/` ב-`.gitignore` של קורס: Quartz מדלג על כל מה שרשום שם, והאתר יוצא ריק.
 - שינוי בסקריפט הייבוא המשותף משנה את מה שהייבוא הבא יכתוב בכל קורס. לפני push מייבאים לעותק זמני של תיקיית הקורס (`node scripts/import-notes.mjs <העותק>`, מתוך הבסיס) ומשווים ל-`content/` הקיים.
 - `scripts/import-notes.mjs` של קורס מריץ את הסקריפט שב-GitHub (או ב-`THEME_DIR`): שינוי בו מגיע לקורסים, גם לפרסום האוטומטי של `algorithms`, רק אחרי push של הבסיס.
 

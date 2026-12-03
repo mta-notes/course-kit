@@ -3,3 +3,17 @@ quartz/
 public/
 node_modules/
 .DS_Store
+
+# הכספת. הריפו ציבורי: נכנסים אליו הנושאים, התמונות והגדרות Obsidian. כל תיקייה אחרת
+# ששמה מתחיל ב-"ת " (מצגות, תמלולים, חומרים של אחרים) נשארת במחשב ולא עולה.
+vault/ת */
+!vault/ת תמונות/
+vault/.obsidian/workspace*.json
+vault/.obsidian/cache
+vault/.obsidian/plugins/Sketcode/
+vault/.claude/settings.local.json
+vault/.trash/
+vault/.butter-save-failure-*
+
+# את content/ שנוצר מהכספת לא רושמים כאן: Quartz מדלג על כל מה שרשום ב-.gitignore.
+# הייבוא מסתיר אותו ב-.git/info/exclude (בבסיס: scripts/import/repo.mjs).

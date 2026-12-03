@@ -1,0 +1,10 @@
+{
+  "cssTheme": "",
+  "showRibbon": true,
+  "enabledCssSnippets": [
+    "math-rtl-fix",
+    "RTL mermaid",
+    "RTL in callout",
+    "force-rtl-text"
+  ]
+}

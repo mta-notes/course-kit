@@ -2,7 +2,6 @@
 // (quartz-hebrew, scripts/import-notes.mjs), שההסבר המלא בראשו.
 
 export default {
-  // איפה הכספת, למשל "~/Documents/GitHub/<קורס>-book". אפשר לעקוף בארגומנט לסקריפט
-  // או ב-NOTES_DIR.
-  vault: "",
+  // הכספת, בתוך הריפו. את התיקייה הזו פותחים ב-Obsidian.
+  vault: "vault",
 }

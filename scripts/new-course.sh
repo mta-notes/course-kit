@@ -4,8 +4,9 @@
 # שימוש: scripts/new-course.sh <owner/name> "<שם הקורס>" <תיקיית יעד>
 #   scripts/new-course.sh mta-notes/algorithms "אלגוריתמים" ../algorithms
 #
-# מעתיק את התבנית לתיקיית היעד (שלא קיימת או ריקה) וממלא את course.ts ואת
-# עמודי הדוגמה בשם, בריפו ובכתובת <owner>.github.io/<name>.
+# מעתיק את התבנית לתיקיית היעד (שלא קיימת או ריקה), כולל הכספת שב-vault/, ממלא את
+# course.ts ואת עמוד הבית בשם, בריפו ובכתובת <owner>.github.io/<name>, ופותח ריפו Git.
+# אחרי אישור הוא גם יוצר את הריפו ב-GitHub, מפעיל את Pages ומפרסם.
 set -euo pipefail
 if [[ $# -ne 3 ]]; then
   echo "שימוש: $0 <owner/name> \"<שם הקורס>\" <תיקיית יעד>" >&2
@@ -48,9 +49,29 @@ NAME="$name" REPOSITORY="$repository" BASEURL="$base_url" node -e '
   }
 ' "$target"
 
+# הכספת של התבנית נבדקת בייבוא, ו-Git מתחיל. הייבוא בא אחרי git init, כדי שיסתיר
+# מ-Git את מה שהוא יוצר ב-content/.
+git -C "$target" init -q -b main
+node "$base/scripts/import-notes.mjs" "$target" "$target/vault" >/dev/null
+git -C "$target" add -A
+git -C "$target" commit -q -m "Start the $repo course site"
 echo "הקורס \"$name\" מוכן ב-$target."
-echo "הצעדים הבאים:"
-echo "  לכתוב ב-$target/import.config.mjs איפה הכספת, ולייבא ממנה: node scripts/import-notes.mjs"
-echo "  cd $target && git init -b main && git add -A && git commit -m \"Start the $repo course site\""
-echo "  gh repo create $repository --public --source . --push"
-echo "  ב-GitHub: Settings → Pages → Source: GitHub Actions"
+
+publish=""
+if [[ -t 0 ]]; then
+  read -r -p "ליצור את הריפו הציבורי $repository ולפרסם את האתר? [y/N] " publish
+fi
+if [[ "$publish" == [yY] ]]; then
+  gh repo create "$repository" --public --source "$target" --push
+  # מפעיל את GitHub Pages מ-Actions. הבנייה שה-push התחיל מגיעה לפרסום רק אחרי זה.
+  gh api --silent -X POST "repos/$repository/pages" -f build_type=workflow
+  echo "האתר יעלה בעוד כמה דקות: https://$base_url/"
+else
+  echo "לפרסום, אחר כך:"
+  echo "  gh repo create $repository --public --source $target --push"
+  echo "  gh api -X POST repos/$repository/pages -f build_type=workflow"
+fi
+echo "ומה שנשאר:"
+echo "  לפתוח ב-Obsidian את $target/vault ולכתוב"
+echo "  ב-course.ts: אייקון, צבע וטקסטים של עמוד הבית. ב-content/index.md: עמוד הבית"
+echo "  להוסיף את הקורס לרשימה ב-README.md של הבסיס"

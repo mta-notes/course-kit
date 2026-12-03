@@ -1,0 +1,30 @@
+/* ==========================================================
+   כפיית כיוון LTR ויישור לשמאל על בלוקי קוד בתוך Callouts
+   ========================================================== */
+
+/* --- תצוגה מעובדת (Reading View + Callouts ב-Live Preview) --- */
+.callout pre,
+.callout-content pre,
+.callout pre code,
+.callout-content pre code,
+.markdown-rendered pre,
+.markdown-rendered pre code {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate !important;
+}
+
+/* --- מצב עריכה (Source Mode / Live Preview בזמן עריכת הקוד) --- */
+.cm-s-obsidian .cm-line.HyperMD-codeblock {
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate !important;
+}
+
+/* --- אופציונלי: קוד inline (`code`) בתוך משפט בעברית --- */
+.callout :not(pre) > code,
+.markdown-rendered :not(pre) > code,
+.cm-s-obsidian .cm-inline-code {
+  direction: ltr !important;
+  unicode-bidi: isolate !important;
+}

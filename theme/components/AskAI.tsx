@@ -20,6 +20,7 @@ import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps 
 import { pageUrl } from "../discovery"
 import { findChapter, isChapterSlug } from "./chapters"
 import { WRITE_CLIPBOARD } from "./clipboard"
+import { keepHebrew, repoFile } from "./source"
 
 interface Options {
   /** שם הקורס, כמו ב-course.ts. */
@@ -66,8 +67,9 @@ const GEMINI = "https://gemini.google.com/app"
 export default ((opts: Options) => {
   const AskAI: QuartzComponent = ({ fileData, allFiles }: QuartzComponentProps) => {
     const slug = String(fileData.slug ?? "")
-    const relativePath = fileData.relativePath as string | undefined
-    if (!relativePath || !isChapterSlug(slug)) return null
+    // שמות הקבצים בכספת בעברית. הבקשה כולה מקודדת בהמשך, וקידוד כפול היה מאריך אותה מדי.
+    const file = repoFile(fileData, opts.contentDir, keepHebrew)
+    if (!file || !isChapterSlug(slug)) return null
     const number = findChapter(allFiles, slug)?.number
     const text = prompt({
       course: opts.course,
@@ -75,7 +77,7 @@ export default ((opts: Options) => {
       // נקבע ב-theme/transforms/chapterNumbers.ts.
       numbered: fileData.numberedSections === true,
       page: pageUrl(opts.baseUrl, slug),
-      source: `https://raw.githubusercontent.com/${opts.repository}/${opts.branch}/${opts.contentDir}/${encodeURI(relativePath)}`,
+      source: `https://raw.githubusercontent.com/${opts.repository}/${opts.branch}/${file}`,
     })
     const titleId = `hd-ai-title-${opts.place}`
 

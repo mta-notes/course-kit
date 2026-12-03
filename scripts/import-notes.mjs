@@ -9,6 +9,10 @@
 // הוא מוחק ובונה מחדש את כל התיקיות שב-content/ (העמודים ו-images), ולא נוגע
 // ב-content/index.md. לכן את content/ לא עורכים ביד: עורכים בכספת ומייבאים מחדש.
 //
+// כספת בתוך ריפו הקורס (vault/): הבנייה (build.sh, dev.sh) מריצה את הייבוא בעצמה, ו-content/
+// לא נשמר ב-Git (scripts/import/repo.mjs). כל עמוד זוכר גם מאיזה קובץ בא (sourceFile, ל"לערוך
+// את העמוד" ול"ללמוד עם AI") ומתי הקובץ השתנה (modified).
+//
 // מבנה הכספת (ההסבר המלא ב-GUIDE.md): נושא הוא תיקייה "א - שם הנושא", וחלק הוא קובץ
 // "NN - שם החלק.md" בתוכה, עם מספר רציף בכל הקורס, שנפתח כך:
 //
@@ -28,7 +32,7 @@
 //   - מעתיק את התמונות שהעמודים מציגים ל-content/images, ואת callout-studio-quartz.md.
 //
 // import.config.mjs (export default {…}), הכול לא חובה חוץ מ-vault:
-//   vault          תיקיית הכספת; ~ בהתחלה היא תיקיית הבית.
+//   vault          תיקיית הכספת; ~ בהתחלה היא תיקיית הבית, ונתיב יחסי הוא משורש הקורס.
 //   examples       "inline" או "files": דוגמאות ממוספרות (scripts/import/examples.mjs).
 //   linkReferences true: "בפרק 3", "בסעיף 2.7" ו"בדוגמה 1.5" בטקסט הופכים לקישורים.
 //   rewrites       { <נושא ה-url>: [[מה שבכספת, מה שעולה לאתר], …] }.
@@ -45,6 +49,7 @@ import { pathToFileURL } from "node:url"
 import { exercisesFrontmatter, inlineExamples, replaceExamples, unusedExamples } from "./import/examples.mjs"
 import { fixLinks, indexHeadings, keyOf, linkReferences, relatedSection, resolveKeys } from "./import/links.mjs"
 import { compactHtml, obsidianOnly, outsideCode, removeNotes } from "./import/markdown.mjs"
+import { hideGenerated, lastChange, vaultInRepo } from "./import/repo.mjs"
 import { drawDiagrams, hasDiagrams, loadSketcode, stylesheet } from "./import/sketcode.mjs"
 import { checkOrder, compareSlugs, readBook } from "./import/vault.mjs"
 
@@ -60,10 +65,13 @@ if (!existsSync(content)) fail(`אין תיקיית content ב-${course}.`)
 const configFile = join(course, "import.config.mjs")
 if (!existsSync(configFile)) fail(`אין import.config.mjs ב-${course}.`)
 const config = (await import(pathToFileURL(configFile).href)).default
-const source = process.argv[3] ?? process.env.NOTES_DIR ?? config.vault
+const given = process.argv[3] ?? process.env.NOTES_DIR
+const source = given ?? config.vault
 if (!source) fail("לא ידוע איפה הכספת: העבירו תיקייה, הגדירו NOTES_DIR, או כתבו vault ב-import.config.mjs.")
-const vault = resolve(source.replace(/^~(?=\/)/, homedir()))
+// נתיב שהועבר לסקריפט יחסי לתיקייה הנוכחית, ו-vault שב-import.config.mjs לשורש הקורס.
+const vault = resolve(given === undefined ? course : ".", source.replace(/^~(?=\/)/, homedir()))
 if (!existsSync(vault)) fail(`אין כספת ב-${vault}. content/ לא שונה.`)
+const inRepo = vaultInRepo(course, vault)
 
 const report = { problems: [], warnings: [], notes: [], pending: new Set() }
 
@@ -186,6 +194,8 @@ function collectImages(text, line, page) {
 
 const engine = pages.some((page) => hasDiagrams(page.lines)) ? await loadSketcode() : null
 
+if (inRepo) hideGenerated(course)
+
 // כל תיקייה ב-content/ נוצרת כאן (עמודים ו-images), כך שחלק שהפסיק להתפרסם נמחק מהאתר.
 for (const entry of readdirSync(content, { withFileTypes: true })) {
   if (entry.isDirectory()) rmSync(join(content, entry.name), { recursive: true, force: true })
@@ -219,6 +229,13 @@ for (const { topic, pages } of topics) {
     const front = ["---", `title: ${yamlString(page.title)}`, `group: ${yamlString(topic.title)}`, `topic: ${topic.n}`]
     if (page.description) front.push(`description: ${yamlString(page.description)}`)
     if (page.oldUrls?.length) front.push(`aliases: [${page.oldUrls.map(yamlString).join(", ")}]`)
+    if (inRepo) {
+      // עמוד זמני (placeholders) לא בא מהכספת אלא מ-import.config.mjs.
+      const file = page.placeholder ? "import.config.mjs" : `${inRepo}/${page.folder}/${page.file}.md`
+      front.push(`sourceFile: ${yamlString(file)}`)
+      const modified = lastChange(course, file)
+      if (modified) front.push(`modified: ${yamlString(modified)}`)
+    }
     front.push(...exercisesFrontmatter(page.exercises), "---", "")
     mkdirSync(dirname(join(content, `${page.slug}.md`)), { recursive: true })
     writeFileSync(join(content, `${page.slug}.md`), front.join("\n") + "\n" + body + "\n")

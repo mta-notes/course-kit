@@ -6,5 +6,6 @@ The full guide is in the base: @.theme/GUIDE.md
 (If `.theme/` does not exist yet, run `./build.sh` once, or read https://github.com/mta-notes/quartz-hebrew/blob/main/GUIDE.md.)
 
 - A change that should reach every course belongs in the base, not here.
-- The folders in `content/` are generated from the course's Obsidian vault (`import.config.mjs`) and wiped on every import: edit the vault, then run `node scripts/import-notes.mjs`. Only `content/index.md` is written here.
+- The course's Obsidian vault is `vault/`, and it is the only place content is edited. The folders in `content/` are generated from it by every build and are not in Git; only `content/index.md` is written by hand.
+- A push to `main` publishes the site. The repo is public: everything committed under `vault/` is visible to anyone.
 - Preview with the local base: `THEME_DIR=../quartz-hebrew ./dev.sh`.
