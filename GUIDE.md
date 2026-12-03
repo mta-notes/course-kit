@@ -13,7 +13,7 @@
 | קורס | ריפו לכל קורס: `algorithms`, `aws`, `computer-architecture`, `deep-learning`, `java`, `kaplat`, `patmal`, `statistics` |
 | הכתיבה | בכספת של Obsidian, אחת לכל קורס: `<קורס>-notes/` בריפו הקורס ("הכספות והייבוא", למטה) |
 | אתר של קורס | `https://mta-notes.github.io/<שם הריפו>/` |
-| העותקים המקומיים | `~/Documents/GitHub/<שם הריפו>` (deep-learning נמצא ב-`deep-learning-mta`) |
+| העותקים המקומיים | `~/Documents/GitHub/<שם הריפו>` |
 
 ריפו קורס מכיל רק את מה שייחודי לו. כל השאר נמשך מהבסיס בכל בנייה, ולכן **שינוי בבסיס מגיע לכל הקורסים**.
 
@@ -129,18 +129,16 @@ exercises: [...]                    # אופציונלי: רשימת הדוגמ�
 
 הסקריפט עצמו בבסיס, `scripts/import-notes.mjs` ו-`scripts/import/`, וההסבר המלא בראשו.
 
-חומרים שלא עולים ל-GitHub (תיקיות `ת ` חוץ מ-`ת תמונות`) נשארים ב-OneDrive, בתיקייה שבה הייתה הכספת לפני שעברה לריפו. הכספת הישנה שם כבר לא נקראת, ושינוי בה לא מגיע לאתר.
+חומרים שלא עולים ל-GitHub (תיקיות `ת ` חוץ מ-`ת תמונות`) נשארים ב-OneDrive, בתיקייה של הקורס, ושם הם קיימים בעותק היחיד:
 
-| קורס | התיקייה הישנה, תחת `~/Library/CloudStorage/OneDrive-Personal/Computer Science/` |
+| קורס | מה יש שם, תחת `~/Library/CloudStorage/OneDrive-Personal/Computer Science/` |
 | --- | --- |
-| algorithms | `Courses/אלגוריתמים/Algorithms book` |
-| aws | `Courses/aws/aws BOOK` |
-| computer-architecture | `ת ארכיון קורסים/מבנה המחשב/Computer Architecture BOOK` |
-| deep-learning | `Courses/למידה עמוקה/Deep Learning BOOK` |
-| java | `ת ארכיון קורסים/Java/Java BOOK` |
-| kaplat | `ת ארכיון קורסים/Kaplat` |
-| patmal | `Courses/E2E Dev/E2E Dev BOOK` |
-| statistics | `ת ארכיון קורסים/סטטיסטיקה מכוונת למידה/Learning Oriented Statistics BOOK` |
+| algorithms | `Courses/אלגוריתמים/ת שב ופתרונות` |
+| aws | `Courses/aws/ת מצגות` |
+| computer-architecture | `ת ארכיון קורסים/מבנה המחשב/ת הקבצים המקוריים` |
+| java | ב-`ת ארכיון קורסים/Java/`: `ת הרצאות מקוריות`, `ת חלק שני JAVAFX לא מעניין`, `ת נושאים שעוד לא נכתבו`, `ת עמוד שער וקרדיט.md` |
+| kaplat | ב-`ת ארכיון קורסים/Kaplat/`: `ת כספות ישנות`, `ת קבצים נוספים` |
+| statistics | `ת ארכיון קורסים/סטטיסטיקה מכוונת למידה/ת שיעורי בית` |
 
 ## תצוגה מקומית
 
