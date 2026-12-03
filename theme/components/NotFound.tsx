@@ -39,7 +39,7 @@ interface Options {
 
 export default ((opts: Options) => {
   const NotFound: QuartzComponent = ({ cfg, ctx }: QuartzComponentProps) => {
-    // בתצוגה המקומית האתר מוגש מ-"/", ובאתר המפורסם מנתיב הבסיס (למשל /quartz-hebrew/).
+    // בתצוגה המקומית האתר מוגש מ-"/", ובאתר המפורסם מנתיב הבסיס (למשל /algorithms/).
     const base = ctx.argv.serve ? "/" : new URL(`https://${cfg.baseUrl ?? "example.com"}`).pathname
     const home = base.endsWith("/") ? base : `${base}/`
     return (

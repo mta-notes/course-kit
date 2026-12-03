@@ -9,7 +9,7 @@
 | | |
 | --- | --- |
 | הארגון | [github.com/mta-notes](https://github.com/orgs/mta-notes/repositories) |
-| הבסיס (הריפו הזה) | `mta-notes/quartz-hebrew`: העיצוב, הרכיבים, הגדרות Quartz, תהליך הבנייה וסקריפט הייבוא, משותפים לכל הקורסים |
+| הבסיס (הריפו הזה) | `mta-notes/course-kit`: העיצוב, הרכיבים, הגדרות Quartz, תהליך הבנייה וסקריפט הייבוא, משותפים לכל הקורסים |
 | קורס | ריפו לכל קורס: `algorithms`, `aws`, `computer-architecture`, `deep-learning`, `java`, `kaplat`, `patmal`, `statistics` |
 | הכתיבה | בכספת של Obsidian, אחת לכל קורס: `<קורס>-notes/` בריפו הקורס ("הכספות והייבוא", למטה) |
 | אתר של קורס | `https://mta-notes.github.io/<שם הריפו>/` |
@@ -36,13 +36,13 @@
 
 ## איך אתר נבנה
 
-1. `build.sh` (או `dev.sh`) של הקורס משכפל את הבסיס ל-`.theme/`, בענף שב-`theme-version.txt`. עם `THEME_DIR=../quartz-hebrew` הוא משתמש בעותק המקומי של הבסיס כמו שהוא.
+1. `build.sh` (או `dev.sh`) של הקורס משכפל את הבסיס ל-`.theme/`, בענף שב-`theme-version.txt`. עם `THEME_DIR=../course-kit` הוא משתמש בעותק המקומי של הבסיס כמו שהוא.
 2. אם הכספת בריפו הקורס, ‏`scripts/build.sh` (או `scripts/dev.sh`) של הבסיס מייבא ממנה את `content/`.
 3. `scripts/setup-quartz.sh` של הבסיס מתקין את Quartz בגרסה שב-`quartz-version.txt` לתוך `quartz/` של הקורס (פעם אחת, ומחדש כשהגרסה משתנה).
 4. `scripts/assemble.mjs` מעתיק לתוכו את `theme/`, את `course.ts` (בתור `quartz.ts`), את `quartz.config.yaml` ממוזג עם `overrides/config.yaml`, את `custom.scss` של הבסיס ואחריו של הקורס, ואת הקבצים הסטטיים.
 5. Quartz בונה את `content/` אל `public/`.
 
-בכל push ל-main של הבסיס, `.github/workflows/rebuild-courses.yml` מריץ את `deploy.yml` בכל קורס, כלומר בכל ריפו בארגון שיש בו `deploy.yml`. אין רשימה לתחזק. ההרשאה באה מהאפליקציה **mta-notes-rebuild**: GitHub App של הארגון (App ID 5981854), מותקנת על All repositories, עם הרשאה אחת בלבד, Actions: Read and write. המפתח שלה שמור בבסיס ב-secret בשם `COURSES_APP_KEY`, והיא נותנת לכל ריצה טוקן שתקף לשעה. אם משהו לא בסדר (המפתח חסר, האפליקציה לא מותקנת, קורס לא נבנה), הריצה נכשלת באדום ב-Actions של הבסיס. כדי להחליף מפתח: בהגדרות של mta-notes ← Developer settings ← GitHub Apps ← mta-notes-rebuild ← Edit, בתחתית העמוד Generate a private key, ואז `gh secret set COURSES_APP_KEY -R mta-notes/quartz-hebrew < <הקובץ>.pem`.
+בכל push ל-main של הבסיס, `.github/workflows/rebuild-courses.yml` מריץ את `deploy.yml` בכל קורס, כלומר בכל ריפו בארגון שיש בו `deploy.yml`. אין רשימה לתחזק. ההרשאה באה מהאפליקציה **mta-notes-rebuild**: GitHub App של הארגון (App ID 5981854), מותקנת על All repositories, עם הרשאה אחת בלבד, Actions: Read and write. המפתח שלה שמור בבסיס ב-secret בשם `COURSES_APP_KEY`, והיא נותנת לכל ריצה טוקן שתקף לשעה. אם משהו לא בסדר (המפתח חסר, האפליקציה לא מותקנת, קורס לא נבנה), הריצה נכשלת באדום ב-Actions של הבסיס. כדי להחליף מפתח: בהגדרות של mta-notes ← Developer settings ← GitHub Apps ← mta-notes-rebuild ← Edit, בתחתית העמוד Generate a private key, ואז `gh secret set COURSES_APP_KEY -R mta-notes/course-kit < <הקובץ>.pem`.
 
 ## לכתוב תוכן
 
@@ -89,7 +89,7 @@ exercises: [...]                    # אופציונלי: רשימת הדוגמ�
 
 התיקייה נקראת על שם הקורס, כדי שאפשר יהיה להבדיל בין הכספות ב-Obsidian. פותחים ב-Obsidian את `~/Documents/GitHub/<קורס>/<קורס>-notes` וכותבים. **כל push ל-main מפרסם**, והתוסף Git שמותקן בכל הכספות (ומגיע עם התבנית לקורס חדש) עושה אותו לבד: 10 דקות אחרי השינוי האחרון הוא עושה commit ו-push לקבצי הכספת בלבד, ובפתיחה הוא מושך. הוא פועל רק כשהכספת פתוחה ב-Obsidian, ואחרי שאישרתם בה תוספים של הקהילה (Obsidian שואל בפתיחה הראשונה), וגם על שינוי שנעשה בה מחוץ ל-Obsidian. לפרסום מיידי: הפקודה `Git: Commit-and-sync`. קבצים שמחוץ לכספת (`course.ts`, `content/index.md`) מעלים ביד. ההגדרות ב-`.obsidian/plugins/obsidian-git/data.json` שבכל כספת.
 
-- לבדיקה לפני push: `node scripts/import-notes.mjs` בריפו הקורס מדפיס "בעיות שמונעות פרסום" (קישור שבור, תמונה חסרה, מבנה לא תקין), ו"לידיעה", שהוא רק מידע. עם `THEME_DIR=../quartz-hebrew` לפניו הוא משתמש בעותק המקומי של הבסיס.
+- לבדיקה לפני push: `node scripts/import-notes.mjs` בריפו הקורס מדפיס "בעיות שמונעות פרסום" (קישור שבור, תמונה חסרה, מבנה לא תקין), ו"לידיעה", שהוא רק מידע. עם `THEME_DIR=../course-kit` לפניו הוא משתמש בעותק המקומי של הבסיס.
 - `build.sh` ו-`dev.sh` מייבאים מהכספת בעצמם, גם ב-GitHub Actions. עם "בעיות שמונעות פרסום" הבנייה נכשלת והאתר נשאר כמו שהיה; הקבצים כבר שמורים ב-GitHub.
 - **ציורי Sketcode** נבנים ב-GitHub Actions רק אם לקורס יש מפתח deploy לקריאה בלבד ל-`sketcode-dev/Sketcode` (הריפו שלו פרטי): secret בשם `SKETCODE_DEPLOY_KEY` בריפו הקורס, ו-`deploy.yml` שמעביר אותו ל-`build-course.yml` (הנוסח בראש הקובץ ההוא).
 - **`content/` לא נשמר ב-Git** (חוץ מ-`index.md`). הייבוא מסתיר את מה שהוא יוצר ב-`.git/info/exclude`, שהוא מקומי. לא להוסיף אותו ל-`.gitignore`: Quartz מדלג על כל מה שרשום שם, והאתר יוצא ריק.
@@ -145,19 +145,19 @@ exercises: [...]                    # אופציונלי: רשימת הדוגמ�
 ```bash
 cd ~/Documents/GitHub/<קורס>
 ./dev.sh                              # עם הבסיס מ-GitHub
-THEME_DIR=../quartz-hebrew ./dev.sh   # עם העותק המקומי של הבסיס
+THEME_DIR=../course-kit ./dev.sh   # עם העותק המקומי של הבסיס
 ```
 
 האתר ב-http://localhost:8080. כשהכספת בריפו הייבוא רץ בעלייה, ואחרי שינוי בכספת מריצים בטרמינל נוסף `node scripts/import-notes.mjs`. עמודים מתעדכנים מיד; אחרי שינוי ב-`theme/`, ב-`course.ts`, ב-`quartz.config.yaml` או ב-`overrides/`, עוצרים ומריצים שוב. `./build.sh` בונה ל-`public/` בלי שרת.
 
-לפני push של שינוי בבסיס כדאי לבנות איתו כמה קורסים (`THEME_DIR=../quartz-hebrew ./build.sh` בכל אחד), כי push ל-main של הבסיס בונה מחדש את כל האתרים.
+לפני push של שינוי בבסיס כדאי לבנות איתו כמה קורסים (`THEME_DIR=../course-kit ./build.sh` בכל אחד), כי push ל-main של הבסיס בונה מחדש את כל האתרים.
 
 ## קורס חדש
 
 פקודה אחת:
 
 ```bash
-cd ~/Documents/GitHub/quartz-hebrew
+cd ~/Documents/GitHub/course-kit
 scripts/new-course.sh mta-notes/<שם> "<שם הקורס>" ../<שם>
 ```
 

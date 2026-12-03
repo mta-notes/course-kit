@@ -3,7 +3,7 @@
 #
 #   jobs:
 #     site:
-#       uses: mta-notes/quartz-hebrew/.github/workflows/build-course.yml@main
+#       uses: mta-notes/course-kit/.github/workflows/build-course.yml@main
 #
 # הקורא צריך את ההרשאות pages: write ו-id-token: write.
 #
@@ -49,7 +49,7 @@ jobs:
         run: |
           if [[ ! -f theme/site.ts ]]; then
             ref="$(tr -d '[:space:]' < theme-version.txt 2>/dev/null || true)"
-            git clone --quiet --depth 1 --branch "${ref:-main}" https://github.com/mta-notes/quartz-hebrew.git .theme
+            git clone --quiet --depth 1 --branch "${ref:-main}" https://github.com/mta-notes/course-kit.git .theme
           fi
       - name: Cache Quartz
         uses: actions/cache@v6
