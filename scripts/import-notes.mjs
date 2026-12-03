@@ -1,0 +1,256 @@
+// מייבא את הסיכומים מכספת Obsidian לתיקייה content/ של קורס. זה הסקריפט היחיד לכל
+// הקורסים; מה שמיוחד לקורס כתוב ב-import.config.mjs שבשורש הריפו שלו.
+//
+//   node scripts/import-notes.mjs <שורש הקורס> [תיקיית הכספת]
+//
+// מריצים אותו דרך scripts/import-notes.mjs של הקורס, שמושך את הבסיס. הכספת היא הארגומנט,
+// ואם לא נתנו אחד, NOTES_DIR, ואם גם הוא לא מוגדר, vault ב-import.config.mjs.
+//
+// הוא מוחק ובונה מחדש את כל התיקיות שב-content/ (העמודים ו-images), ולא נוגע
+// ב-content/index.md. לכן את content/ לא עורכים ביד: עורכים בכספת ומייבאים מחדש.
+//
+// מבנה הכספת (ההסבר המלא ב-GUIDE.md): נושא הוא תיקייה "א - שם הנושא", וחלק הוא קובץ
+// "NN - שם החלק.md" בתוכה, עם מספר רציף בכל הקורס, שנפתח כך:
+//
+//   ---
+//   publish: true
+//   url: basics/05-data-types
+//   description: "משפט אחד על הפרק."   (לא חובה)
+//   old_url: basics/04-data-types       (לא חובה: כתובת קודמת של העמוד, שתפנה אליו)
+//   ---
+//   # חלק 5: טיפוסי נתונים
+//
+// מה הוא עושה לכל חלק עם publish: true:
+//   - "# חלק N: שם" הופך ל-title, ושם הנושא (בלי האות) ל-group;
+//   - מתקן קישורים של Obsidian לכתובות באתר. קישור לחלק שלא באתר נשאר טקסט;
+//   - מוריד הערות לעצמך, ==🔴…==, ומתקן דברים ש-Obsidian סולח עליהם והאתר לא;
+//   - מצייר בלוקי ```sketcode;
+//   - מעתיק את התמונות שהעמודים מציגים ל-content/images, ואת callout-studio-quartz.md.
+//
+// import.config.mjs (export default {…}), הכול לא חובה חוץ מ-vault:
+//   vault          תיקיית הכספת; ~ בהתחלה היא תיקיית הבית.
+//   examples       "inline" או "files": דוגמאות ממוספרות (scripts/import/examples.mjs).
+//   linkReferences true: "בפרק 3", "בסעיף 2.7" ו"בדוגמה 1.5" בטקסט הופכים לקישורים.
+//   rewrites       { <נושא ה-url>: [[מה שבכספת, מה שעולה לאתר], …] }.
+//   related        "ראו גם" בסוף כל עמוד: { "נושא/עמוד": [[עמוד, כותרת או null, טקסט, למה], …] }.
+//   placeholders   עמוד זמני לנושא בלי חלק מפורסם: { <נושא ה-url>: { page, title, description, body } }.
+//
+// בסוף הוא מדפיס "לידיעה" ו"בעיות שמונעות פרסום". עם בעיה הוא יוצא עם קוד 1. כספת בלי
+// אף חלק מפורסם (למשל נתיב שגוי) לא מוחקת את content/.
+
+import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { homedir } from "node:os"
+import { basename, dirname, join, resolve } from "node:path"
+import { pathToFileURL } from "node:url"
+import { exercisesFrontmatter, inlineExamples, replaceExamples, unusedExamples } from "./import/examples.mjs"
+import { fixLinks, indexHeadings, keyOf, linkReferences, relatedSection, resolveKeys } from "./import/links.mjs"
+import { compactHtml, obsidianOnly, outsideCode, removeNotes } from "./import/markdown.mjs"
+import { drawDiagrams, hasDiagrams, loadSketcode, stylesheet } from "./import/sketcode.mjs"
+import { checkOrder, compareSlugs, readBook } from "./import/vault.mjs"
+
+const fail = (message) => {
+  console.error(message)
+  process.exit(1)
+}
+
+if (!process.argv[2]) fail("שימוש: node scripts/import-notes.mjs <שורש הקורס> [תיקיית הכספת]")
+const course = resolve(process.argv[2])
+const content = join(course, "content")
+if (!existsSync(content)) fail(`אין תיקיית content ב-${course}.`)
+const configFile = join(course, "import.config.mjs")
+if (!existsSync(configFile)) fail(`אין import.config.mjs ב-${course}.`)
+const config = (await import(pathToFileURL(configFile).href)).default
+const source = process.argv[3] ?? process.env.NOTES_DIR ?? config.vault
+if (!source) fail("לא ידוע איפה הכספת: העבירו תיקייה, הגדירו NOTES_DIR, או כתבו vault ב-import.config.mjs.")
+const vault = resolve(source.replace(/^~(?=\/)/, homedir()))
+if (!existsSync(vault)) fail(`אין כספת ב-${vault}. content/ לא שונה.`)
+
+const report = { problems: [], warnings: [], notes: [], pending: new Set() }
+
+// ---------------------------------------------------------------- הכספת
+
+const book = readBook(vault, report)
+
+// rewrites: כל אחד חייב להימצא בדיוק פעם אחת בנושא (בכל חלקיו, גם אלה שלא מתפרסמים).
+for (const [slug, rewrites] of Object.entries(config.rewrites ?? {})) {
+  const topic = book.find((t) => t.slug === slug)
+  if (!topic) {
+    report.notes.push(`rewrites: אין נושא ${slug} בכספת`)
+    continue
+  }
+  for (const [from, to] of rewrites) {
+    const counts = topic.parts.map((part) => part.lines.join("\n").split(from).length - 1)
+    const total = counts.reduce((a, b) => a + b, 0)
+    if (total !== 1) {
+      report.problems.push(`${topic.folder}: rewrite נמצא ${total} פעמים במקום פעם אחת, "${from.slice(0, 50)}…"`)
+      continue
+    }
+    const part = topic.parts[counts.indexOf(1)]
+    part.lines = part.lines.join("\n").replace(from, () => to).split("\n")
+  }
+}
+
+for (const part of book.flatMap((topic) => topic.parts)) {
+  part.examples = new Map() // "3" או "1.5" → ה-id של הדוגמה בעמוד
+  part.exercises = []
+  if (config.examples === "inline") inlineExamples(part)
+}
+const examplePages = indexHeadings(book, config)
+
+// ---------------------------------------------------------------- מה שמתפרסם
+
+if (!book.some((topic) => topic.parts.some((part) => part.published))) {
+  for (const problem of report.problems) console.error(`  - ${problem}`)
+  fail(`לא נמצא אף חלק עם publish: true ב-${vault}. מצפים לתיקיות "א - שם נושא" עם קבצים "NN - שם חלק.md". content/ לא שונה.`)
+}
+
+const placeholders = config.placeholders ?? {}
+for (const slug of Object.keys(placeholders)) {
+  if (!book.some((topic) => topic.slug === slug)) report.warnings.push(`placeholders: אין תיקיית נושא ${slug}`)
+}
+
+// אלה אותם אובייקטים כמו ב-book, כך שהקישורים יכולים להשוות ביניהם. נושא בלי חלק מפורסם
+// מקבל את העמוד הזמני שלו, אם יש.
+const topics = book
+  .map((topic) => {
+    const pages = topic.parts.filter((part) => part.published)
+    const placeholder = placeholders[topic.slug]
+    if (!pages.length && placeholder) {
+      pages.push({
+        placeholder: true,
+        slug: `${topic.slug}/${placeholder.page}`,
+        title: placeholder.title,
+        description: placeholder.description,
+        lines: placeholder.body,
+        exercises: [],
+      })
+    }
+    return { topic, pages }
+  })
+  .filter(({ pages }) => pages.length)
+
+const pages = topics.flatMap((t) => t.pages)
+checkOrder(pages, report)
+const slugs = new Set(pages.map((page) => page.slug))
+for (const page of pages) {
+  for (const url of page.oldUrls ?? []) if (slugs.has(url)) report.problems.push(`${page.slug}: ה-old_url "${url}" הוא כתובת של עמוד אחר`)
+}
+const siteNumber = new Map([...slugs].sort(compareSlugs).map((slug, i) => [slug, i + 1]))
+const byKey = new Map()
+if (config.related || config.placeholders) {
+  for (const page of pages) {
+    if (byKey.has(keyOf(page.slug))) report.problems.push(`שני עמודים עם אותה כתובת בלי המספר, ${keyOf(page.slug)}`)
+    byKey.set(keyOf(page.slug), page)
+  }
+  for (const key of Object.keys(config.related ?? {})) if (!byKey.has(key)) report.problems.push(`related: אין עמוד ${key}`)
+}
+
+// ---------------------------------------------------------------- תמונות
+
+const images = new Map() // שם → נתיב בכספת
+let vaultFiles // כל הקבצים בכספת (בלי תיקיות נסתרות), נקרא כשמחפשים תמונה ראשונה
+
+function findInVault(name) {
+  vaultFiles ??= readdirSync(vault, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && !/(^|\/)\.[^/]+(\/|$)/.test(entry.parentPath.slice(vault.length)))
+    .map((entry) => join(entry.parentPath, entry.name))
+  // macOS שומר שמות בעברית לפעמים מפורקים (NFD), אז משווים בצורה אחת.
+  return vaultFiles.filter((path) => basename(path).normalize() === name.normalize())
+}
+
+// ![[שם]] או ![](נתיב): מחפשים את הקובץ בכל הכספת לפי השם שלו, ומעתיקים אותו
+// ל-content/images. תמונה בצורה ![](נתיב) הופכת ל-![[שם]], כי הנתיב שבכספת לא קיים באתר.
+function collectImages(text, line, page) {
+  const bar = /^\s*(>\s*)*\|/.test(line) ? "\\|" : "|"
+  const add = (file) => {
+    let name = file.trim()
+    try {
+      name = decodeURI(name)
+    } catch {}
+    name = basename(name)
+    const found = findInVault(name)
+    if (found.length === 0) report.problems.push(`${page.slug}: תמונה חסרה, ${name}`)
+    else if (found.length > 1) report.problems.push(`${page.slug}: כמה קבצים בשם ${name} בכספת`)
+    else images.set(name, found[0])
+    return name
+  }
+  return text
+    .replace(/!\[\[([^\]|#]+)(\|[^\]]*)?\]\]/g, (all, file) => {
+      add(file.replace(/\\$/, ""))
+      return all
+    })
+    .replace(/!\[([^\]]*)\]\((?![a-z]+:)<?([^)>]+)>?\)/g, (all, alt, path) => `![[${add(path)}${alt ? `${bar}${alt}` : ""}]]`)
+}
+
+// ---------------------------------------------------------------- כתיבת העמודים
+
+const engine = pages.some((page) => hasDiagrams(page.lines)) ? await loadSketcode() : null
+
+// כל תיקייה ב-content/ נוצרת כאן (עמודים ו-images), כך שחלק שהפסיק להתפרסם נמחק מהאתר.
+for (const entry of readdirSync(content, { withFileTypes: true })) {
+  if (entry.isDirectory()) rmSync(join(content, entry.name), { recursive: true, force: true })
+}
+
+const yamlString = (s) => JSON.stringify(s)
+const examplesDir = join(course, "examples")
+let diagrams = 0
+
+for (const { topic, pages } of topics) {
+  for (const page of pages) {
+    const context = { book, topic, page, slugs, byKey, examplePages, siteNumber, report }
+    let body = page.lines.join("\n")
+    body = compactHtml(body)
+    body = obsidianOnly(body)
+    body = removeNotes(body, page, report)
+    if (config.examples === "files" && !page.placeholder) body = replaceExamples(body, { dir: examplesDir, topic, page, report })
+    body = page.placeholder ? resolveKeys(body, context) : outsideCode(body, (text, line) => fixLinks(text, line, context))
+    if (config.linkReferences && !page.placeholder) {
+      body = outsideCode(body, (text, line) => linkReferences(text, line, context), { skipHeadings: true })
+    }
+    body = outsideCode(body, (text, line) => collectImages(text, line, page))
+    if (engine) {
+      const drawn = drawDiagrams(body, { engine, page, report })
+      body = drawn.body
+      diagrams += drawn.count
+    }
+    body = body.replace(/\n{3,}/g, "\n\n").trim()
+    if (config.related && !page.placeholder) body += relatedSection({ related: config.related, ...context })
+
+    const front = ["---", `title: ${yamlString(page.title)}`, `group: ${yamlString(topic.title)}`, `topic: ${topic.n}`]
+    if (page.description) front.push(`description: ${yamlString(page.description)}`)
+    if (page.oldUrls?.length) front.push(`aliases: [${page.oldUrls.map(yamlString).join(", ")}]`)
+    front.push(...exercisesFrontmatter(page.exercises), "---", "")
+    mkdirSync(dirname(join(content, `${page.slug}.md`)), { recursive: true })
+    writeFileSync(join(content, `${page.slug}.md`), front.join("\n") + "\n" + body + "\n")
+  }
+}
+
+if (images.size) mkdirSync(join(content, "images"), { recursive: true })
+for (const [name, path] of images) copyFileSync(path, join(content, "images", name))
+
+// הסגנונות של כל הציורים, מאותו מנוע שצייר אותם. course.ts של הקורס טוען אותם.
+if (engine) writeFileSync(join(content, "sketcode.css"), stylesheet(engine))
+else rmSync(join(content, "sketcode.css"), { force: true })
+
+// ההגדרות של Callout Studio (צבעים, אייקונים), שהתוסף שלו ל-Quartz קורא בבנייה.
+// התוסף ב-Obsidian כותב את הקובץ בשורש הכספת מחדש בכל שינוי בתיבות.
+const studio = "callout-studio-quartz.md"
+if (existsSync(join(vault, studio))) copyFileSync(join(vault, studio), join(content, studio))
+else if (existsSync(join(content, studio))) report.problems.push(`לא נמצא ${studio} בכספת, אבל באתר יש אחד: תיבות ההבלטה יפסיקו להתעדכן`)
+
+if (config.examples === "files") unusedExamples(examplesDir, book, examplePages, report)
+
+// ---------------------------------------------------------------- סיכום
+
+const exercises = pages.reduce((sum, page) => sum + page.exercises.length, 0)
+const counts = [`${pages.length} עמודים`, diagrams && `${diagrams} ציורים`, exercises && `${exercises} דוגמאות`, `${images.size} תמונות`]
+console.log(`יובאו ${topics.length} נושאים: ${counts.filter(Boolean).join(", ")}.`)
+const list = (title, items) => {
+  if (!items.length) return
+  console.log(`\n${title}:`)
+  for (const item of items) console.log(`  - ${item}`)
+}
+list("קישורים לחלקים שעוד לא באתר נשארו טקסט (יהפכו לקישורים כשהחלקים יתפרסמו)", [...report.pending].sort((a, b) => a.localeCompare(b, "he", { numeric: true })))
+list("לידיעה", [...report.warnings, ...report.notes])
+list(`${report.problems.length} בעיות שמונעות פרסום`, report.problems)
+if (report.problems.length) process.exitCode = 1

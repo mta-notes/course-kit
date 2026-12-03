@@ -50,6 +50,7 @@ NAME="$name" REPOSITORY="$repository" BASEURL="$base_url" node -e '
 
 echo "הקורס \"$name\" מוכן ב-$target."
 echo "הצעדים הבאים:"
+echo "  לכתוב ב-$target/import.config.mjs איפה הכספת, ולייבא ממנה: node scripts/import-notes.mjs"
 echo "  cd $target && git init -b main && git add -A && git commit -m \"Start the $repo course site\""
 echo "  gh repo create $repository --public --source . --push"
 echo "  ב-GitHub: Settings → Pages → Source: GitHub Actions"
