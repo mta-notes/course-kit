@@ -11,7 +11,7 @@
 | הארגון | [github.com/mta-notes](https://github.com/orgs/mta-notes/repositories) |
 | הבסיס (הריפו הזה) | `mta-notes/quartz-hebrew`: העיצוב, הרכיבים, הגדרות Quartz, תהליך הבנייה וסקריפט הייבוא, משותפים לכל הקורסים |
 | קורס | ריפו לכל קורס: `algorithms`, `aws`, `computer-architecture`, `deep-learning`, `java`, `kaplat`, `patmal`, `statistics` |
-| הכתיבה | בכספת של Obsidian, אחת לכל קורס: `<קורס>-notes/` בריפו הקורס, ובקורס שעוד לא עבר, ב-OneDrive ("הכספות והייבוא", למטה) |
+| הכתיבה | בכספת של Obsidian, אחת לכל קורס: `<קורס>-notes/` בריפו הקורס ("הכספות והייבוא", למטה) |
 | אתר של קורס | `https://mta-notes.github.io/<שם הריפו>/` |
 | העותקים המקומיים | `~/Documents/GitHub/<שם הריפו>` (deep-learning נמצא ב-`deep-learning-mta`) |
 
@@ -22,7 +22,7 @@
 | קובץ | מה הוא |
 | --- | --- |
 | `course.ts` | ההגדרות היחידות שחובה: שם, ריפו, כתובת, אייקון (`icon`, שם מ-[Lucide](https://lucide.dev/icons) או קובץ), צבע (`color`), והטקסטים של עמוד הבית |
-| `<קורס>-notes/` | הכספת של Obsidian, מקום העריכה של התוכן (בקורסים שכבר עברו אליה) |
+| `<קורס>-notes/` | הכספת של Obsidian, מקום העריכה של התוכן |
 | `content/` | העמודים, ב-Markdown של Obsidian. `index.md` הוא עמוד הבית ונערך כאן; כל התיקיות נוצרות מהכספת, וכשהכספת בריפו הן לא נשמרות ב-Git |
 | `overrides/` | אופציונלי: `custom.scss`, `config.yaml` (מתמזג מעל `quartz.config.yaml` של הבסיס), `static/`. ההסבר ב-`course-template/overrides/README.md` |
 | `theme-version.txt` | איזה ענף או תג של הבסיס למשוך (`main`) |
@@ -83,29 +83,18 @@ exercises: [...]                    # אופציונלי: רשימת הדוגמ�
 
 לכל קורס יש כספת של Obsidian, והיא **מקום העריכה היחיד** של התוכן. הייבוא כותב ממנה את `content/`, **ומוחק ובונה מחדש את כל התיקיות שבו** בכל הרצה: שינוי ידני בהן יימחק בייבוא הבא. רק `content/index.md` (עמוד הבית) נערך ביד.
 
-הכספת נמצאת בתוך ריפו הקורס, בכל הקורסים חוץ מ-`algorithms`, שעוד לא עבר. מה שקובע הוא אם `vault` ב-`import.config.mjs` הוא תיקייה בתוך הריפו.
+הכספת נמצאת בתוך ריפו הקורס, ו-`vault` ב-`import.config.mjs` הוא השם שלה.
 
 ### כספת בתוך הריפו (`<קורס>-notes/`)
 
-זה המבנה של קורס חדש. התיקייה נקראת על שם הקורס, כדי שאפשר יהיה להבדיל בין הכספות ב-Obsidian. פותחים ב-Obsidian את `~/Documents/GitHub/<קורס>/<קורס>-notes`, כותבים, ועושים commit ו-push (התוסף Git של Obsidian יכול לעשות את זה לבד). **כל push ל-main מפרסם.**
+התיקייה נקראת על שם הקורס, כדי שאפשר יהיה להבדיל בין הכספות ב-Obsidian. פותחים ב-Obsidian את `~/Documents/GitHub/<קורס>/<קורס>-notes`, כותבים, ועושים commit ו-push (התוסף Git של Obsidian יכול לעשות את זה לבד). **כל push ל-main מפרסם.**
 
+- לבדיקה לפני push: `node scripts/import-notes.mjs` בריפו הקורס מדפיס "בעיות שמונעות פרסום" (קישור שבור, תמונה חסרה, מבנה לא תקין), ו"לידיעה", שהוא רק מידע. עם `THEME_DIR=../quartz-hebrew` לפניו הוא משתמש בעותק המקומי של הבסיס.
 - `build.sh` ו-`dev.sh` מייבאים מהכספת בעצמם, גם ב-GitHub Actions. עם "בעיות שמונעות פרסום" הבנייה נכשלת והאתר נשאר כמו שהיה; הקבצים כבר שמורים ב-GitHub.
 - **ציורי Sketcode** נבנים ב-GitHub Actions רק אם לקורס יש מפתח deploy לקריאה בלבד ל-`sketcode-dev/Sketcode` (הריפו שלו פרטי): secret בשם `SKETCODE_DEPLOY_KEY` בריפו הקורס, ו-`deploy.yml` שמעביר אותו ל-`build-course.yml` (הנוסח בראש הקובץ ההוא).
 - **`content/` לא נשמר ב-Git** (חוץ מ-`index.md`). הייבוא מסתיר את מה שהוא יוצר ב-`.git/info/exclude`, שהוא מקומי. לא להוסיף אותו ל-`.gitignore`: Quartz מדלג על כל מה שרשום שם, והאתר יוצא ריק.
 - כל עמוד זוכר מאיזה קובץ בכספת בא (`sourceFile`), ולשם מקשרים "לערוך את העמוד" ו"ללמוד עם AI", ואת תאריך ה-commit האחרון שלו (`modified`).
 - **הריפו ציבורי** (בתוכנית החינמית GitHub Pages עובד רק כך), ולכן כל מה שב-Git גלוי לכל אחד, כולל חלקים שלא מתפרסמים והערות `==🔴 … ==`, וגם אחרי מחיקה זה נשאר בהיסטוריה. תיקיות `ת ` חוץ מ-`ת תמונות` (מצגות, תמלולים, שיעורי בית, חומרים של אחרים) מוחרגות ב-`.gitignore` ולא עולות, ולכן עמוד לא יכול להציג תמונה שנמצאת בהן.
-
-### כספת ב-OneDrive (`algorithms`, עד שיעבור)
-
-`node scripts/import-notes.mjs` בריפו של הקורס כותב את `content/` מהכספת:
-
-```bash
-cd ~/Documents/GitHub/<קורס>
-node scripts/import-notes.mjs                              # עם הבסיס מ-GitHub
-THEME_DIR=../quartz-hebrew node scripts/import-notes.mjs   # עם העותק המקומי של הבסיס
-```
-
-אחרי הייבוא בודקים, עושים commit ו-push, והאתר נבנה. אם הסקריפט מדפיס "בעיות שמונעות פרסום" (קישור שבור, תמונה חסרה, מבנה לא תקין) הוא יוצא בקוד 1: מתקנים בכספת ומייבאים שוב, ולא עושים commit לפני כן. "לידיעה" הוא רק מידע. ב-`algorithms` זה קורה לבד: push של ריפו הכספת (`Niv20/Algorithms-book`) מריץ את `publish.yml` שבו, שמייבא ודוחף לריפו של האתר, ועם בעיה לא נדחף כלום.
 
 **מבנה הכספת (אותו מבנה בכל הקורסים):**
 
@@ -140,18 +129,18 @@ THEME_DIR=../quartz-hebrew node scripts/import-notes.mjs   # עם העותק ה�
 
 הסקריפט עצמו בבסיס, `scripts/import-notes.mjs` ו-`scripts/import/`, וההסבר המלא בראשו.
 
-| קורס | הכספת (`<קורס>-notes/` בריפו, או תחת `~/Library/CloudStorage/OneDrive-Personal/Computer Science/`) |
+חומרים שלא עולים ל-GitHub (תיקיות `ת ` חוץ מ-`ת תמונות`) נשארים ב-OneDrive, בתיקייה שבה הייתה הכספת לפני שעברה לריפו. הכספת הישנה שם כבר לא נקראת, ושינוי בה לא מגיע לאתר.
+
+| קורס | התיקייה הישנה, תחת `~/Library/CloudStorage/OneDrive-Personal/Computer Science/` |
 | --- | --- |
 | algorithms | `Courses/אלגוריתמים/Algorithms book` |
-| aws | `aws-notes/` |
-| computer-architecture | `computer-architecture-notes/` |
-| deep-learning | `deep-learning-notes/` |
-| java | `java-notes/` |
-| kaplat | `kaplat-notes/` |
-| patmal | `patmal-notes/` |
-| statistics | `statistics-notes/` |
-
-חומרים שלא עולים ל-GitHub (תיקיות `ת ` חוץ מ-`ת תמונות`) נשארים במקום הקודם של הכספת, ב-OneDrive. הכספת הישנה שם כבר לא נקראת, ושינוי בה לא מגיע לאתר.
+| aws | `Courses/aws/aws BOOK` |
+| computer-architecture | `ת ארכיון קורסים/מבנה המחשב/Computer Architecture BOOK` |
+| deep-learning | `Courses/למידה עמוקה/Deep Learning BOOK` |
+| java | `ת ארכיון קורסים/Java/Java BOOK` |
+| kaplat | `ת ארכיון קורסים/Kaplat` |
+| patmal | `Courses/E2E Dev/E2E Dev BOOK` |
+| statistics | `ת ארכיון קורסים/סטטיסטיקה מכוונת למידה/Learning Oriented Statistics BOOK` |
 
 ## תצוגה מקומית
 
@@ -229,7 +218,7 @@ scripts/new-course.sh mta-notes/<שם> "<שם הקורס>" ../<שם>
 - push ל-main של הבסיס בונה מחדש את כל האתרים. קורס ש-`theme-version.txt` שלו מצביע על תג נשאר על הגרסה הישנה.
 - לערוך בכספת ולא ב-`content/`: התיקיות שם נמחקות בכל ייבוא.
 - לא להחריג את `content/` ב-`.gitignore` של קורס: Quartz מדלג על כל מה שרשום שם, והאתר יוצא ריק.
-- שינוי בסקריפט הייבוא המשותף משנה את מה שהייבוא הבא יכתוב בכל קורס. לפני push מייבאים לעותק זמני של תיקיית הקורס (`node scripts/import-notes.mjs <העותק>`, מתוך הבסיס) ומשווים ל-`content/` הקיים.
-- `scripts/import-notes.mjs` של קורס מריץ את הסקריפט שב-GitHub (או ב-`THEME_DIR`): שינוי בו מגיע לקורסים, גם לפרסום האוטומטי של `algorithms`, רק אחרי push של הבסיס.
+- שינוי בסקריפט הייבוא המשותף משנה את מה שהייבוא הבא יכתוב בכל קורס. לפני push מייבאים לעותק זמני של תיקיית הקורס (`node scripts/import-notes.mjs <העותק>`, מתוך הבסיס) ומשווים לייבוא עם הבסיס שב-GitHub.
+- `scripts/import-notes.mjs` של קורס מריץ את הסקריפט שב-GitHub (או ב-`THEME_DIR`): שינוי בו מגיע לקורסים רק אחרי push של הבסיס.
 
 </div>
