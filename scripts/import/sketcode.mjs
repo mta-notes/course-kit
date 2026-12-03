@@ -14,7 +14,10 @@ export const hasDiagrams = (lines) => lines.some((line) => /^((?:>\s?)*)\s*```sk
 export async function loadSketcode() {
   const dir = resolve(process.env.SKETCODE_DIR ?? join(homedir(), "Documents/GitHub/Sketcode"))
   if (!existsSync(join(dir, "packages/core/src/index.ts"))) {
-    throw new Error(`אין Sketcode ב-${dir}. הגדירו SKETCODE_DIR לתיקייה של הריפו.`)
+    const how = process.env.CI
+      ? "ב-GitHub Actions: מגדירים בריפו הקורס secret בשם SKETCODE_DEPLOY_KEY, ומעבירים אותו מ-deploy.yml (build-course.yml)."
+      : "הגדירו SKETCODE_DIR לתיקייה של הריפו."
+    throw new Error(`אין Sketcode ב-${dir}. ${how}`)
   }
   let esbuild
   try {
