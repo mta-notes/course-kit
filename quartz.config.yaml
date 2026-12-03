@@ -121,8 +121,6 @@ plugins:
       katexOptions:
         output: htmlAndMathml
     order: 80
-  - source: "@quartz-community/alias-redirects"
-    enabled: true
   - source: "@quartz-community/favicon"
     enabled: true
   # כבוי: Satori לא תומך בעברית מימין לשמאל (ראו למעלה).

@@ -99,13 +99,8 @@ function readPart(vault, topic, m, report) {
     report.problems.push(`${where}: השורה הראשונה אחרי המאפיינים היא לא "# חלק ${part}: ..."`)
   }
 
-  // כתובות ישנות של העמוד, שמפנות לכתובת של עכשיו (כמה כתובות מפרידים בפסיק).
-  const oldUrls = (props.old_url ?? "").split(",").map((url) => url.trim()).filter(Boolean)
-  for (const url of oldUrls) if (!URL_PATTERN.test(url)) report.problems.push(`${where}: old_url לא תקין, "${url}"`)
-
   return {
     part,
-    oldUrls,
     folder: topic.folder,
     file: file.replace(/\.md$/, ""),
     heading: heading?.[0].slice(2),

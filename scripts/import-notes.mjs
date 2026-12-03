@@ -22,7 +22,6 @@
 //   publish: true
 //   url: basics/05-data-types
 //   description: "משפט אחד על הפרק."   (לא חובה)
-//   old_url: basics/04-data-types       (לא חובה: כתובת קודמת של העמוד, שתפנה אליו)
 //   ---
 //   # חלק 5: טיפוסי נתונים
 //
@@ -145,9 +144,6 @@ const topics = book
 const pages = topics.flatMap((t) => t.pages)
 checkOrder(pages, report)
 const slugs = new Set(pages.map((page) => page.slug))
-for (const page of pages) {
-  for (const url of page.oldUrls ?? []) if (slugs.has(url)) report.problems.push(`${page.slug}: ה-old_url "${url}" הוא כתובת של עמוד אחר`)
-}
 const siteNumber = new Map([...slugs].sort(compareSlugs).map((slug, i) => [slug, i + 1]))
 const byKey = new Map()
 if (config.related || config.placeholders) {
@@ -233,7 +229,6 @@ for (const { topic, pages } of topics) {
 
     const front = ["---", `title: ${yamlString(page.title)}`, `group: ${yamlString(topic.title)}`, `topic: ${topic.n}`]
     if (page.description) front.push(`description: ${yamlString(page.description)}`)
-    if (page.oldUrls?.length) front.push(`aliases: [${page.oldUrls.map(yamlString).join(", ")}]`)
     if (inRepo) {
       // עמוד זמני (placeholders) לא בא מהכספת אלא מ-import.config.mjs.
       const file = page.placeholder ? "import.config.mjs" : `${inRepo}/${page.folder}/${page.file}.md`
