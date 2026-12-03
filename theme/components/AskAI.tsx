@@ -4,6 +4,11 @@
 //   - "rail": בעמודה הצדדית, בקבוצה משלה מתחת ל"העמוד הזה".
 //   - "end": מתחת למאמר, ברוחבים שבהם העמודה הצדדית מוסתרת.
 //
+// בבקשה יש גם קישור לקובץ ה-Markdown של הפרק ב-GitHub (הריפו של הקורס ציבורי),
+// למקרה שהעמוד לא נפתח לעוזר או נחתך: הקובץ קטן בהרבה מהעמוד, והנוסחאות בו הן
+// ה-LaTeX עצמו. מספרי הסעיפים בקובץ עשויים להיות אחרים מאלה שבאתר
+// (theme/transforms/chapterNumbers.ts), ולכן הבקשה אומרת את זה ונותנת את מספר הפרק.
+//
 // ChatGPT, ‏Claude ו-Perplexity מקבלים את הבקשה בפרמטר q בכתובת (יש שרק ממלאים את
 // תיבת ההודעה, ויש ששולחים מיד). ל-Gemini אין פרמטר כזה, ולכן בלחיצה הבקשה מועתקת
 // ללוח, ונשאר להדביק אותה שם. הפרמטרים לא מתועדים רשמית: אם שירות מפסיק לקבל את
@@ -13,7 +18,7 @@
 
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../../quartz/components/types"
 import { pageUrl } from "../discovery"
-import { isChapterSlug } from "./chapters"
+import { findChapter, isChapterSlug } from "./chapters"
 import { WRITE_CLIPBOARD } from "./clipboard"
 
 interface Options {
@@ -21,16 +26,35 @@ interface Options {
   course: string
   /** הכתובת של האתר בלי https://. */
   baseUrl: string
+  /** הריפו, הענף ותיקיית העמודים, כמו ב-course.ts: לקישור לקובץ המקור. */
+  repository: string
+  branch: string
+  contentDir: string
   place: "rail" | "end"
 }
 
-// הבקשה שנשלחת. כל הכתובת המקודדת צריכה להישאר קצרה (בערך עד 2000 תווים).
-const prompt = (course: string, url: string) =>
-  [
-    `תקרא בבקשה את הפרק הזה מהערות הקורס "${course}":`,
-    url,
-    "אחר כך תסביר לי אותו בעברית ותענה על שאלות רק לפיו. אם לא הצלחת לפתוח את הקישור, תגיד ואל תנחש.",
+interface Request {
+  course: string
+  /** מספר הפרק באתר; חסר בעמוד unlisted. */
+  chapter?: number
+  /** האם יש בעמוד סעיפים ממוספרים ("16.1"). */
+  numbered: boolean
+  page: string
+  source: string
+}
+
+// הבקשה שנשלחת. כל הכתובת המקודדת צריכה להישאר קצרה (בערך עד 2000 תווים), וכל אות
+// בעברית תופסת בה 6.
+function prompt({ course, chapter, numbered, page, source }: Request) {
+  const numbering = chapter && numbered ? ` (שם הסעיפים עשויים להיות ממוספרים אחרת; באתר הם ${chapter}.1, ${chapter}.2...)` : ""
+  return [
+    `תקרא בבקשה את ${chapter ? `פרק ${chapter}` : "הפרק הזה"} מהערות הקורס "${course}":`,
+    page,
+    `אם העמוד לא נפתח או נחתך, תקרא את קובץ המקור${numbering}:`,
+    source,
+    "אחר כך תסביר לי אותו בעברית ותענה על שאלות רק לפיו. אם לא הצלחת לקרוא, תגיד ואל תנחש.",
   ].join("\n")
+}
 
 const PREFILL = [
   { name: "ChatGPT", url: "https://chatgpt.com/?q=" },
@@ -40,10 +64,19 @@ const PREFILL = [
 const GEMINI = "https://gemini.google.com/app"
 
 export default ((opts: Options) => {
-  const AskAI: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
+  const AskAI: QuartzComponent = ({ fileData, allFiles }: QuartzComponentProps) => {
     const slug = String(fileData.slug ?? "")
-    if (!fileData.relativePath || !isChapterSlug(slug)) return null
-    const text = prompt(opts.course, pageUrl(opts.baseUrl, slug))
+    const relativePath = fileData.relativePath as string | undefined
+    if (!relativePath || !isChapterSlug(slug)) return null
+    const number = findChapter(allFiles, slug)?.number
+    const text = prompt({
+      course: opts.course,
+      chapter: number ? Number(number) : undefined,
+      // נקבע ב-theme/transforms/chapterNumbers.ts.
+      numbered: fileData.numberedSections === true,
+      page: pageUrl(opts.baseUrl, slug),
+      source: `https://raw.githubusercontent.com/${opts.repository}/${opts.branch}/${opts.contentDir}/${encodeURI(relativePath)}`,
+    })
     const titleId = `hd-ai-title-${opts.place}`
 
     return (
