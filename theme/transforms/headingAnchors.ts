@@ -5,7 +5,7 @@
 // בנוסף, Quartz מציג תצוגה מקדימה כשהעכבר עומד על קישור פנימי; לקישור הזה
 // התצוגה הייתה העמוד שכבר פתוח, אז המחלקה internal מוסרת.
 //
-// לחיצה עליו גם מעתיקה את הקישור (theme/components/HeadingLink.tsx).
+// לחיצה עליו רק מעתיקה את הקישור, בלי לעבור לסעיף (theme/components/HeadingLink.tsx).
 
 import type { Element, Root } from "hast"
 import { visit } from "unist-util-visit"
