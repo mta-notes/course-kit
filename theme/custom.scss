@@ -757,32 +757,194 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
   color: inherit;
 }
 
-// RTL: תוצאות החיפוש. Quartz שם את הקו בין הרשימה לתצוגה המקדימה בצד ימין.
+// חלון החיפוש. העמוד מאחוריו מוחשך ומטושטש (hd-overlay, כמו מאחורי שאר החלונות),
+// ושורת החיפוש והתוצאות הן כרטיס אחד באמצע המסך: משמאל לשורה (ב-RTL, בסופה) תזכורת
+// ש-Esc סוגר, ומתחתיה רשימת התוצאות ותצוגה מקדימה של התוצאה המסומנת. נפתח ונסגר
+// בבת אחת (ראו hd-overlay). הטקסטים שהתוסף כותב באנגלית מתורגמים ב-HebrewText.tsx,
+// ומה נמצא, באיזה סדר ומה מסומן נקבע ב-SearchResults.tsx.
+$hd-search-bar: 3.5rem;
+$hd-search-radius: 16px;
+
+.search > .search-container,
+.search > .search-container[popover] {
+  @include hd-overlay;
+}
+
 .search > .search-container > .search-space {
-  & > input {
+  width: min(50rem, calc(100% - 2rem));
+  margin-top: 10vh;
+  border: 1px solid var(--lightgray);
+  border-radius: $hd-search-radius;
+  background: var(--light);
+  box-shadow:
+    0 24px 64px rgb(0 0 0 / 0.18),
+    0 2px 8px rgb(0 0 0 / 0.06);
+  @media all and ($mobile) {
+    margin-top: 1rem;
+  }
+
+  // Quartz נותן לשורה ולתוצאות צל, רקע, פינות ורווח משלהם; כאן הם חלק מהכרטיס.
+  & > *:not(.ghost-text):not(.tag-suggestions) {
+    margin-bottom: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  // אייקון החיפוש בתחילת השורה (Lucide search).
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    inset-inline-start: 1.15rem;
+    width: 1.2rem;
+    height: $hd-search-bar;
+    background-color: var(--gray);
+    mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>')
+      no-repeat center / contain;
+    pointer-events: none;
+  }
+  // Esc בסוף השורה. במסך מגע אין מקלדת, ואין תזכורת.
+  &::after {
+    content: "Esc";
+    position: absolute;
+    top: calc((#{$hd-search-bar} - 1.5rem) / 2);
+    inset-inline-end: 1rem;
+    height: 1.5rem;
+    padding: 0 0.45rem;
+    border: 1px solid var(--lightgray);
+    border-radius: 5px;
+    font: 0.75rem/1.4rem var(--codeFont);
+    color: var(--gray);
+    pointer-events: none;
+    @media (hover: none) {
+      display: none;
+    }
+  }
+
+  & > input,
+  & > .ghost-text {
+    height: $hd-search-bar;
+    padding-block: 0;
+    padding-inline: 3.1rem 4.25rem;
+    border: 0;
+    font-size: 1.1rem;
     text-align: start;
     font-family: var(--bodyFont);
   }
-  & .result-card {
-    text-align: start !important;
-  }
-  & .result-card > ul.tags > li {
-    margin-right: 0 !important;
-    margin-inline-end: 0.3rem;
-  }
-  @media all and not ($mobile) {
-    & > .search-layout[data-preview] > div:first-child {
-      border-right: 0 !important;
-      border-inline-end: 1px solid var(--lightgray);
-      border-radius: 0;
-      border-start-start-radius: 7px;
-      border-end-start-radius: 7px;
+  & > input {
+    color: var(--dark);
+    &::placeholder {
+      color: var(--gray);
     }
-    & > .search-layout[data-preview] > div:last-child {
-      border-radius: 0;
-      border-start-end-radius: 7px;
-      border-end-end-radius: 7px;
+    // השורה תמיד במיקוד כשהחלון פתוח, ומסגרת צבעונית סביבה רק מפריעה.
+    &:focus,
+    &:focus-visible {
+      outline: none;
     }
+  }
+  // ההשלמה האפורה שמופיעה מאחורי מה שהוקלד, באותו מקום בדיוק.
+  & > .ghost-text {
+    display: flex;
+    align-items: center;
+  }
+  & > .tag-suggestions {
+    top: calc(#{$hd-search-bar} + 0.25rem);
+    border-radius: 10px;
+  }
+
+  & > .search-layout {
+    border: 0;
+    border-top: 1px solid var(--lightgray);
+    border-end-start-radius: $hd-search-radius;
+    border-end-end-radius: $hd-search-radius;
+    overflow: hidden;
+    & > div {
+      height: min(62vh, 36rem);
+      border-radius: 0;
+    }
+    // RTL: Quartz שם את הקו בין הרשימה לתצוגה המקדימה בצד ימין.
+    @media all and not ($mobile) {
+      &[data-preview] > div:first-child {
+        border-right: 0;
+        border-inline-end: 1px solid var(--lightgray);
+      }
+    }
+    & .highlight {
+      background: color-mix(in srgb, var(--secondary) 16%, transparent);
+      color: inherit;
+      border-radius: 3px;
+    }
+    // אין תוצאות: רק ההודעה, בלי תצוגה מקדימה ריקה לידה ובלי גובה מיותר.
+    &:has(.no-match) {
+      & > div {
+        height: auto;
+      }
+      & > div:first-child {
+        border-inline-end: 0;
+      }
+      & > .results-container {
+        flex: 1 1 auto;
+      }
+      & > .preview-container {
+        display: none;
+      }
+    }
+  }
+
+  & .results-container {
+    box-sizing: border-box;
+    padding: 0.5rem;
+    & .result-card {
+      padding: 0.7rem 0.85rem;
+      border: 0;
+      border-radius: 10px;
+      line-height: 1.4;
+      text-align: start !important;
+      transition: background-color 0.15s var(--hd-ease);
+      & + .result-card {
+        margin-top: 2px;
+      }
+      & > h3 {
+        font-size: 0.98rem;
+        font-weight: 600;
+        color: var(--dark);
+        transition: color 0.15s var(--hd-ease);
+      }
+      & > p {
+        line-height: 1.5;
+      }
+      &:hover,
+      &:focus,
+      &.focus {
+        background: var(--highlight);
+        & > h3 {
+          color: var(--secondary);
+        }
+      }
+      // RTL: התגיות של תוצאה.
+      & > ul.tags > li {
+        margin-right: 0 !important;
+        margin-inline-end: 0.3rem;
+      }
+    }
+    // אין תוצאות: באמצע, בלי סימון.
+    & .result-card.no-match {
+      padding: 2.5rem 1rem;
+      text-align: center !important;
+      &,
+      &:hover {
+        background: none;
+      }
+      & > h3 {
+        color: var(--dark);
+      }
+    }
+  }
+  // position: relative כדי שהתוסף יחשב נכון לאן לגלול, כשהוא גולל בעצמו (SearchResults.tsx).
+  & .preview-container {
+    position: relative;
+    padding: 1.25rem 2rem;
   }
 }
 
