@@ -27,5 +27,15 @@ if [[ ! -d "$quartz" ]]; then
   echo "$version" > "$quartz/.hd-version"
 fi
 
+# תוסף הגרף בגרסה חדשה מזו שבאה עם Quartz (מהירות, וצבעים שנקבעים ב-CSS:
+# ‏.graph-view.color-* ב-theme/custom.scss). כשמשדרגים את Quartz לגרסה שמביאה
+# אותה או חדשה ממנה (v5.5.0 ומעלה), מוחקים את השורות האלה.
+graph_version="1.0.11"
+graph_installed="$(node -p "require('$quartz/node_modules/@quartz-community/graph/package.json').version" 2>/dev/null || true)"
+if [[ "$graph_installed" != "$graph_version" ]]; then
+  echo "מתקין את תוסף הגרף $graph_version…"
+  (cd "$quartz" && npm install --no-save --no-audit --no-fund "@quartz-community/graph@$graph_version")
+fi
+
 node "$base/scripts/assemble.mjs" "$course" "$quartz"
 (cd "$quartz" && npm run --silent install-plugins)

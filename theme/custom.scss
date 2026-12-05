@@ -2582,6 +2582,224 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
   }
 }
 
+// ---------------------------------------------------------------- הגרף
+
+// הצבעים של הגרף (@quartz-community/graph). התוסף קורא אותם מאלמנטים נסתרים
+// ‏.graph-view.color-* בתוך הגרף, פעם אחת כשהוא מצויר. הפרק שבו נמצאים הוא בצבע
+// האתר, ופרק שכבר נפתח בצבע של tertiary (את זה התוסף קובע בעצמו, ולא כאן). הכיוון
+// של השמות והמקרא שבגרף המלא: theme/components/GraphExtras.tsx.
+:root {
+  // במצב בהיר tertiary כהה רק במעט מ-secondary, ולכן הפרק הנוכחי בגוון בהיר יותר.
+  --hd-graph-current: color-mix(in srgb, var(--secondary) 60%, #ffffff);
+  --hd-graph-node: color-mix(in srgb, var(--gray) 55%, var(--lightgray));
+}
+:root[saved-theme="dark"] {
+  --hd-graph-current: var(--secondary);
+}
+.graph-view {
+  &.color-fill {
+    color: var(--hd-graph-node);
+  }
+  &.color-fill-focused {
+    color: var(--hd-graph-current);
+  }
+  &.color-fill-tag {
+    color: var(--tertiary);
+  }
+  &.color-line {
+    color: color-mix(in srgb, var(--gray) 30%, transparent);
+  }
+  &.color-line-highlight {
+    color: var(--secondary);
+  }
+  &.color-text {
+    color: var(--darkgray);
+  }
+}
+
+// הגרף המלא: כרטיס באמצע המסך כמו חלון החיפוש, והעמוד מאחוריו מוחשך ומטושטש
+// (hd-overlay). בראש הכרטיס שם החלון ומקרא הצבעים (GraphExtras.tsx), ותזכורת ש-Esc
+// סוגר. הם מעל הגרף ולא תופסים לחיצות, כך שאפשר לגרור צומת גם מתחתם.
+.graph > .global-graph-outer {
+  @include hd-overlay;
+}
+.graph > .global-graph-outer > .global-graph-container {
+  width: min(72rem, calc(100vw - 2rem));
+  height: min(48rem, calc(100dvh - 2rem));
+  // בטלפון אין Esc, והחלון נסגר בלחיצה מחוץ לו: נשאר מקום ללחוץ.
+  @media all and ($mobile) {
+    height: 80dvh;
+  }
+  border: 1px solid var(--lightgray);
+  border-radius: 16px;
+  background: var(--light);
+  overflow: hidden;
+  box-shadow:
+    0 24px 64px rgb(0 0 0 / 0.18),
+    0 2px 8px rgb(0 0 0 / 0.06);
+
+  // Esc בפינה של צד הסוף. במסך מגע אין מקלדת, ואין תזכורת.
+  &::after {
+    content: "Esc";
+    position: absolute;
+    top: 1rem;
+    inset-inline-end: 1rem;
+    height: 1.5rem;
+    padding: 0 0.45rem;
+    border: 1px solid var(--lightgray);
+    border-radius: 5px;
+    background: var(--light);
+    font: 0.75rem/1.4rem var(--codeFont);
+    color: var(--gray);
+    pointer-events: none;
+    @media (hover: none) {
+      display: none;
+    }
+  }
+}
+.hd-graph-head {
+  position: absolute;
+  top: 1rem;
+  inset-inline-start: 1.25rem;
+  inset-inline-end: 5rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.25rem;
+  pointer-events: none;
+  & > h2 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--dark);
+  }
+  & > ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.8rem;
+    color: var(--gray);
+  }
+  & li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    margin: 0;
+    &::before {
+      content: "";
+      width: 0.6rem;
+      height: 0.6rem;
+      border-radius: 50%;
+      background: var(--hd-graph-dot);
+    }
+  }
+  & .hd-graph-current {
+    --hd-graph-dot: var(--hd-graph-current);
+  }
+  & .hd-graph-visited {
+    --hd-graph-dot: var(--tertiary);
+  }
+  & .hd-graph-other {
+    --hd-graph-dot: var(--hd-graph-node);
+  }
+}
+
+.hd-page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+}
+// קישור עם אייקון בשורה אחת: הקישורים של העמוד, ו"ללמוד עם AI" (AskAI.tsx) שנראה כמוהם.
+.hd-page-actions a,
+.hd-ai-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--gray);
+  font-weight: 500;
+  background: none;
+  transition: color 0.15s var(--hd-ease);
+  &:hover {
+    color: var(--secondary);
+  }
+  & svg {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+.hd-page-actions-rail {
+  display: none;
+  @media all and ($desktop) {
+    display: flex;
+    flex-direction: column;
+    & .hd-rail-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    & h3 {
+      margin: 0 0 0.3rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--gray);
+    }
+    & a {
+      min-height: 2rem;
+    }
+  }
+}
+// בטאבלט ובטלפון, בסוף המאמר: הפרק הקודם/הבא, ומתחתיו שורה אחת עם הקישורים של
+// העמוד ו"ללמוד עם AI" (שני רכיבים נפרדים, PageActions ו-AskAI), שנשברת כשאין מקום.
+// הרווח ביניהם 1.5rem (גם בתוך הקישורים של העמוד). בשמות המלאים שלושתם נכנסים בשורה
+// מרוחב 410; בצר מזה השמות מתקצרים (למטה).
+@media all and not ($desktop) {
+  .page-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1.5rem;
+    & > :not(.hd-page-actions-end, .hd-ai-end) {
+      flex: 0 0 100%;
+    }
+    & > .hd-pager {
+      margin-bottom: 1.5rem;
+    }
+  }
+}
+// בטלפון צר מ-410 שלושתם לא נכנסים בשורה, ולכן רק המילה העיקרית גלויה:
+// "טעות", "לערוך", "AI" (או שם העוזר). השאר (.hd-trim) מוסתר מהעין בלבד, כמו .hd-sr,
+// וקורא מסך קורא את השם המלא.
+@media all and (max-width: 409px) {
+  .hd-page-actions-end .hd-trim,
+  .hd-ai-end .hd-trim {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+.hd-page-actions-end {
+  gap: 0 1.5rem;
+  margin: 0;
+  & a {
+    min-height: 44px;
+  }
+  @media all and ($desktop) {
+    display: none;
+  }
+}
+
 // ---------------------------------------------------------------- ללמוד עם AI
 
 // theme/components/AskAI.tsx: שורה אחת, כמו הקישורים של העמוד שמעליה (ראו "קישור

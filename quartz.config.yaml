@@ -140,8 +140,38 @@ plugins:
     layout:
       position: left
       priority: 50
+  # הגרף: הגרסה נקבעת ב-scripts/setup-quartz.sh, הצבעים והחלון ב-theme/custom.scss
+  # ("הגרף"), והכיוון של השמות, המקרא והזום שהמפה נפתחת בו
+  # ב-theme/components/GraphExtras.tsx.
+  # השמות מופיעים רק בריחוף, או כשמגדילים בזום: opacityScale הוא מאיזה זום (גבוה
+  # יותר: מוקדם יותר), והשקיפות שלהם (זום × opacityScale − 1) / 3.75. ב-1 הם מתחילים
+  # להופיע מעבר לגודל הרגיל.
   - source: "@quartz-community/graph"
     enabled: true
+    options:
+      # הקטן שבעמודה הצדדית: הפרק, והפרקים שהוא מקשר אליהם ושמקשרים אליו.
+      # scale רק מקטין את השמות (פי 1/scale), ולכן הוא 1 והגודל שלהם ב-fontSize.
+      localGraph:
+        depth: 1
+        scale: 1
+        repelForce: 2
+        linkDistance: 90
+        fontSize: 0.65
+        opacityScale: 1
+        showTags: false
+        focusOnHover: true
+      # המלא (הכפתור בפינה של הקטן, או Ctrl/Cmd+G): כל הקורס.
+      globalGraph:
+        scale: 1
+        repelForce: 1.8
+        centerForce: 0.3
+        linkDistance: 60
+        fontSize: 0.8
+        opacityScale: 1
+        showTags: false
+        focusOnHover: true
+        # בלי: הוא דוחף את הצמתים לטבעת, וקורס קטן יוצא קשת עם חור באמצע.
+        enableRadial: false
     layout:
       position: right
       priority: 40
