@@ -9,6 +9,8 @@ import { repoFile } from "./source"
 
 interface Link {
   text: string
+  /** החלק של text שנשאר גלוי בטלפון צר (custom.scss, .hd-trim); השאר מוסתר רק מהעין. */
+  short: string
   href: string
   icon: IconName
 }
@@ -22,12 +24,27 @@ interface Options {
   place: "rail" | "end"
 }
 
+// הטקסט, כשמה שמסביב ל-short עטוף ב-.hd-trim: בטלפון צר רואים רק את short, וקורא
+// מסך ממשיך לקרוא את הכול.
+const Label = ({ text, short }: { text: string; short: string }) => {
+  const at = text.indexOf(short)
+  const before = text.slice(0, at)
+  const after = text.slice(at + short.length)
+  return (
+    <span>
+      {before && <span class="hd-trim">{before}</span>}
+      {short}
+      {after && <span class="hd-trim">{after}</span>}
+    </span>
+  )
+}
+
 const Links = ({ links }: { links: Link[] }) => (
   <>
     {links.map((link) => (
       <a href={link.href}>
         <Icon name={link.icon} />
-        {link.text}
+        <Label text={link.text} short={link.short} />
       </a>
     ))}
   </>
@@ -53,10 +70,11 @@ export default ((opts: Options) => {
     const links: Link[] = [
       {
         text: "לדווח על טעות",
+        short: "טעות",
         href: `${repo}/issues/new?${report.toString().replaceAll("+", "%20")}`,
         icon: "bug",
       },
-      { text: "לערוך את העמוד", href: `${repo}/edit/${opts.branch}/${file}`, icon: "pencil" },
+      { text: "לערוך את העמוד", short: "לערוך", href: `${repo}/edit/${opts.branch}/${file}`, icon: "pencil" },
     ]
 
     if (opts.place === "end") {

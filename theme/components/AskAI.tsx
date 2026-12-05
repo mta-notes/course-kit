@@ -1,8 +1,16 @@
-// "ללמוד עם AI": כפתור לכל עוזר AI, שפותח אותו בלשונית חדשה עם בקשה מוכנה על
-// הפרק: לקרוא את הקישור, להסביר בעברית ולענות רק לפיו. רק בפרקים (לא בעמוד הבית
-// או ב-404). theme/site.ts מציב את הרכיב פעמיים, כמו את PageActions.tsx:
-//   - "rail": בעמודה הצדדית, בקבוצה משלה מתחת ל"העמוד הזה".
+// "ללמוד עם AI": שורה אחת, כמו "לדווח על טעות", שפותחת חלון באמצע המסך. בחלון
+// בוחרים עוזר AI, והוא נפתח בלשונית חדשה עם בקשה מוכנה על הפרק: לקרוא את הקישור,
+// להסביר בעברית ולענות רק לפיו. רק בפרקים (לא בעמוד הבית או ב-404).
+//
+// "לזכור את הבחירה שלי" בחלון מסומן מראש, ושומר את העוזר בדפדפן (localStorage,
+// hd-ai-service). מאז השורה נקראת "ללמוד עם <שם העוזר>" ופותחת אותו ישר, בלי החלון,
+// ולידה "להחליף" פותח את החלון שוב. ביטול הסימון שוכח את הבחירה. את אותה בחירה אפשר
+// לשנות גם בהגדרות האתר (SiteSettings.tsx), והשורה מתעדכנת מיד (האירוע hd-ai-service).
+//
+// theme/site.ts מציב את הרכיב פעמיים, כמו את PageActions.tsx:
+//   - "rail": בעמודה הצדדית, מיד מתחת ל"לדווח על טעות" ו"לערוך את העמוד".
 //   - "end": מתחת למאמר, ברוחבים שבהם העמודה הצדדית מוסתרת.
+// לכל אחד חלון משלו, כי חלון שנמצא בתוך אלמנט מוסתר (display: none) לא נפתח.
 //
 // בבקשה יש גם קישור לקובץ ה-Markdown של הפרק ב-GitHub (הריפו של הקורס ציבורי),
 // למקרה שהעמוד לא נפתח לעוזר או נחתך: הקובץ קטן בהרבה מהעמוד, והנוסחאות בו הן
@@ -14,12 +22,15 @@
 // ללוח, ונשאר להדביק אותה שם. הפרמטרים לא מתועדים רשמית: אם שירות מפסיק לקבל את
 // הבקשה, מתקנים כאן.
 //
-// בלי לוגואים ואייקונים: רק שמות השירותים. העיצוב ב-custom.scss ("ללמוד עם AI").
+// בלי לוגואים: רק שמות השירותים. העיצוב ב-custom.scss ("ללמוד עם AI").
 
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../../quartz/components/types"
 import { pageUrl } from "../discovery"
 import { findChapter, isChapterSlug } from "./chapters"
 import { WRITE_CLIPBOARD } from "./clipboard"
+import { Dialog } from "./Dialog"
+import { Icon } from "./icons"
+import { SHOW_TOAST } from "./toast"
 import { keepHebrew, repoFile } from "./source"
 
 interface Options {
@@ -57,12 +68,16 @@ function prompt({ course, chapter, numbered, page, source }: Request) {
   ].join("\n")
 }
 
-const PREFILL = [
+/** איפה הבחירה נשמרת בדפדפן, והאירוע שאומר שהיא השתנתה (גם SiteSettings.tsx משתמש בהם). */
+export const AI_KEY = "hd-ai-service"
+export const AI_EVENT = "hd-ai-service"
+
+export const SERVICES: { name: string; url: string; copy?: boolean }[] = [
   { name: "ChatGPT", url: "https://chatgpt.com/?q=" },
   { name: "Claude", url: "https://claude.ai/new?q=" },
   { name: "Perplexity", url: "https://www.perplexity.ai/search?q=" },
+  { name: "Gemini", url: "https://gemini.google.com/app", copy: true },
 ]
-const GEMINI = "https://gemini.google.com/app"
 
 export default ((opts: Options) => {
   const AskAI: QuartzComponent = ({ fileData, allFiles }: QuartzComponentProps) => {
@@ -82,21 +97,41 @@ export default ((opts: Options) => {
     const titleId = `hd-ai-title-${opts.place}`
 
     return (
-      <aside class={`hd-ai hd-ai-${opts.place}`} aria-labelledby={titleId}>
-        <h3 id={titleId}>ללמוד עם AI</h3>
-        <div class="hd-ai-services">
-          {PREFILL.map((service) => (
-            <a href={service.url + encodeURIComponent(text)} target="_blank" rel="noopener noreferrer">
-              {service.name}
-            </a>
-          ))}
-          <a href={GEMINI} target="_blank" rel="noopener noreferrer" data-ai-prompt={text}>
-            Gemini
-          </a>
-        </div>
-        <p class="hd-ai-note" role="status">
-          ב-Gemini הפרומפט מועתק, ונשאר להדביק.
-        </p>
+      <aside class={`hd-ai hd-ai-${opts.place}`} aria-label="ללמוד עם AI">
+        <button type="button" class="hd-ai-open" aria-haspopup="dialog">
+          <Icon name="messages" />
+          <span>
+            <span class="hd-trim">ללמוד עם </span>
+            <span class="hd-ai-name">AI</span>
+          </span>
+        </button>
+        <button type="button" class="hd-ai-change" hidden>
+          להחליף
+        </button>
+        <Dialog id={titleId} class="hd-ai-dialog" title="ללמוד עם AI">
+          <p class="hd-dialog-lead">
+            העוזר נפתח בלשונית חדשה עם בקשה מוכנה: לקרוא את {number ? `פרק ${Number(number)}` : "הפרק"}, להסביר אותו
+            בעברית ולענות רק לפיו.
+          </p>
+          <div class="hd-ai-services">
+            {SERVICES.map((service) => (
+              <a
+                href={service.copy ? service.url : service.url + encodeURIComponent(text)}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-ai-service={service.name}
+                data-ai-prompt={service.copy ? text : undefined}
+              >
+                {service.name}
+              </a>
+            ))}
+          </div>
+          <label class="hd-check">
+            <input type="checkbox" checked />
+            לזכור את הבחירה שלי
+          </label>
+          <p class="hd-dialog-note">ב-Gemini הבקשה מועתקת, ונשאר להדביק אותה.</p>
+        </Dialog>
       </aside>
     )
   }
@@ -104,24 +139,85 @@ export default ((opts: Options) => {
   AskAI.afterDOMLoaded = `
 if (!window.__hdAskAI) {
   window.__hdAskAI = true
+  const KEY = "${AI_KEY}"
 
   ${WRITE_CLIPBOARD}
+  ${SHOW_TOAST}
 
-  function copyPrompt(event) {
-    // לחיצת גלגלת (לשונית חדשה) מגיעה כ-auxclick; לחיצה ימנית לא פותחת כלום.
-    if (event.type === "auxclick" && event.button !== 1) return
-    const link = event.target instanceof Element && event.target.closest("a[data-ai-prompt]")
-    if (!link) return
-    const note = link.closest(".hd-ai").querySelector(".hd-ai-note")
-    // ההעתקה מתחילה בתוך הלחיצה עצמה, לפני שהלשונית החדשה לוקחת את המיקוד.
-    write(link.dataset.aiPrompt).then((ok) => {
-      note.textContent = ok ? "הפרומפט הועתק. נשאר להדביק אותו ב-Gemini." : "לא הצלחתי להעתיק את הפרומפט."
-      note.toggleAttribute("data-failed", !ok)
-    })
+  const remembered = () => {
+    try { return localStorage.getItem(KEY) } catch { return null }
+  }
+  const remember = (name) => {
+    try { name ? localStorage.setItem(KEY, name) : localStorage.removeItem(KEY) } catch {}
+  }
+  const serviceLink = (aside, name) =>
+    name ? [...aside.querySelectorAll("a[data-ai-service]")].find((link) => link.dataset.aiService === name) : undefined
+
+  // השורה לפי מה שנשמר: "ללמוד עם Claude" ו"להחליף", או "ללמוד עם AI".
+  function sync() {
+    const name = remembered()
+    for (const aside of document.querySelectorAll(".hd-ai")) {
+      const chosen = serviceLink(aside, name)
+      aside.querySelector(".hd-ai-name").textContent = chosen ? name : "AI"
+      aside.querySelector(".hd-ai-change").hidden = !chosen
+    }
   }
 
-  document.addEventListener("click", copyPrompt)
-  document.addEventListener("auxclick", copyPrompt)
+  // בכל פתיחה "לזכור את הבחירה שלי" מסומן מחדש.
+  function openDialog(aside) {
+    aside.querySelector(".hd-check input").checked = true
+    aside.querySelector(".hd-ai-dialog").showModal()
+  }
+
+  // ל-Gemini אין בקשה בכתובת: מעתיקים אותה, בתוך הלחיצה עצמה (לפני שהלשונית החדשה
+  // לוקחת את המיקוד).
+  function copyIfNeeded(link) {
+    if (!link.dataset.aiPrompt) return
+    write(link.dataset.aiPrompt).then((ok) =>
+      toast(ok ? "הבקשה הועתקה. נשאר להדביק אותה ב-Gemini." : "לא הצלחתי להעתיק את הבקשה.", !ok),
+    )
+  }
+
+  function choose(aside, link) {
+    const keep = aside.querySelector(".hd-check input").checked
+    remember(keep ? link.dataset.aiService : null)
+    copyIfNeeded(link)
+    aside.querySelector(".hd-ai-dialog").close()
+    sync()
+  }
+
+  document.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null
+    const aside = target && target.closest(".hd-ai")
+    if (!aside) return
+    if (target.closest(".hd-ai-open")) {
+      const chosen = serviceLink(aside, remembered())
+      if (!chosen) return openDialog(aside)
+      window.open(chosen.href, "_blank", "noopener")
+      copyIfNeeded(chosen)
+    } else if (target.closest(".hd-ai-change")) {
+      openDialog(aside)
+    } else {
+      // הקישור עצמו נפתח בלשונית חדשה כרגיל (target="_blank").
+      const link = target.closest("a[data-ai-service]")
+      if (link) choose(aside, link)
+    }
+  })
+  // לחיצת גלגלת על שירות: גם היא פותחת לשונית.
+  document.addEventListener("auxclick", (event) => {
+    const link = event.button === 1 && event.target instanceof Element && event.target.closest(".hd-ai a[data-ai-service]")
+    if (link) choose(link.closest(".hd-ai"), link)
+  })
+  // ביטול הסימון שוכח את הבחירה מיד, גם בלי לבחור שוב.
+  document.addEventListener("change", (event) => {
+    const box = event.target instanceof Element && event.target.closest(".hd-ai .hd-check input")
+    if (box && !box.checked) {
+      remember(null)
+      sync()
+    }
+  })
+  document.addEventListener("nav", sync)
+  document.addEventListener("${AI_EVENT}", sync)
 }
 `
   return AskAI

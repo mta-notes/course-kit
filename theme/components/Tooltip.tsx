@@ -4,14 +4,16 @@
 // איך משתמשים: מוסיפים לכל אלמנט data-tooltip="הטקסט". זה הכול; אין צורך ברכיב.
 //   data-tooltip-side="bottom"  לפתוח מתחת לאלמנט (ברירת מחדל: מעליו, ומתהפך
 //                               לצד השני כשאין מקום)
-//   data-tooltip-clipped        להציג רק כשהטקסט של האלמנט נחתך ב-… (שם הקורס בפוטר)
+//   data-tooltip-clipped        להציג רק כשהטקסט של האלמנט נחתך ב-…
 //
-// איפה זה בשימוש היום (כולם אייקון בלי טקסט, חוץ מהאחרון):
+// איפה זה בשימוש היום:
 //   - כפתור ההעתקה בכל בלוק קוד (CodeCopy.tsx)
 //   - כפתור ההסתרה של העמודה הצדדית (RailToggle.tsx)
-//   - מתג מצב כהה/בהיר בפוטר (SiteFooter.tsx)
-//   - שם הקורס בפוטר, כשהוא ארוך ונחתך (SiteFooter.tsx)
-// הכפתורים האלה גם מקבלים aria-label או טקסט נסתר, כך שקורא מסך לא תלוי בטולטיפ.
+//   - כפתור הגדרות האתר ליד החיפוש (SiteSettings.tsx)
+//   - השרשרת שליד כותרת (theme/transforms/headingAnchors.ts)
+//   - שם פרק ברשימת הפרקים ושורה בתוכן העניינים, כשהם נחתכים (data-tooltip-clipped;
+//     ChapterNav.tsx, TableOfContents.tsx)
+// הכפתורים גם מקבלים aria-label או טקסט נסתר, כך שקורא מסך לא תלוי בטולטיפ.
 //
 // תיבה אחת משותפת לכל האתר, שמצויירת מחדש לפי האלמנט שמעליו נמצאים, ולכן היא
 // לא נחתכת בתוך בלוק קוד או עמודה צדדית (position: fixed). מופיעה במעבר עכבר
@@ -39,7 +41,7 @@ export default (() => {
   const owner = (node) => (node instanceof Element ? node.closest("[data-tooltip]") : null)
 
   function text(element) {
-    // שם הקורס בפוטר: רק אם הוא באמת נחתך.
+    // data-tooltip-clipped: רק כשהטקסט באמת נחתך.
     if (element.hasAttribute("data-tooltip-clipped") && element.scrollWidth <= element.clientWidth + 1) return ""
     return element.getAttribute("data-tooltip") || ""
   }

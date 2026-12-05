@@ -2,6 +2,9 @@
 // כל קבוצה מתקפלת ונשארת מקופלת גם בעמוד הבא. הרשימה מצוירת לתוך העמוד עצמו
 // (הסייר של Quartz מצויר בסקריפט), כך שהיא שם עוד לפני שסקריפט כלשהו רץ.
 //
+// במחשב ובטאבלט שם האתר והחיפוש נשארים בראש העמודה, והרשימה נגללת מתחתם בתוך
+// עצמה (ScrollArea.tsx), עם רמז כשיש עוד פרקים מעל או מתחת.
+//
 // בטלפון הרשימה נמצאת במגירה שכפתור התפריט פותח: <dialog> מודאלי שבתוכו גלילה
 // צידית עם שתי נקודות עצירה (פתוח / סגור), כך שהמגירה עוקבת אחרי האצבע ונעצרת
 // פתוחה או סגורה. ב-RTL המגירה נכנסת מימין: הגלילה מתחילה בצד ימין, ו-scrollLeft
@@ -10,6 +13,7 @@
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../../quartz/components/types"
 import { resolveRelative, type FullSlug } from "../../quartz/util/path"
 import { chapterGroups, type ChapterGroup } from "./chapters"
+import { REVEAL_IN_SCROLL_AREA, ScrollArea } from "./ScrollArea"
 
 function ChapterLinks({ groups, slug, prefix }: { groups: ChapterGroup[]; slug: FullSlug; prefix: string }) {
   const links = (group: ChapterGroup) => (
@@ -22,7 +26,10 @@ function ChapterLinks({ groups, slug, prefix }: { groups: ChapterGroup[]; slug: 
             data-no-popover
           >
             {chapter.number && <span class="hd-nav-number">{chapter.number}</span>}
-            <span class="hd-nav-title">{chapter.title}</span>
+            {/* שם ארוך נחתך ב-…, ובמעבר עכבר מופיע במלואו (Tooltip.tsx). */}
+            <span class="hd-nav-title" data-tooltip={chapter.title} data-tooltip-clipped>
+              {chapter.title}
+            </span>
           </a>
         </li>
       ))}
@@ -54,9 +61,11 @@ const ChapterNav: QuartzComponent = ({ fileData, allFiles }: QuartzComponentProp
           <path d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
-      <nav class="hd-nav hd-nav-sidebar" aria-label="פרקים">
-        <ChapterLinks groups={groups} slug={slug} prefix="hd-nav" />
-      </nav>
+      <ScrollArea class="hd-nav-scroll">
+        <nav class="hd-nav hd-nav-sidebar" aria-label="פרקים">
+          <ChapterLinks groups={groups} slug={slug} prefix="hd-nav" />
+        </nav>
+      </ScrollArea>
       <dialog class="hd-drawer" id="hd-drawer" aria-labelledby="hd-drawer-title">
         <div class="hd-drawer-scroller">
           <div class="hd-drawer-sheet">
@@ -91,6 +100,8 @@ ChapterNav.afterDOMLoaded = `
   }
   const cleanup = (fn) => window.addCleanup ? window.addCleanup(fn) : undefined
 
+  ${REVEAL_IN_SCROLL_AREA}
+
   function setupGroups() {
     // העמוד מגיע עם כל הקבוצות פתוחות, והקבוצות שקיפלתם נסגרות כאן; בשתי
     // הפריימים הראשונים הרשימות לא מונפשות (custom.scss).
@@ -114,12 +125,7 @@ ChapterNav.afterDOMLoaded = `
     }
     // הפרק הנוכחי גלוי ברשימה, גם כשהיא ארוכה מהמסך.
     const current = document.querySelector(".hd-nav-sidebar [aria-current='page']")
-    const sidebar = current && current.closest(".sidebar")
-    if (current && sidebar && sidebar.scrollHeight > sidebar.clientHeight) {
-      const box = sidebar.getBoundingClientRect()
-      const item = current.getBoundingClientRect()
-      if (item.bottom > box.bottom - 24) sidebar.scrollTop += item.top - box.top - box.height / 2
-    }
+    if (current) reveal(current, false)
   }
 
   function setupDrawer() {

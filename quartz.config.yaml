@@ -176,9 +176,10 @@ plugins:
     layout:
       position: left
       priority: 10
-  # בתוך הפוטר: theme/components/SiteFooter.tsx מצייר כפתור משלו ומשתמש בסקריפט של Quartz.
+  # כבוי: מצב בהיר/כהה נבחר בהגדרות האתר (theme/components/SiteSettings.tsx), שיש בהן
+  # גם "לפי המכשיר".
   - source: "@quartz-community/darkmode"
-    enabled: true
+    enabled: false
     layout:
       position: footer
       priority: 40
@@ -205,8 +206,11 @@ plugins:
     options: {}
     order: 45
 layout:
+  # שתי העמודות בגובה המסך בדיוק, ומה שארוך נגלל בתוכן (theme/components/ScrollArea.tsx):
+  # משמאל (בצד ימין, ב-RTL) רשימת הפרקים מתחת לשם האתר ולחיפוש, שנשארים במקום;
+  # בעמודה הצדדית תוכן העניינים והדוגמאות.
   sidebars:
-    left: scroll
+    left: fit
     right: fit
   groups:
     toolbar:

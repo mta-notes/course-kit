@@ -11,9 +11,11 @@
 //       note: "המשך"      אופציונלי: מוצג בסוגריים אחרי המספר
 //
 // עמוד בלי exercises לא מציג כלום, ולכן קורס שלא משתמש בזה לא מרגיש בו.
-// הרשימה לא עוקבת אחרי הגלילה: שום שורה לא מסומנת לפי המיקום בעמוד.
+// הרשימה לא עוקבת אחרי הגלילה: שום שורה לא מסומנת לפי המיקום בעמוד. כשהיא ארוכה
+// מהמקום שיש לה בעמודה הצדדית היא נגללת בתוך עצמה (ScrollArea.tsx).
 
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../../quartz/components/types"
+import { ScrollArea } from "./ScrollArea"
 
 interface Exercise {
   n: string | number
@@ -32,19 +34,21 @@ const Exercises: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
   return (
     <nav class="hd-exercises" aria-labelledby="hd-exercises-title">
       <h3 id="hd-exercises-title">דוגמאות בעמוד</h3>
-      <ul>
-        {exercises.map((ex) => {
-          const note = ex.note ?? (ex.continued ? "המשך" : undefined)
-          const label = note ? `דוגמה ${ex.n} (${note})` : `דוגמה ${ex.n}`
-          return (
-            <li>
-              <a href={`#${ex.id}`} class={ex.continued ? "is-continued" : undefined}>
-                {label}
-              </a>
-            </li>
-          )
-        })}
-      </ul>
+      <ScrollArea>
+        <ul>
+          {exercises.map((ex) => {
+            const note = ex.note ?? (ex.continued ? "המשך" : undefined)
+            const label = note ? `דוגמה ${ex.n} (${note})` : `דוגמה ${ex.n}`
+            return (
+              <li>
+                <a href={`#${ex.id}`} class={ex.continued ? "is-continued" : undefined}>
+                  {label}
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      </ScrollArea>
     </nav>
   )
 }

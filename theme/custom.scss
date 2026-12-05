@@ -97,6 +97,13 @@
   --hd-band-from: color-mix(in srgb, var(--secondary) 7%, var(--light));
   --hd-band-to: color-mix(in srgb, var(--secondary) 3%, var(--light));
   --hd-band-number: color-mix(in srgb, var(--secondary) 13%, transparent);
+  // הכרטיס האפור של העמודה הצדדית (שב-RTL משמאל): אפור ניטרלי, בלי צבע האתר.
+  --hd-rail-bg: #f3f3f5;
+  --hd-rail-line: #e4e4e9;
+  --hd-rail-shadow: 0 1px 2px rgb(27 28 40 / 0.04), 0 6px 20px rgb(27 28 40 / 0.05);
+  // מתג מפולח (הגדרות האתר): המסילה, והכפתור של הבחירה הנוכחית.
+  --hd-track: #ececf0;
+  --hd-thumb: #ffffff;
 
   // צבעי ההערות (callouts), "r, g, b", וגוון כהה מספיק לטקסט (4.5:1).
   --hd-red: 220, 53, 69;
@@ -124,6 +131,11 @@
   --hd-band-from: color-mix(in srgb, var(--secondary) 10%, var(--light));
   --hd-band-to: color-mix(in srgb, var(--secondary) 4%, var(--light));
   --hd-band-number: color-mix(in srgb, var(--secondary) 14%, transparent);
+  --hd-rail-bg: #1c1d23;
+  --hd-rail-line: #2a2b33;
+  --hd-rail-shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.2);
+  --hd-track: #22232b;
+  --hd-thumb: #363741;
 
   --hd-red: 248, 81, 99;
   --hd-red-text: #ff7b8a;
@@ -143,19 +155,41 @@
   --hd-gray-text: #b4b4c2;
 }
 
-// פס גלילה דק ושקט לאזורים שנגללים בעמוד (רשימת הפרקים, העמודה הצדדית): בלי
-// רצועה, וגלולה מעוגלת שנראית רק כשהעכבר (או המקלדת) באזור. זה פס הגלילה הסטנדרטי
-// של הדפדפן (scrollbar-width / scrollbar-color), אז הוא עובד גם עם עכבר וגם עם
-// מסך מגע, ומכבד את הגדרות הנגישות של המערכת.
-@mixin hd-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: transparent transparent;
-  &:hover,
-  &:focus-within {
-    scrollbar-color: color-mix(in srgb, var(--gray) 50%, transparent) transparent;
+// הקווים של הפריסה, מעל רוחב טלפון. הכרטיס האפור של העמודה הצדדית מרחף ברווח $hd-edge
+// מראש המסך ומתחתיתו, וברווח קטן יותר ($hd-gap) מצד המסך ומהמאמר. הטקסט שבו מתחיל
+// אחרי ריפוד ($hd-rail-pad).
+// על אותו קו, $hd-line מראש המסך, מתחילים גם שם האתר וראש העמוד, ובאותו מרחק
+// מתחתית המסך נגמרת רשימת הפרקים.
+$hd-edge: 1.5rem;
+$hd-gap: 0.75rem;
+$hd-rail-pad: 1.25rem;
+$hd-line: calc(#{$hd-edge} + #{$hd-rail-pad} + 1px); // 1px: המסגרת של הכרטיס
+
+// שורה אחת: טקסט ארוך נחתך ב-"…" במקום להישבר לשורה שנייה (שמות הפרקים, תוכן
+// העניינים). עם data-tooltip ו-data-tooltip-clipped על אותו אלמנט, הטקסט המלא מופיע
+// בטולטיפ רק כשהוא נחתך. במסך מגע אין טולטיפ, ושם הטקסט נשבר לשורות כרגיל.
+@mixin hd-one-line {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  @media (hover: none) {
+    white-space: normal;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    transition: scrollbar-color 0.25s var(--hd-ease);
+}
+
+// הרקע שמאחורי חלון שנפתח מעל העמוד (החיפוש, החלונות של Dialog.tsx): העמוד מוחשך
+// ומטושטש קצת, באותה מידה בכל החלונות. כאן ולא במשתנה: ::backdrop לא יורש משתנים
+// בכל הדפדפנים.
+//
+// הרקע מופיע ונעלם בבת אחת, בלי אנימציה: טשטוש של כל המסך מחושב מחדש בכל פריים של
+// אנימציה, ובכרום זה נתקע. מאותה סיבה הטשטוש חלש.
+@mixin hd-overlay {
+  background: rgb(20 21 28 / 0.28);
+  // בלי שורת -webkit- נוספת: הבנייה מוסיפה אותה לבד, ועם שתיהן היא משאירה רק את
+  // שורת ה-webkit, שכרום לא מכיר.
+  backdrop-filter: blur(5px);
+  :root[saved-theme="dark"] & {
+    background: rgb(0 0 0 / 0.5);
   }
 }
 
@@ -170,6 +204,21 @@
 html {
   // גלילה לעוגן (#סעיף) עוצרת מתחת לראש המסך ולא צמוד אליו.
   scroll-padding-top: 1.5rem;
+  // בעכבר ובמשטח מגע העמוד לא "קופץ" בקצה הגלילה, כך שהעמודות הצדדיות לא זזות
+  // אף פעם. במסך מגע נשאר המשיכה לרענון.
+  @media (pointer: fine) {
+    overscroll-behavior-y: none;
+  }
+}
+
+// בלי פסי גלילה בכלל: לא בעמוד, לא בעמודות הצדדיות ולא בטבלאות ובקוד. הגלילה עצמה
+// עובדת כרגיל (גלגלת, משטח מגע, מקלדת, גרירה בטבלה ובקוד); מה שמראה שיש עוד הוא
+// הדהייה של ScrollArea.tsx ברשימות, ופס ההתקדמות של תוכן העניינים בעמוד.
+* {
+  scrollbar-width: none;
+}
+::-webkit-scrollbar {
+  display: none;
 }
 
 body {
@@ -216,10 +265,16 @@ textarea {
       margin-inline: auto;
     }
   }
+  // ראש העמוד מתחיל על הקו של שם האתר ושל הכרטיס האפור ($hd-line), ולא ב-6rem של Quartz.
+  // הוא בתוך העמודה שגודל הטקסט מגדיל ("הגדרות האתר"), ולכן הרווח מחולק בהגדלה.
+  @media all and not ($mobile) {
+    & .page-header {
+      margin-top: calc(#{$hd-line} / var(--hd-text-zoom, 1));
+    }
+  }
   // RTL: Quartz מצמיד את העמודה לצד ימין בטאבלט (margin-right: 0); כאן היא באמצע.
   @media all and ($tablet) {
-    & .center,
-    & footer {
+    & .center {
       margin-inline: auto;
     }
   }
@@ -304,6 +359,123 @@ h6 {
   }
 }
 
+// ---------------------------------------------------------------- אזור נגלל
+
+// theme/components/ScrollArea.tsx: אזור שנגלל בתוך עצמו (רשימת הפרקים, תוכן
+// העניינים, הדוגמאות). כשיש עוד תוכן מעבר לקצה, הקצה דוהה ומופיע עליו חץ; בקצה
+// עצמו שניהם נעלמים. הסקריפט מסמן את הקצוות (data-more-start / data-more-end), וכאן
+// רק המראה והמעבר. הדהייה היא mask ולא שכבת צבע, ולכן היא עובדת על כל רקע.
+//
+// האזור הוא פריט flex שמתכווץ: בגובה התוכן כשיש מקום, ונגלל כשאין. ההורה שלו צריך
+// להיות flex בעמודה עם גובה מוגבל (או פריט כזה בעצמו, עם min-height: 0).
+
+// הגובה של כל דהייה, כמשתנה רשום כדי שיהיה אפשר להנפיש אותו.
+@property --hd-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --hd-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+.hd-scroll {
+  --hd-fade: 2.5rem;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 0;
+
+  & > .hd-scroll-box {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    // מקום לטבעת המיקוד ולרקע של שורה מסומנת, כדי שהגלילה לא תחתוך אותם.
+    margin: -4px;
+    padding: 4px;
+    mask-image: linear-gradient(
+      to bottom,
+      transparent,
+      #000 var(--hd-fade-start),
+      #000 calc(100% - var(--hd-fade-end)),
+      transparent
+    );
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        --hd-fade-start 0.25s var(--hd-ease),
+        --hd-fade-end 0.25s var(--hd-ease);
+    }
+  }
+  &[data-more-start] > .hd-scroll-box {
+    --hd-fade-start: var(--hd-fade);
+  }
+  &[data-more-end] > .hd-scroll-box {
+    --hd-fade-end: var(--hd-fade);
+  }
+
+  // החצים: באמצע הרוחב של האזור, על הדהייה.
+  & > .hd-scroll-more {
+    position: absolute;
+    inset-inline: 0;
+    margin-inline: auto;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 1.6rem;
+    height: 1.6rem;
+    padding: 0;
+    border: 1px solid var(--lightgray);
+    border-radius: 50%;
+    background: var(--hd-surface);
+    color: var(--gray);
+    box-shadow: var(--hd-shadow);
+    cursor: pointer;
+    opacity: 0;
+    visibility: hidden;
+    &[data-edge="start"] {
+      top: 0.15rem;
+      translate: 0 0.3rem;
+    }
+    &[data-edge="end"] {
+      bottom: 0.15rem;
+      translate: 0 -0.3rem;
+    }
+    &:hover {
+      color: var(--secondary);
+      border-color: var(--secondary);
+    }
+    & svg {
+      width: 1rem;
+      height: 1rem;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.25;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        opacity 0.2s var(--hd-ease),
+        translate 0.2s var(--hd-ease),
+        visibility 0s 0.2s,
+        color 0.15s var(--hd-ease),
+        border-color 0.15s var(--hd-ease);
+    }
+  }
+  &[data-more-start] > .hd-scroll-more[data-edge="start"],
+  &[data-more-end] > .hd-scroll-more[data-edge="end"] {
+    opacity: 1;
+    visibility: visible;
+    translate: 0 0;
+    transition-delay: 0s;
+  }
+}
+
 // ---------------------------------------------------------------- קו מעל כותרות
 
 // כל כותרת במאמר מקבלת מעליה קו, כמו ___ אבל עבה יותר, עם אותו רווח מעליו (עד
@@ -337,8 +509,10 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
 // מצויר ב-theme/components/PageHeader.tsx: פס צבעוני ובו שם הקבוצה והכותרת.
 // מספר הפרק גדול וחיוור בקצה הפס (שמאל, ב-RTL).
 .hd-page-head {
-  margin-top: 0.5rem;
   outline: none;
+  @media all and ($mobile) {
+    margin-top: 0.5rem;
+  }
 }
 
 .hd-band {
@@ -612,11 +786,15 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
   }
 }
 
-// מעל רוחב טלפון לתיבת החיפוש יש שורה משלה מתחת לשם האתר.
+// מעל רוחב טלפון לתיבת החיפוש יש שורה משלה מתחת לשם האתר. שם האתר והחיפוש
+// נשארים בראש העמודה, ורק רשימת הפרקים נגללת (.hd-nav-scroll). העמודה מתחילה
+// ונגמרת באותו מרחק מראש המסך ומתחתיתו ($hd-line), כך שמתחת לרשימה נשאר רקע.
 @media all and not ($mobile) {
   .page > #quartz-body .sidebar.left {
-    // רשימת הפרקים ארוכה מהמסך, והעמודה כולה נגללת (layout.sidebars ב-quartz.config.yaml).
-    @include hd-scrollbar;
+    padding-block: $hd-line;
+    & > * {
+      flex: none;
+    }
     & > .flex-component {
       width: 100%;
       & .search {
@@ -729,6 +907,11 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
       }
     }
   }
+  & .hd-nav-title {
+    flex: 1;
+    min-width: 0;
+    @include hd-one-line;
+  }
   & .hd-nav-number {
     flex: none;
     min-width: 1.4rem;
@@ -788,10 +971,13 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
   }
 }
 
-.hd-nav-sidebar {
+// בטלפון הרשימה במגירה (למטה), ולא בעמודה.
+.hd-scroll.hd-nav-scroll {
   @media all and ($mobile) {
     display: none;
   }
+}
+.hd-nav-sidebar {
   padding-bottom: 2rem;
 }
 
@@ -852,7 +1038,6 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
   grid-template-columns: var(--hd-drawer-width) 100%;
   overflow-x: scroll;
   overscroll-behavior: none;
-  scrollbar-width: none;
   scroll-snap-type: x mandatory;
   @media (prefers-reduced-motion: no-preference) {
     scroll-behavior: smooth;
@@ -870,7 +1055,6 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
   height: 100svh;
   overflow-y: auto;
   scroll-snap-align: start;
-  scrollbar-width: none;
   background: var(--light);
   border-inline-end: 1px solid var(--lightgray);
   padding: 0 0.75rem 2rem;
@@ -974,26 +1158,9 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
 
 // ---------------------------------------------------------------- תוכן העניינים
 
-// theme/components/TableOfContents.tsx. כל הרשימה תמיד מוצגת, בלי תיבה שנגללת
-// בתוכה. כשהיא ארוכה מהמסך הסקריפט מצמצם אותה בשלבים (data-density, 1 עד 3):
-// קודם המרווחים בין השורות, ואחר כך גם הגופן.
+// theme/components/TableOfContents.tsx. כשהרשימה ארוכה מהמקום שיש לה היא נגללת
+// בתוכה (ScrollArea.tsx, "אזור נגלל"), ופס ההתקדמות לאורך הגובה הגלוי שלה.
 .toc {
-  --hd-toc-size: 0.875rem;
-  --hd-toc-gap: 0.4rem;
-  --hd-toc-line: 1.4;
-  &[data-density="1"] {
-    --hd-toc-gap: 0.25rem;
-  }
-  &[data-density="2"] {
-    --hd-toc-gap: 0.15rem;
-    --hd-toc-size: 0.8125rem;
-    --hd-toc-line: 1.3;
-  }
-  &[data-density="3"] {
-    --hd-toc-gap: 0.1rem;
-    --hd-toc-size: 0.75rem;
-    --hd-toc-line: 1.25;
-  }
   & .toc-header {
     margin: 0 0 0.6rem;
     font-size: 0.8rem;
@@ -1002,6 +1169,9 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
   }
   & .hd-toc-body {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
   // פס התקדמות הקריאה, לאורך צד ההתחלה של הרשימה.
   & .hd-toc-progress {
@@ -1027,10 +1197,10 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
     margin: 0;
     padding: 0;
     padding-inline-start: 0.9rem;
-    font-size: var(--hd-toc-size);
+    font-size: 0.875rem;
     & li {
-      margin: var(--hd-toc-gap) 0;
-      line-height: var(--hd-toc-line);
+      margin: 0.4rem 0;
+      line-height: 1.4;
       &:first-child {
         margin-top: 0;
       }
@@ -1044,6 +1214,8 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
       }
     }
     & a {
+      display: block;
+      @include hd-one-line;
       color: var(--darkgray);
       font-weight: 400;
       border-radius: 4px;
@@ -1070,16 +1242,18 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
     font-weight: 700;
     color: var(--gray);
   }
-  & > ul {
+  & ul {
     list-style: none;
     margin: 0;
     padding: 0;
     padding-inline-start: 0.9rem;
-    max-height: min(16rem, 32vh);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-width: thin;
     font-size: 0.875rem;
+  }
+  // ברוחבים שבהם אין עמודה צדדית בגובה המסך, הרשימה לא גבוהה מזה (ושם נגללת).
+  @media all and not ($desktop) {
+    & > .hd-scroll {
+      max-height: min(16rem, 40vh);
+    }
   }
   & li {
     margin: 0.4rem 0;
@@ -2022,38 +2196,78 @@ blockquote,
   transition: color 0.15s var(--hd-ease);
 }
 
-// העמודה הצדדית (שב-RTL משמאל): תוכן עניינים, גרף, קישורי העמוד, עם קו ביניהם.
+// העמודה הצדדית (שב-RTL משמאל): תוכן עניינים, דוגמאות, גרף וקישורי העמוד, עם קו
+// ביניהם. במחשב היא כרטיס אפור שמרחף ליד המאמר, עד תחתית המסך. תוכן העניינים
+// והדוגמאות מתכווצים ונגללים בתוכם (ScrollArea.tsx) כשאין להם מקום, והשאר בגובה
+// שלו. רק במסך נמוך מאוד, כשגם זה לא מספיק, הכרטיס כולו נגלל.
+//
+// הכרטיס הוא העמודה עצמה (sticky, כמו אצל Quartz), ברווח $hd-edge מראש המסך ומתחתיתו
+// וברווח $hd-gap מצד המסך ומהמאמר, והכותרת הראשונה בו על הקו של שם האתר ושל ראש העמוד
+// ($hd-line).
+// הכפתור שמסתיר את העמודה יושב בפינה של הכרטיס, וכשהעמודה מוסתרת הכרטיס מתכווץ
+// סביבו: נשאר ממנו ריבוע קטן ולא פס לכל גובה המסך.
+$hd-rail-button: 2rem;
+$hd-rail-button-inset: 0.75rem;
+$hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
+
 @media all and ($desktop) {
   .page > #quartz-body .sidebar.right {
+    top: $hd-edge;
+    height: calc(100vh - 2 * #{$hd-edge});
+    margin: $hd-edge $hd-gap;
+    padding: $hd-rail-pad;
+    border: 1px solid var(--hd-rail-line);
+    border-radius: 14px;
+    background: var(--hd-rail-bg);
+    box-shadow: var(--hd-rail-shadow);
     gap: 0;
     overflow-y: auto;
-    // התוכן רחב כמו העמודה בדיוק (min-width למטה); פס גלילה שתופס מקום לא יוסיף
-    // לו גלילה לצדדים.
     overflow-x: hidden;
-    @include hd-scrollbar;
     & > * {
-      flex-shrink: 0;
+      flex: none;
+    }
+    // מה שנגלל בתוכו מתכווץ, אבל לא מתחת לכמה שורות. כשאין מקום לשניהם, הדוגמאות
+    // מוותרות על יותר מקום מתוכן העניינים.
+    & > :is(.toc, .hd-exercises) {
+      flex: 0 1 auto;
+      min-height: 6rem;
+      display: flex;
+      flex-direction: column;
+    }
+    & > .hd-exercises {
+      flex-shrink: 2;
     }
     // הכפתור שמסתיר את העמודה (RailToggle) לא נחשב: הוא מרחף בפינה.
     & > :not(.hd-rail-toggle) + :not(.hd-rail-toggle) {
       margin-top: 1rem;
       padding-top: 1rem;
-      border-top: 1px solid var(--lightgray);
+      border-top: 1px solid var(--hd-rail-line);
+    }
+    // "ללמוד עם AI" ממשיך את הקישורים של העמוד, בלי קו ביניהם.
+    & > .hd-page-actions-rail + .hd-ai-rail {
+      margin-top: 0;
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+  // מסך נמוך: הגרף (לפחות 250 פיקסלים, Quartz) מפנה את המקום לתוכן העניינים.
+  @media (max-height: 760px) {
+    .page > #quartz-body .sidebar.right > .graph {
+      display: none;
     }
   }
 }
 
 // ---------------------------------------------------------------- הסתרת העמודה הצדדית
 
-// theme/components/RailToggle.tsx. הכפתור בפינה החיצונית של העמודה (שמאל, ב-RTL),
-// בגובה הכותרת הראשונה שלה. כשהעמודה מוסתרת נשאר ממנה פס צר ובו רק הכפתור,
+// theme/components/RailToggle.tsx. הכפתור בפינה החיצונית של הכרטיס (שמאל, ב-RTL),
+// בגובה הכותרת הראשונה בו. כשהעמודה מוסתרת הכרטיס מתכווץ לריבוע שבו רק הכפתור,
 // באותו מקום על המסך.
 //
-// הסגירה והפתיחה מונפשות: רוחב העמודה משתנה בהדרגה (grid-template-columns), מה
-// שבתוכה דוהה, והמאמר זז למקומו החדש. מה שבעמודה שומר על הרוחב הרגיל שלו כל
-// הזמן, והעמודה רק חותכת אותו: כך הטקסט לא נשבר לשורות חדשות בכל פריים, והגרף לא
-// מצטייר מחדש.
-$hd-rail-strip: 4rem;
+// הסגירה והפתיחה מונפשות: רוחב העמודה (grid-template-columns) וגובה הכרטיס משתנים
+// בהדרגה, מה שבתוכו דוהה, והמאמר זז למקומו החדש. מה שבכרטיס שומר על הרוחב הרגיל
+// שלו כל הזמן, והכרטיס רק חותך אותו: כך הטקסט לא נשבר לשורות חדשות בכל פריים,
+// והגרף לא מצטייר מחדש.
 
 .hd-rail-toggle {
   display: none;
@@ -2062,13 +2276,13 @@ $hd-rail-strip: 4rem;
 @media all and ($desktop) {
   .hd-rail-toggle {
     position: absolute;
-    top: calc(#{$topSpacing} - 0.4rem);
-    inset-inline-end: 1rem;
+    top: $hd-rail-button-inset;
+    inset-inline-end: $hd-rail-button-inset;
     z-index: 1;
     display: grid;
     place-items: center;
-    width: 2rem;
-    height: 2rem;
+    width: $hd-rail-button;
+    height: $hd-rail-button;
     padding: 0;
     border: 1px solid transparent;
     border-radius: var(--hd-radius-small);
@@ -2113,22 +2327,24 @@ $hd-rail-strip: 4rem;
   .page[data-frame="default"] > #quartz-body {
     grid-template-columns: #{$sidePanelWidth} minmax(0, 1fr) #{$sidePanelWidth};
   }
-  // רוחב התוכן של העמודה הפתוחה (320px פחות 2rem ריפוד מכל צד).
+  // רוחב התוכן של הכרטיס הפתוח: העמודה, פחות הרווחים, הריפוד והמסגרת.
   .page > #quartz-body .sidebar.right > :not(.hd-rail-toggle) {
-    min-width: calc(#{$sidePanelWidth} - 4rem);
+    min-width: calc(#{$sidePanelWidth} - 2 * #{$hd-gap} - 2 * #{$hd-rail-pad} - 2px);
   }
 
   :root[data-hd-rail="hidden"] {
     & .page[data-frame="default"] > #quartz-body {
-      grid-template-columns: #{$sidePanelWidth} minmax(0, 1fr) $hd-rail-strip;
+      grid-template-columns: #{$sidePanelWidth} minmax(0, 1fr) calc(#{$hd-rail-folded} + 2 * #{$hd-gap});
     }
     & .page > #quartz-body .sidebar.right {
+      height: $hd-rail-folded;
+      padding: 0;
       overflow: hidden;
       // הקווים שבין החלקים.
       & > :not(.hd-rail-toggle) {
         border-top-color: transparent;
       }
-      // כל מה שבעמודה דוהה, ואחר כך visibility מוציא אותו מסדר ה-Tab ומקוראי
+      // כל מה שבכרטיס דוהה, ואחר כך visibility מוציא אותו מסדר ה-Tab ומקוראי
       // המסך. בגרף: הכול חוץ מהגרף הגלובלי (Ctrl/Cmd+G), שנפתח מעל כל העמוד גם
       // כשהעמודה מוסתרת.
       & > :not(.hd-rail-toggle, .graph),
@@ -2145,8 +2361,11 @@ $hd-rail-strip: 4rem;
   @media (prefers-reduced-motion: no-preference) {
     .page > #quartz-body {
       transition: grid-template-columns 0.35s var(--hd-ease);
-      // נפתחת: התוכן מופיע אחרי שהעמודה כבר התחילה להתרחב.
+      // נפתחת: התוכן מופיע אחרי שהכרטיס כבר התחיל לגדול.
       & .sidebar.right {
+        transition:
+          height 0.35s var(--hd-ease),
+          padding 0.35s var(--hd-ease);
         & > :not(.hd-rail-toggle) {
           transition: border-top-color 0.25s var(--hd-ease) 0.1s;
         }
@@ -2158,7 +2377,7 @@ $hd-rail-strip: 4rem;
         }
       }
     }
-    // נסגרת: התוכן דוהה מהר, והעמודה ממשיכה להצטמצם אחריו.
+    // נסגרת: התוכן דוהה מהר, והכרטיס ממשיך להצטמצם אחריו.
     :root[data-hd-rail="hidden"] .page > #quartz-body .sidebar.right {
       & > :not(.hd-rail-toggle) {
         transition: border-top-color 0.15s var(--hd-ease);
@@ -2177,7 +2396,8 @@ $hd-rail-strip: 4rem;
 }
 @media all and not ($desktop) {
   .page > #quartz-body .sidebar.right {
-    margin-top: 3rem;
+    margin-top: 2.5rem;
+    padding-bottom: 4rem;
   }
 }
 
@@ -2200,22 +2420,335 @@ $hd-rail-strip: 4rem;
   }
 }
 
-.hd-page-actions {
+// ---------------------------------------------------------------- ללמוד עם AI
+
+// theme/components/AskAI.tsx: שורה אחת, כמו הקישורים של העמוד שמעליה (ראו "קישור
+// עם אייקון" ב-.hd-page-actions), וחלון באמצע המסך שבו בוחרים עוזר.
+.hd-ai {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
   font-size: 0.875rem;
-  & a {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    color: var(--gray);
-    font-weight: 500;
-    background: none;
-    transition: color 0.15s var(--hd-ease);
-    &:hover {
-      color: var(--secondary);
+}
+.hd-ai-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+// "להחליף": קטן ושקט, ליד השורה, רק כשיש בחירה שמורה.
+.hd-ai-change {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--gray);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--gray) 40%, transparent);
+  text-underline-offset: 3px;
+  cursor: pointer;
+  &:hover {
+    color: var(--secondary);
+    text-decoration-color: currentColor;
+  }
+  &[hidden] {
+    display: none;
+  }
+}
+.hd-ai-rail {
+  display: none;
+  @media all and ($desktop) {
+    display: flex;
+    & .hd-ai-open {
+      min-height: 2rem;
     }
   }
+}
+.hd-ai-end {
+  margin: 0;
+  & .hd-ai-open {
+    min-height: 44px;
+  }
+  @media all and ($desktop) {
+    display: none;
+  }
+}
+
+.hd-ai-services {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  & a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    border: 1px solid var(--lightgray);
+    border-radius: var(--hd-radius-small);
+    background: var(--hd-surface);
+    color: var(--dark);
+    font-weight: 600;
+    transition:
+      color 0.15s var(--hd-ease),
+      border-color 0.15s var(--hd-ease);
+    &:hover {
+      color: var(--secondary);
+      border-color: var(--secondary);
+    }
+  }
+}
+
+// ---------------------------------------------------------------- חלונות
+
+// theme/components/Dialog.tsx: כרטיס באמצע המסך, והעמוד מאחוריו מוחשך ומטושטש כמו
+// מאחורי חלון החיפוש. נפתח ונסגר בבת אחת, בלי אנימציה (ראו hd-overlay).
+.hd-dialog {
+  box-sizing: border-box;
+  width: min(25rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  border-radius: 14px;
+  background: var(--light);
+  color: var(--darkgray);
+  box-shadow: 0 24px 64px rgb(0 0 0 / 0.2);
+  &::backdrop {
+    @include hd-overlay;
+  }
+}
+.hd-dialog-sheet {
+  padding: 1.25rem;
+}
+.hd-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  & h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--dark);
+  }
+}
+.hd-dialog-close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-inline-end: -0.5rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--hd-radius-small);
+  background: none;
+  color: var(--gray);
+  cursor: pointer;
+  transition:
+    color 0.15s var(--hd-ease),
+    background-color 0.15s var(--hd-ease);
+  &:hover {
+    color: var(--dark);
+    background: var(--highlight);
+  }
+  & svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+}
+// פסקת הסבר מתחת לכותרת, והערה קטנה בסוף.
+.hd-dialog-lead {
+  margin: 0.4rem 0 1.1rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--gray);
+}
+.hd-dialog-note {
+  margin: 0.6rem 0 0;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--gray);
+}
+// תיבת סימון עם הטקסט שלה ("לזכור את הבחירה שלי").
+.hd-check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  margin-top: 1rem;
+  font-size: 0.875rem;
+  color: var(--darkgray);
+  cursor: pointer;
+  & input {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+    accent-color: var(--secondary);
+    cursor: pointer;
+  }
+}
+
+// ---------------------------------------------------------------- סוף העמוד והעמודות
+
+// אין פוטר: הרשת בלי שורה בשבילו, והעמודות הצדדיות לכל גובה העמוד. הן sticky
+// בגובה המסך, ולכן נשארות במקומן מתחילת העמוד ועד סופו, ורק המאמר נגלל.
+.page > #quartz-body {
+  @media all and ($desktop) {
+    grid-template-areas:
+      "grid-sidebar-left grid-header grid-sidebar-right"
+      "grid-sidebar-left grid-center grid-sidebar-right";
+  }
+  @media all and ($tablet) {
+    grid-template-areas:
+      "grid-sidebar-left grid-header"
+      "grid-sidebar-left grid-center"
+      "grid-sidebar-left grid-sidebar-right";
+  }
+  // רווח אחרי סוף המאמר (הפרק הבא, הקישורים של העמוד). בטאבלט ובטלפון העמודה
+  // הצדדית באה מתחתיו, והרווח בסוף העמוד עובר אליה (למטה).
+  & .center {
+    padding-bottom: 4rem;
+    @media all and not ($desktop) {
+      padding-bottom: 0;
+    }
+  }
+}
+
+// ---------------------------------------------------------------- הגדרות האתר
+
+// בהחלפת מראה (בהיר/כהה) הצבעים מתחלפים בבת אחת. בלי זה כל קישור, הערה וכפתור
+// מונפשים לצבע החדש (כ-150 מעברים בעמוד), וכל תמונה שלהם מציירת מחדש את העמוד,
+// וכשחלון ההגדרות פתוח גם את הטשטוש שמאחוריו; בכרום זה נתקע. SiteSettings.tsx שם
+// את המחלקה לשתי תמונות. החלונות עצמם (המתג בהגדרות) ממשיכים לזוז כרגיל.
+:root.hd-theme-switch :not(.hd-dialog, .hd-dialog *),
+:root.hd-theme-switch :not(.hd-dialog, .hd-dialog *)::before,
+:root.hd-theme-switch :not(.hd-dialog, .hd-dialog *)::after {
+  transition: none !important;
+}
+
+// theme/components/SiteSettings.tsx. הכפתור: ריבוע ליד תיבת החיפוש, באותו גובה
+// ומסגרת (בטלפון, כמו כפתור החיפוש שם, 44px).
+.hd-settings-open {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  border-radius: var(--hd-radius-small);
+  background: var(--hd-surface);
+  color: var(--gray);
+  cursor: pointer;
+  transition:
+    color 0.15s var(--hd-ease),
+    border-color 0.15s var(--hd-ease);
+  &:hover {
+    color: var(--dark);
+    border-color: color-mix(in srgb, var(--secondary) 45%, var(--lightgray));
+  }
+  &:focus-visible {
+    outline: 2px solid var(--secondary);
+    outline-offset: 2px;
+  }
+  @media all and ($mobile) {
+    width: 44px;
+    height: 44px;
+  }
+  & svg {
+    width: 1.15rem;
+    height: 1.15rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
+// החלון: כל הגדרה היא שם (והסבר), ומתחתיו מתג מפולח: מסילה אפורה, והבחירה הנוכחית
+// כפתור לבן שבולט ממנה. הרבה בחירות (העוזרים של AI) הן רשימה נפתחת.
+.hd-dialog.hd-settings {
+  width: min(26rem, calc(100vw - 2rem));
+  & .hd-dialog-head {
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--lightgray);
+  }
+}
+.hd-setting {
+  min-width: 0;
+  margin: 1.15rem 0 0;
+  padding: 0;
+  border: 0;
+  // רוחב השורות משנה משהו רק כשיש עמודות משני צדי המאמר.
+  &.hd-setting-desktop {
+    @media all and not ($desktop) {
+      display: none;
+    }
+  }
+}
+.hd-setting-label {
+  display: block;
+  padding: 0;
+  margin-bottom: 0.5rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--dark);
+}
+.hd-setting-hint {
+  margin: -0.3rem 0 0.55rem;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--gray);
+}
+
+.hd-choices {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--hd-track);
+  & label {
+    position: relative;
+    display: block;
+    cursor: pointer;
+  }
+  // הרדיו עצמו שקוף מעל הכפתור, כך שהמקלדת (חצים) וקורא מסך עובדים כרגיל.
+  & input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+}
+.hd-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 7px;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--gray);
+  transition:
+    color 0.15s var(--hd-ease),
+    background-color 0.15s var(--hd-ease),
+    box-shadow 0.15s var(--hd-ease);
   & svg {
     flex: none;
     width: 1rem;
@@ -2226,254 +2759,157 @@ $hd-rail-strip: 4rem;
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-}
-.hd-page-actions-rail {
-  display: none;
-  @media all and ($desktop) {
-    display: flex;
-    flex-direction: column;
-    & .hd-rail-group {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-    }
-    & h3 {
-      margin: 0 0 0.3rem;
-      font-size: 0.8rem;
-      font-weight: 700;
-      color: var(--gray);
-    }
-    & a {
-      min-height: 2rem;
-    }
+  label:hover > & {
+    color: var(--dark);
   }
-}
-.hd-page-actions-end {
-  gap: 0 1.5rem;
-  margin: 1.5rem 0 0;
-  & a {
-    min-height: 44px;
-  }
-  @media all and ($desktop) {
-    display: none;
-  }
-}
-
-// ---------------------------------------------------------------- ללמוד עם AI
-
-// theme/components/AskAI.tsx: כפתור טקסט לכל עוזר AI, בלי לוגואים. בעמודה הצדדית
-// הקו שמעל הקבוצה בא מהכלל שמפריד בין חלקי העמודה.
-.hd-ai {
-  font-size: 0.875rem;
-  & h3 {
-    margin: 0 0 0.6rem;
-    font-size: 0.8rem;
-    font-weight: 700;
-    color: var(--gray);
-  }
-  & .hd-ai-services {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-  }
-  & a {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 2rem;
-    padding-inline: 0.75rem;
-    border: 1px solid var(--lightgray);
-    border-radius: var(--hd-radius-small);
-    color: var(--darkgray);
-    font-weight: 500;
-    background: none;
-    transition:
-      color 0.15s var(--hd-ease),
-      background-color 0.15s var(--hd-ease),
-      border-color 0.15s var(--hd-ease);
-    &:hover {
+  input:checked + & {
+    background: var(--hd-thumb);
+    color: var(--dark);
+    font-weight: 600;
+    box-shadow:
+      0 1px 2px rgb(0 0 0 / 0.1),
+      0 0 0 1px rgb(0 0 0 / 0.04);
+    & svg {
       color: var(--secondary);
-      border-color: var(--secondary);
-      background: var(--highlight);
+    }
+  }
+  input:focus-visible + & {
+    outline: 2px solid var(--secondary);
+    outline-offset: 1px;
+  }
+  // בטלפון האייקון מעל המילה, כדי ש"לפי המכשיר" ייכנס.
+  @media (max-width: 30rem) {
+    &:has(svg) {
+      flex-direction: column;
+      gap: 0.2rem;
+      min-height: 3rem;
+    }
+  }
+}
+// גודל הטקסט: האות א, בגודל שהיא תהיה בו.
+.hd-choice-sample {
+  font-weight: 600;
+  line-height: 1;
+}
+
+.hd-select {
+  position: relative;
+  & select {
+    width: 100%;
+    height: 2.5rem;
+    margin: 0;
+    padding-block: 0;
+    padding-inline: 0.8rem 2.4rem;
+    border: 1px solid var(--lightgray);
+    border-radius: 10px;
+    background: var(--hd-surface);
+    color: var(--dark);
+    font: inherit;
+    font-size: 0.9rem;
+    appearance: none;
+    cursor: pointer;
+    transition: border-color 0.15s var(--hd-ease);
+    &:hover {
+      border-color: color-mix(in srgb, var(--secondary) 45%, var(--lightgray));
     }
     &:focus-visible {
       outline: 2px solid var(--secondary);
-      outline-offset: 2px;
+      outline-offset: 1px;
     }
   }
-  & .hd-ai-note {
-    margin: 0.5rem 0 0;
-    font-size: 0.75rem;
-    line-height: 1.5;
-    color: var(--gray);
-    &[data-failed] {
-      color: var(--hd-red-text);
-    }
-  }
-}
-.hd-ai-rail {
-  display: none;
-  @media all and ($desktop) {
-    display: block;
-    // שניים בשורה: ארבעתם לא נכנסים לשורה אחת ברוחב העמודה.
-    & .hd-ai-services {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-}
-.hd-ai-end {
-  margin: 1rem 0 0;
-  & a {
-    min-height: 44px;
-  }
-  @media all and ($desktop) {
-    display: none;
+  & svg {
+    position: absolute;
+    top: 50%;
+    inset-inline-end: 0.8rem;
+    translate: 0 -50%;
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: var(--gray);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
   }
 }
 
-// ---------------------------------------------------------------- פוטר
-
-// שורה שקטה אחת לרוחב כל העמוד (שתי העמודות והמאמר שביניהן).
-.page > #quartz-body {
-  @media all and ($desktop) {
-    grid-template-areas:
-      "grid-sidebar-left grid-header grid-sidebar-right"
-      "grid-sidebar-left grid-center grid-sidebar-right"
-      "grid-footer grid-footer grid-footer";
-  }
-  @media all and ($tablet) {
-    grid-template-areas:
-      "grid-sidebar-left grid-header"
-      "grid-sidebar-left grid-center"
-      "grid-sidebar-left grid-sidebar-right"
-      "grid-footer grid-footer";
-  }
-}
-
-// העמודות הצדדיות נשארות במסך לכל אורך העמוד (sticky), ונעצרות מעל הפוטר.
-.page > #quartz-body {
-  --hd-footer-room: 7.5rem;
-  @media all and not ($mobile) {
-    & .sidebar.left {
-      margin-bottom: var(--hd-footer-room);
-    }
-  }
-  @media all and ($desktop) {
-    & .sidebar.right {
-      margin-bottom: var(--hd-footer-room);
-    }
-  }
-}
-
-.page > #quartz-body > footer.hd-footer {
-  opacity: 1;
-  box-sizing: border-box;
-  min-width: 0;
-  max-width: none;
-  width: auto;
-  margin: 2.5rem 0 0;
-  padding: 0.5rem 0 1rem;
-  border-top: 1px solid var(--lightgray);
+.hd-settings-foot {
   display: flex;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
-  font-size: 0.85rem;
+  gap: 0.5rem 1rem;
+  margin-top: 1.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--lightgray);
+  & .hd-dialog-note {
+    margin: 0;
+  }
+}
+.hd-settings-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.55rem;
+  margin-inline-end: -0.55rem;
+  border: 0;
+  border-radius: var(--hd-radius-small);
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
   color: var(--gray);
-
-  @media all and not ($mobile) {
-    margin-inline: 2rem;
+  cursor: pointer;
+  transition:
+    color 0.15s var(--hd-ease),
+    background-color 0.15s var(--hd-ease);
+  &:hover {
+    color: var(--dark);
+    background: var(--highlight);
   }
-  @media all and ($mobile) {
-    margin-inline: 0;
-    padding-bottom: 1.25rem;
-    gap: 0.75rem;
-  }
-
-  // מימין: שם הקורס. שם ארוך נחתך ב-… ולא דוחף את הצד השני לשורה חדשה.
-  & .hd-footer-name {
-    flex: 1 1 auto;
-    min-width: 0;
-    margin: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-    line-height: 44px;
-    color: var(--gray);
-    font-weight: 500;
-  }
-  // משמאל: המתג.
-  & .hd-footer-end {
-    flex: none;
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    white-space: nowrap;
-  }
-  & .hd-theme {
-    display: inline-flex;
-    align-items: center;
-    width: auto;
-    height: auto;
-    min-height: 44px;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    color: var(--gray);
-    font: inherit;
-    background: none;
-    cursor: pointer;
-    transition: color 0.15s var(--hd-ease);
-    &:hover {
-      color: var(--darkgray);
-    }
-  }
-  & .hd-theme {
-    min-width: 2rem;
-    justify-content: center;
-    margin-inline-end: -0.4rem;
-    & svg {
-      position: static;
-      flex: none;
-      width: 1.2rem;
-      height: 1.2rem;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-    &:focus-visible {
-      outline: 2px solid var(--secondary);
-      outline-offset: -4px;
-      border-radius: 6px;
-    }
-    // האייקון ממלא את כל הכפתור, כדי שהטולטיפ ייפתח מכל נקודה בו.
-    & .hd-to-dark,
-    & .hd-to-light {
-      display: inline-flex;
-      flex: 1;
-      align-items: center;
-      align-self: stretch;
-      justify-content: center;
-    }
-    & .hd-to-light {
-      display: none;
-    }
+  & svg {
+    width: 0.9rem;
+    height: 0.9rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 }
-// אותה רמת ספציפיות כמו הכלל של הפוטר למעלה (עם #quartz-body), כדי שבמצב כהה
-// השמש תוצג ולא הירח.
-:root[saved-theme="dark"] .page > #quartz-body > footer.hd-footer .hd-theme {
-  & .hd-to-dark {
-    display: none;
-  }
-  & .hd-to-light {
-    display: inline-flex;
-  }
+
+// מה שההגדרות עושות. כל אחת מסומנת על <html> (SiteSettings.tsx).
+
+// מראה: saved-theme, כמו אצל Quartz. גם הפקדים של הדפדפן (תיבות סימון, גלילה) לפיו.
+:root[saved-theme="light"] {
+  color-scheme: light;
 }
+:root[saved-theme="dark"] {
+  color-scheme: dark;
+}
+
+// גודל הטקסט: כל מה שבעמודה של המאמר (ראש העמוד, הטקסט, התמונות, הנוסחאות) גדל
+// יחד, והשורה מתרחבת איתו, כך שבכל שורה נשאר בערך אותו מספר מילים.
+:root[data-hd-text="small"] {
+  --hd-text-zoom: 0.9;
+}
+:root[data-hd-text="large"] {
+  --hd-text-zoom: 1.12;
+}
+:root[data-hd-text="larger"] {
+  --hd-text-zoom: 1.25;
+}
+.page > #quartz-body .center {
+  zoom: var(--hd-text-zoom, 1);
+}
+
+// רוחב השורות: הרוחב המרבי של המאמר (במחשב; ברוחבים אחרים המסך צר ממנו).
+:root[data-hd-width="narrow"] {
+  --hd-reading: 36rem;
+}
+:root[data-hd-width="wide"] {
+  --hd-reading: 52rem;
+}
+
 .hd-sr {
   position: absolute;
   width: 1px;
@@ -2491,7 +2927,7 @@ $hd-rail-strip: 4rem;
 .page[data-frame="minimal"] > #quartz-body {
   min-height: 100vh;
   min-height: 100dvh;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
   padding: 0;
   & .center.minimal {
     display: flex;
@@ -2502,11 +2938,6 @@ $hd-rail-strip: 4rem;
     max-width: none;
     margin: 0;
     padding: 2.5rem 1rem 0;
-  }
-  @media all and ($mobile) {
-    & > footer.hd-footer {
-      margin-inline: 1rem;
-    }
   }
 }
 
@@ -2574,14 +3005,13 @@ $hd-rail-strip: 4rem;
   }
 }
 
-// הדפסה: בלי העמודות הצדדיות, הפוטר והכפתורים; קישורים מקבלים את הכתובת.
+// הדפסה: בלי העמודות הצדדיות והכפתורים; קישורים מקבלים את הכתובת.
 @media print {
   .page > #quartz-body {
     display: block;
     padding: 0;
   }
   .sidebar,
-  .hd-footer,
   .hd-pager,
   .hd-page-actions,
   .hd-ai,

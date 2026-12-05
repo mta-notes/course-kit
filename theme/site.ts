@@ -9,6 +9,7 @@
 // scripts/assemble.mjs מעתיק את theme/ לתוך תיקיית Quartz, ולכן הנתיבים כאן
 // הם הנתיבים שבתוכה.
 
+import Flex from "../quartz/components/Flex"
 import { loadQuartzConfig, loadQuartzLayout } from "../quartz/plugins/loader/config-loader"
 import { BrandIconLink, brandColors, writeBrandIcon } from "./brand"
 import AskAI from "./components/AskAI"
@@ -16,6 +17,7 @@ import CalloutFold from "./components/CalloutFold"
 import ChapterNav from "./components/ChapterNav"
 import ChapterPager from "./components/ChapterPager"
 import CodeCopy from "./components/CodeCopy"
+import { Dialogs } from "./components/Dialog"
 import Exercises from "./components/Exercises"
 import HeadingLink from "./components/HeadingLink"
 import HomeHero from "./components/HomeHero"
@@ -25,7 +27,8 @@ import PageActions from "./components/PageActions"
 import PageHeader from "./components/PageHeader"
 import PageScroll from "./components/PageScroll"
 import RailToggle from "./components/RailToggle"
-import SiteFooter from "./components/SiteFooter"
+import { ScrollAreas } from "./components/ScrollArea"
+import SiteSettings from "./components/SiteSettings"
 import SkipLink from "./components/SkipLink"
 import TableOfContents from "./components/TableOfContents"
 import DragScroll from "./components/DragScroll"
@@ -118,10 +121,16 @@ export async function createSite(site: SiteOptions) {
   // שימו לב: "left" ו-"right" הם שמות האזורים של Quartz. ב-dir="rtl" הרשת
   // מתהפכת, ולכן "left" (רשימת הפרקים) מוצג בצד ימין ו-"right" (תוכן העניינים) בצד שמאל.
   const base = await loadQuartzLayout()
-  const [toggle] = base.defaults.footer ?? []
+  // הגדרות האתר (כולל מצב כהה) בשורת החיפוש: הקבוצה toolbar של Quartz (Flex) נעטפת
+  // בשורה שבסופה כפתור ההגדרות. אין פוטר.
+  const left = (base.defaults.left ?? []).map((component) =>
+    component.name === "Flex"
+      ? Flex({ components: [{ Component: component, grow: true }, { Component: SiteSettings() }], gap: "0.5rem" })
+      : component,
+  )
   const layout = await loadQuartzLayout({
     defaults: {
-      left: [SkipLink(), ...(base.defaults.left ?? []), ChapterNav(), NoCopy(), CodeCopy(), CalloutFold(), HeadingLink(), DragScroll(), Tooltip(), PageScroll(), TopLayer()],
+      left: [SkipLink(), ...left, ChapterNav(), NoCopy(), CodeCopy(), CalloutFold(), ScrollAreas(), Dialogs(), HeadingLink(), DragScroll(), Tooltip(), PageScroll(), TopLayer()],
       right: [
         // הכפתור שמסתיר את העמודה הזו ומחזיר אותה (ברוחב מחשב בלבד).
         RailToggle(),
@@ -141,7 +150,7 @@ export async function createSite(site: SiteOptions) {
         PageActions({ repository, baseUrl, branch, contentDir, place: "end" }),
         AskAI({ course: name, baseUrl, repository, branch, contentDir, place: "end" }),
       ],
-      footer: [SiteFooter({ name, toggle })],
+      footer: [],
     },
   })
 
