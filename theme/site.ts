@@ -34,6 +34,7 @@ import { DiscoveryHead, LlmsTxt } from "./discovery"
 import { BidiDirection } from "./transforms/bidiDirection"
 import { CalloutTitles } from "./transforms/calloutTitles"
 import { ChapterNumbers } from "./transforms/chapterNumbers"
+import { SketcodeStylesheet } from "./transforms/diagramStylesheet"
 import { withoutDiagramDescriptions } from "./transforms/diagramText"
 import { FontPreload } from "./transforms/fontPreload"
 import { HeadingAnchors } from "./transforms/headingAnchors"
@@ -91,6 +92,11 @@ export async function createSite(site: SiteOptions) {
   const course = { name, description: site.hero.lead, baseUrl }
   config.plugins.transformers.push(DiscoveryHead(course))
   config.plugins.emitters.push(LlmsTxt(course))
+
+  // הסגנונות של ציורי Sketcode, מ-content/sketcode.css שהייבוא כותב בקורס שיש בו ציורים.
+  // את הקובץ עצמו לא מעתיקים לאתר (theme/transforms/diagramStylesheet.ts).
+  config.configuration.ignorePatterns.push("sketcode.css")
+  config.plugins.transformers.push(SketcodeStylesheet())
 
   // הצבע והאייקון של הקורס (theme/brand.tsx).
   const colors = config.configuration.theme.colors

@@ -1499,14 +1499,74 @@ mjx-container[display="true"] {
   unicode-bidi: plaintext;
 }
 
-// ---------------------------------------------------------------- כיתוב של ציורי Sketcode
+// ---------------------------------------------------------------- ציורי Sketcode
 
-// scripts/import/sketcode.mjs כותב את שורת ה-caption של ציור כ-<figcaption> מתחתיו, עם
-// "איור N: " לפניה. שאר העיצוב של הציורים הוא של הקורס (overrides/custom.scss). קורס ששם
-// את ה-figure ב-flex, כדי לגלול ציור רחב, היה שם את הכיתוב לצד הציור ולא מתחתיו.
-figure.sketcode:has(> figcaption) {
-  flex-direction: column;
+// scripts/import/sketcode.mjs מצייר כל בלוק ```sketcode ל-SVG, בתוך <figure class="sketcode">
+// ו-<div class="sketcode-drawing">. כאן המקום שלו בעמוד והצבעים שה-SVG צובע בהם, משתני
+// --sk-*: ערכת Pele, ברירת המחדל של הפלאגין ב-Obsidian, בהירה וכהה (THEMES.pele
+// ו-paletteVars של Sketcode). שאר הסגנונות, אותם בכל הציורים, הם content/sketcode.css
+// (theme/transforms/diagramStylesheet.ts).
+// קורס שרוצה צבעים אחרים כותב ב-overrides/custom.scss את שני הסלקטורים שכאן, אחד לכל
+// מצב, עם המשתנים שהוא משנה בלבד.
+figure.sketcode {
+  margin: 1.25rem 0;
+
+  // ההילה שמאחורי הערות היא הרקע של העמוד.
+  --sk-bg: var(--light);
+  --sk-fg: #1f1f1f;
+  --sk-muted: #6e6e6e;
+  --sk-line: #1f1f1f;
+  --sk-surface: #f3f3f3;
+  --sk-surface-alt: #e6e6e6;
+  --sk-border: #8a8a8a;
+  --sk-accent: #5b7bd5;
+  --sk-accent-2: #d9731a;
+  --sk-accent-3: #3f9a52;
+  --sk-accent-4: #a55fb3;
+  --sk-critical: #e45756;
+  --sk-series-1: #4c78a8;
 }
+
+// התיבה שה-SVG יושב בה. ציור רחב מהעמוד מוקטן לרוחבו; במסך צר מדסקטופ לא מתחת ל-75%
+// מגודלו, כך שתווית (14px) נשארת 10.5px והערה (12px) 9px, וציור רחב יותר נגלל לצדדים
+// בתוך התיבה. הכיתוב מחוץ לה, ולכן נשאר במקום.
+figure.sketcode > .sketcode-drawing {
+  display: flex;
+  overflow-x: auto;
+  // התוויות ממוקמות משמאל לימין, והגלילה מתחילה בקצה השמאלי של הציור.
+  direction: ltr;
+
+  & > svg {
+    flex: none;
+    max-width: 100%;
+    height: auto;
+    // margin אוטומטי ממרכז.
+    margin-inline: auto;
+
+    // --drawing-width הוא הרוחב הטבעי של הציור (scripts/import/sketcode.mjs). רק על מסך:
+    // בהדפסה אין גלילה.
+    @media screen and not ($desktop) {
+      max-width: max(100%, calc(var(--drawing-width, 0px) * 0.75));
+    }
+  }
+}
+
+:root[saved-theme="dark"] figure.sketcode {
+  --sk-fg: #ececec;
+  --sk-muted: #9a9a9a;
+  --sk-line: #ececec;
+  --sk-surface: #2b2b2b;
+  --sk-surface-alt: #3a3a3a;
+  --sk-border: #6f6f6f;
+  --sk-accent: #8ba3e8;
+  --sk-accent-2: #f0a04b;
+  --sk-accent-3: #6cc084;
+  --sk-accent-4: #c58fd1;
+  --sk-critical: #ef7270;
+  --sk-series-1: #6c9bc8;
+}
+
+// שורת ה-caption של ציור נכתבת כ-<figcaption> מתחתיו, עם "איור N: " לפניה.
 figure.sketcode > figcaption {
   margin-block-start: 0.5rem;
   text-align: center;
@@ -1514,6 +1574,18 @@ figure.sketcode > figcaption {
   font-size: 0.92rem;
   font-style: italic;
   color: var(--gray);
+}
+
+// ציור שלא נוצר (הייבוא מדווח עליו בסוף הריצה).
+.sketcode-error {
+  margin: 1.25rem 0;
+  padding: 0.5rem 0.75rem;
+  border-inline-start: 3px solid #e45756;
+  background: var(--highlight);
+  font-family: var(--codeFont);
+  font-size: 0.85rem;
+  direction: ltr;
+  text-align: left;
 }
 
 // ---------------------------------------------------------------- תרשימי Mermaid (מ-RTL mermaid.css)

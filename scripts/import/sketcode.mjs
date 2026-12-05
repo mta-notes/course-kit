@@ -47,7 +47,7 @@ export async function loadSketcode() {
   return engine
 }
 
-// כל בלוק ```sketcode הופך ל-<figure class="sketcode"> עם ה-SVG, ואם יש בו שורת caption,
+// כל בלוק ```sketcode הופך ל-<figure class="sketcode"> עם ה-SVG (בתוך div), ואם יש בו שורת caption,
 // עם <figcaption> מתחתיו, ממוספר לפי הסדר בעמוד ("איור 1: …"). הכול בשורה אחת (גם בתוך
 // callout, עם ה-> שלו): שורה ריקה הייתה סוגרת את בלוק ה-HTML.
 export function drawDiagrams(body, { engine, page, report }) {
@@ -84,7 +84,7 @@ export function drawDiagrams(body, { engine, page, report }) {
 // theme/transforms/diagramText.ts משאיר אותו מחוץ לאינדקס החיפוש ולתיאור של העמוד.
 function figure(source, key, { engine, page, report, captions }) {
   try {
-    const { svg, caption } = engine.render(source, { stylesheet: "page", description: true })
+    const { svg, width, caption } = engine.render(source, { stylesheet: "page", description: true })
     let drawing = uniqueIds(svg, key)
     let below = ""
     if (caption !== undefined) {
@@ -93,7 +93,10 @@ function figure(source, key, { engine, page, report, captions }) {
       drawing = drawing.replace(/(<svg\b[^>]*? aria-label=")/, `$1${label}`)
       below = figcaption(label, caption, engine)
     }
-    return `<figure class="sketcode">${drawing}${below}</figure>`.replace(/>\s*\n\s*</g, "><").replace(/\n/g, " ")
+    // התיבה סביב ה-SVG היא מה שנגללת כשהציור רחב מהעמוד, והכיתוב מחוץ לה. --drawing-width
+    // הוא הרוחב הטבעי של הציור, ש-theme/custom.scss לא מקטין בטלפון מתחת לחלק ממנו.
+    const box = `<div class="sketcode-drawing" style="--drawing-width:${width}px">${drawing}</div>`
+    return `<figure class="sketcode">${box}${below}</figure>`.replace(/>\s*\n\s*</g, "><").replace(/\n/g, " ")
   } catch (e) {
     const where = e instanceof engine.SketchError && e.line > 0 ? `, שורה ${e.line}: ${source.split("\n")[e.line - 1]?.trim()}` : ""
     report.problems.push(`${page.slug}: ציור ${key.split("-").pop()} לא נוצר (${e.message}${where})`)
@@ -115,21 +118,26 @@ function figcaption(label, caption, engine) {
 function captionLine(line, engine) {
   const parts = engine.formulaParts(line) ?? [{ kind: "text", text: line }]
   const html = parts
-    .map((part) => (part.kind === "formula" ? formulaSvg(part.box, engine.MATH_SCALE) : escapeHtml(engine.withDollars(part.text))))
+    .map((part) => (part.kind === "formula" ? formulaSvg(part.box, part.tex, engine.MATH_SCALE) : escapeHtml(engine.withDollars(part.text))))
     .join("")
   return /[֐-׿]/.test(line) ? html : `<span dir="ltr">${html}</span>`
 }
 
 // נוסחה כ-SVG משלה, על קו הבסיס של הטקסט שסביבה. המידות ב-box הן ב-em, וה-markup
-// באלפיות em. scale: כמה הנוסחה גדולה מהטקסט.
-function formulaSvg({ markup, width, height, depth }, scale) {
+// באלפיות em. scale: כמה הנוסחה גדולה מהטקסט. היא תמונה ששמה ה-TeX שלה, אחרת קורא
+// מסך אומר באמצע הכיתוב רק "תמונה".
+function formulaSvg({ markup, width, height, depth }, tex, scale) {
   const em = (n) => `${n * scale}em`
   const view = `0 ${-height * 1000} ${width * 1000} ${(height + depth) * 1000}`
+  const name = `role="img" aria-label="${escapeAttribute(tex)}"`
   const size = `width="${em(width)}" height="${em(height + depth)}" style="vertical-align:${em(-depth)}"`
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${view}" fill="currentColor" overflow="visible" ${size}>${markup}</svg>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" ${name} viewBox="${view}" fill="currentColor" overflow="visible" ${size}>${markup}</svg>`
 }
 
 const escapeHtml = (text) => text.replace(/[<>&]/g, (c) => ({ "<": "&lt;", ">": "&gt;", "&": "&amp;" })[c])
+
+// טקסט בתוך תכונה שבמירכאות: גם המירכאות עצמן.
+const escapeAttribute = (text) => escapeHtml(text).replace(/"/g, "&quot;")
 
 // כמה SVG באותו עמוד חולקים מרחב שמות אחד של id (התבנית של hatched, ה-<desc> של שני
 // ציורים זהים), אז לכל ציור יש סיומת משלו, ב-id ובכל מה שמפנה אליו.
