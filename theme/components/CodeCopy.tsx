@@ -14,6 +14,7 @@
 
 import type { QuartzComponent, QuartzComponentConstructor } from "../../quartz/components/types"
 import { WRITE_CLIPBOARD } from "./clipboard"
+import { CALM } from "./motion"
 
 // Lucide copy ו-check (ISC License).
 const ICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><g class="hd-copy-copy"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></g><path class="hd-copy-check" pathLength="1" d="M20 6 9 17l-5-5"/></svg>`
@@ -40,7 +41,7 @@ export default (() => {
     clearTimeout(timers.get(button))
     button.dataset.copied = ok ? "yes" : "failed"
     note.textContent = ok ? DONE : FAILED
-    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!${CALM}) {
       button.animate(
         [{ transform: "scale(1)" }, { transform: "scale(0.86)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }],
         { duration: 380, easing: "ease-out" },
