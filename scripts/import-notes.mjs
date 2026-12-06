@@ -193,7 +193,7 @@ function collectImages(text, line, page) {
 
 // ---------------------------------------------------------------- כתיבת העמודים
 
-const engine = pages.some((page) => hasDiagrams(page.lines)) ? await loadSketcode() : null
+const engine = pages.some((page) => hasDiagrams(page.lines)) ? await loadSketcode(course) : null
 
 if (inRepo) hideGenerated(course)
 

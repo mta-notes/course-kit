@@ -1,17 +1,25 @@
 // ציורי Sketcode: כל בלוק ```sketcode מצויר ל-SVG בתוך העמוד, עם המנוע של Sketcode. כך
 // האתר והבנייה ב-GitHub לא צריכים את Sketcode בכלל, והריפו שלו נשאר פרטי. את המנוע
 // לוקחים מ-SKETCODE_DIR, ואם הוא לא מוגדר, מ-~/Documents/GitHub/Sketcode.
+//
+// הגופן: ציור נכתב בגופן הקוד של האתר (--codeFont), והגודל של כל תיבה בו נקבע לפי הרוחב של
+// הטקסט שבה. ב-Node אין דפדפן שימדוד, ולכן המנוע מודד בקובצי הגופן עצמם, אלה שהאתר מגיש
+// (@sketcode/fonts): לפי כללי ה-@font-face ב-theme/custom.scss וב-overrides/custom.scss של
+// הקורס, ובאותו סדר שהדפדפן בוחר בו גופן לכל אות. הגופן נכתב על ה-SVG, כך שהוא מצויר בדיוק
+// במה שנמדד. תו שאין לו קובץ באתר מצויר בגופן של המערכת, ונכנס ל"לידיעה".
 
-import { existsSync, rmSync } from "node:fs"
+import { existsSync, mkdirSync, readFileSync, rmSync } from "node:fs"
 import { createRequire } from "node:module"
-import { homedir, tmpdir } from "node:os"
+import { homedir } from "node:os"
 import { join, resolve } from "node:path"
-import { pathToFileURL } from "node:url"
+import { fileURLToPath, pathToFileURL } from "node:url"
 
 export const hasDiagrams = (lines) => lines.some((line) => /^((?:>\s?)*)\s*```sketcode\s*$/.test(line))
 
-// esbuild של Sketcode אורז את המנוע ואת הנוסחאות (MathJax) לקובץ אחד, כמו שהטסטים שלו עושים.
-export async function loadSketcode() {
+// esbuild של Sketcode אורז את המנוע, את הנוסחאות (MathJax) ואת המדידה בגופנים לקובץ אחד, כמו
+// שהטסטים שלו עושים. HarfBuzz ו-wawoff2 (של המדידה) טוענים WebAssembly מהתיקייה שלהם, ולכן
+// הם נשארים מחוץ לקובץ, והקובץ נכתב בתוך Sketcode, כדי שימצא אותם ב-node_modules שלו.
+export async function loadSketcode(course) {
   const dir = resolve(process.env.SKETCODE_DIR ?? join(homedir(), "Documents/GitHub/Sketcode"))
   if (!existsSync(join(dir, "packages/core/src/index.ts"))) {
     const how = process.env.CI
@@ -19,18 +27,24 @@ export async function loadSketcode() {
       : "הגדירו SKETCODE_DIR לתיקייה של הריפו."
     throw new Error(`אין Sketcode ב-${dir}. ${how}`)
   }
+  if (!existsSync(join(dir, "packages/fonts/src/index.ts"))) {
+    throw new Error(`ה-Sketcode שב-${dir} ישן מדי (אין בו packages/fonts). משכו את הגרסה האחרונה והריצו שם npm install.`)
+  }
   let esbuild
   try {
     esbuild = createRequire(join(dir, "package.json"))("esbuild")
   } catch {
     throw new Error(`אין node_modules ב-${dir}. הריצו שם npm install.`)
   }
-  const outfile = join(tmpdir(), `sketcode-import-${process.pid}.mjs`)
+  const cache = join(dir, "node_modules/.cache")
+  mkdirSync(cache, { recursive: true })
+  const outfile = join(cache, `sketcode-import-${process.pid}.mjs`)
   await esbuild.build({
     stdin: {
       contents: [
         `export { render, useMath, SketchError, STYLESHEET, MATH_SCALE, formulaParts, withDollars } from "./packages/core/src/index.ts"`,
         `export { prepare } from "./packages/math/src/index.ts"`,
+        `export { fontMeasure, familyNames } from "./packages/fonts/src/index.ts"`,
       ].join("\n"),
       resolveDir: dir,
       loader: "ts",
@@ -38,13 +52,66 @@ export async function loadSketcode() {
     bundle: true,
     platform: "node",
     format: "esm",
+    external: ["harfbuzzjs", "wawoff2"],
     outfile,
     logLevel: "warning",
   })
-  const engine = await import(pathToFileURL(outfile).href)
-  rmSync(outfile, { force: true })
+  let engine
+  try {
+    engine = { ...(await import(pathToFileURL(outfile).href)) }
+  } finally {
+    rmSync(outfile, { force: true })
+  }
   engine.useMath(await engine.prepare())
-  return engine
+  const { family, faces } = siteFonts(course, engine.familyNames)
+  const fonts = await engine.fontMeasure(faces, family)
+  return { ...engine, font: family, measure: fonts.measure, missing: fonts.missing }
+}
+
+// הגופן של הציורים (--codeFont) והקבצים של המשפחות שבו, מכללי ה-@font-face של האתר: של הבסיס,
+// ואחריהם של הקורס (overrides/custom.scss), שגובר עליהם. src: "static/…" הוא קובץ ב-static/
+// של הקורס (overrides/static) או של הבסיס (theme/static), כמו באתר עצמו.
+function siteFonts(course, familyNames) {
+  const theme = fileURLToPath(new URL("../../theme/", import.meta.url))
+  const own = join(course, "overrides")
+  const sheets = [{ file: join(theme, "custom.scss"), statics: [join(theme, "static")] }]
+  if (existsSync(join(own, "custom.scss"))) {
+    sheets.push({ file: join(own, "custom.scss"), statics: [join(own, "static"), join(theme, "static")] })
+  }
+  let family
+  const faces = []
+  for (const { file, statics } of sheets) {
+    // בלי הערות: /* … */, ו-// עד סוף השורה (לא ה-// של https://).
+    const scss = readFileSync(file, "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/(^|[^:])\/\/.*$/gm, "$1")
+    for (const [, rule] of scss.matchAll(/@font-face\s*\{([^}]*)\}/g)) {
+      const face = fontFace(rule, statics)
+      if (face) faces.push(face)
+    }
+    for (const [, value] of scss.matchAll(/--codeFont\s*:\s*([^;]+);/g)) family = value.replace(/\s+/g, " ").trim()
+  }
+  if (!family) throw new Error("לא נמצא --codeFont ב-theme/custom.scss: זה הגופן של ציורי Sketcode.")
+  const names = familyNames(family).map((name) => name.toLowerCase())
+  return { family, faces: faces.filter((face) => names.includes(face.family.toLowerCase())) }
+}
+
+// כלל @font-face אחד, כמו ש-@sketcode/fonts מקבל אותו.
+function fontFace(rule, statics) {
+  const get = (name) => rule.match(new RegExp(`(?:^|;)\\s*${name}\\s*:\\s*([^;]+)`))?.[1].replace(/\s+/g, " ").trim()
+  const family = get("font-family")?.replace(/^(["'])(.*)\1$/, "$2")
+  const url = get("src")?.match(/url\(\s*["']?([^"')]+)["']?\s*\)/)?.[1]
+  if (!family || !url?.startsWith("static/")) return null
+  const file = statics.map((dir) => join(dir, url.slice("static/".length))).find((path) => existsSync(path))
+  if (!file) throw new Error(`הקובץ של הגופן ${family} לא נמצא: ${url}`)
+  const weights = (get("font-weight") ?? "400").split(" ").map((w) => ({ normal: 400, bold: 700 })[w] ?? Number(w))
+  return {
+    family,
+    file,
+    unicodeRange: get("unicode-range"),
+    weight: weights.length > 1 ? [weights[0], weights[1]] : weights[0],
+    style: /italic|oblique/.test(get("font-style") ?? "") ? "italic" : "normal",
+  }
 }
 
 // כל בלוק ```sketcode הופך ל-<figure class="sketcode"> עם ה-SVG (בתוך div), ואם יש בו שורת caption,
@@ -55,6 +122,7 @@ export function drawDiagrams(body, { engine, page, report }) {
   const lines = body.split("\n")
   let count = 0
   const captions = { count: 0 }
+  const unfonted = new Set()
   for (let i = 0; i < lines.length; i++) {
     const open = lines[i].match(/^((?:>\s?)*)\s*```sketcode\s*$/)
     if (!open) {
@@ -71,20 +139,34 @@ export function drawDiagrams(body, { engine, page, report }) {
     }
     if (j === lines.length) report.problems.push(`${page.slug}: בלוק sketcode שלא נסגר`)
     count++
-    out.push(prefix + figure(source.join("\n"), `${page.slug.replace(/\W+/g, "-")}-${count}`, { engine, page, report, captions }))
+    const key = `${page.slug.replace(/\W+/g, "-")}-${count}`
+    out.push(prefix + figure(source.join("\n"), key, { engine, page, report, captions, unfonted }))
     i = j
+  }
+  if (unfonted.size) {
+    report.notes.push(`${page.slug}: אין באתר גופן ל-${[...unfonted].join(" ")} שבציורים. הם מצוירים בגופן של המערכת, והרוחב שלהם הוא הערכה`)
   }
   return { body: out.join("\n"), count }
 }
+
+// הטקסט שבציור, כמו שהוא מצויר (בלי ה-<desc>, שהוא הקוד שלו).
+const drawnText = (svg) =>
+  [...svg.matchAll(/<text\b[^>]*>([\s\S]*?)<\/text>/g)]
+    .map(([, inner]) => inner.replace(/<[^>]*>/g, ""))
+    .join(" ")
+    .replace(/&(lt|gt|quot|amp);/g, (_, name) => ({ lt: "<", gt: ">", quot: '"', amp: "&" })[name])
 
 // stylesheet: "page": בלי <style> בתוך ה-SVG. עם 7 KB של CSS בכל ציור, הוא היה רוב
 // הטקסט של העמודים ושל אינדקס החיפוש. הסגנונות נטענים מ-content/sketcode.css.
 // description: true: ב-SVG יש <desc> עם תיאור ארוך, הקוד של הציור בלי הערות ובלי שורות
 // שרק מסדרות אותו, כך שקורא מסך וסוכן AI יודעים אילו צמתים וקשתות יש בו ולאן הן פונות.
 // theme/transforms/diagramText.ts משאיר אותו מחוץ לאינדקס החיפוש ולתיאור של העמוד.
-function figure(source, key, { engine, page, report, captions }) {
+// font ו-measure: הגופן של האתר, והמדידה בקבצים שלו (loadSketcode).
+function figure(source, key, { engine, page, report, captions, unfonted }) {
   try {
-    const { svg, width, caption } = engine.render(source, { stylesheet: "page", description: true })
+    const { font, measure } = engine
+    const { svg, width, caption } = engine.render(source, { stylesheet: "page", description: true, font, measure })
+    for (const char of engine.missing(drawnText(svg))) unfonted.add(char)
     let drawing = uniqueIds(svg, key)
     let below = ""
     if (caption !== undefined) {
