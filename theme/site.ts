@@ -23,6 +23,7 @@ import GraphExtras from "./components/GraphExtras"
 import HeadingLink from "./components/HeadingLink"
 import HebrewText from "./components/HebrewText"
 import HomeHero from "./components/HomeHero"
+import IconMotion from "./components/IconMotion"
 import NoCopy from "./components/NoCopy"
 import NotFound from "./components/NotFound"
 import PageActions from "./components/PageActions"
@@ -133,7 +134,7 @@ export async function createSite(site: SiteOptions) {
   )
   const layout = await loadQuartzLayout({
     defaults: {
-      left: [SkipLink(), ...left, ChapterNav(), NoCopy(), CodeCopy(), CalloutFold(), ScrollAreas(), Dialogs(), SearchResults(), HeadingLink(), HebrewText(), GraphExtras(), DragScroll(), Tooltip(), PageScroll(), TopLayer()],
+      left: [SkipLink(), ...left, ChapterNav(), NoCopy(), CodeCopy(), CalloutFold(), ScrollAreas(), Dialogs(), SearchResults(), HeadingLink(), IconMotion(), HebrewText(), GraphExtras(), DragScroll(), Tooltip(), PageScroll(), TopLayer()],
       right: [
         // הכפתור שמסתיר את העמודה הזו ומחזיר אותה (ברוחב מחשב בלבד).
         RailToggle(),

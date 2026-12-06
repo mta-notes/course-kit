@@ -721,7 +721,23 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
     margin-inline-end: auto;
   }
   &:hover {
+    color: var(--dark);
     border-color: color-mix(in srgb, var(--secondary) 45%, var(--lightgray));
+  }
+  // האייקון של Quartz הוא לא מאותו סט כמו שאר האייקונים (קו דק יותר, קצה מרובע), ולכן
+  // הוא מוסתר, ובמקומו Lucide search, בגודל ובצבע של האייקונים האחרים (כמו בשורת החיפוש
+  // שבחלון). הכפתור עצמו מתויג בעברית (HebrewText.tsx).
+  & > svg {
+    display: none;
+  }
+  &::before {
+    content: "";
+    flex: none;
+    width: 1.15rem;
+    height: 1.15rem;
+    margin-inline: 0.5rem;
+    background-color: currentColor;
+    mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>') no-repeat center / contain;
   }
   // קיצור המקשים, כפי שהמחשב הזה כותב אותו. תמיד משמאל לימין.
   &::after {
@@ -1556,11 +1572,14 @@ $hd-copy-inset: 0.45rem;
     transform-box: view-box;
     transform-origin: 12px 12px;
   }
-  // הווי מצויר לאורך הקו: pathLength="1", ו-dashoffset יורד מ-1 (מוסתר) ל-0.
+  // הווי מצויר לאורך הקו: pathLength="1", ו-dashoffset יורד מ-1 (מוסתר) ל-0. כשהוא
+  // מוסתר הוא גם שקוף: בקצה הקו נשאר קטע מקווקו באורך 0, ויש דפדפנים שמציירים לו את
+  // הקצוות העגולים, נקודה באמצע האייקון.
   & .hd-copy-check {
     stroke-width: 2.5;
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
+    opacity: 0;
   }
   &:focus-visible {
     @include hd-copy-active;
@@ -1586,6 +1605,7 @@ $hd-copy-inset: 0.45rem;
     }
     & .hd-copy-check {
       stroke-dashoffset: 0;
+      opacity: 1;
     }
   }
   &[data-copied="failed"] {
@@ -1666,8 +1686,11 @@ pre:has(:focus-visible) > .hd-copy {
         scale 0.4s $hd-spring 0.12s,
         rotate 0.4s $hd-spring 0.12s;
     }
+    // (השקיפות מתחלפת כשהקו מתחיל להצטייר, ואחרי שהוא נמחק.)
     & .hd-copy-check {
-      transition: stroke-dashoffset 0.2s var(--hd-ease);
+      transition:
+        stroke-dashoffset 0.2s var(--hd-ease),
+        opacity 0s 0.2s;
     }
     // מעתיקים: אייקון ההעתקה נעלם מהר, והווי מצויר אחריו.
     &[data-copied="yes"] {
@@ -1678,7 +1701,9 @@ pre:has(:focus-visible) > .hd-copy {
           rotate 0.2s var(--hd-ease);
       }
       & .hd-copy-check {
-        transition: stroke-dashoffset 0.35s cubic-bezier(0.65, 0, 0.35, 1) 0.1s;
+        transition:
+          stroke-dashoffset 0.35s cubic-bezier(0.65, 0, 0.35, 1) 0.1s,
+          opacity 0s 0.1s;
       }
     }
   }
@@ -2191,17 +2216,6 @@ blockquote,
     background: var(--tertiary);
     border-color: var(--tertiary);
   }
-  @media (prefers-reduced-motion: no-preference) {
-    &:hover .hd-forward {
-      translate: -3px 0;
-      [dir="ltr"] & {
-        translate: 3px 0;
-      }
-    }
-  }
-  & .hd-forward {
-    transition: translate 0.15s var(--hd-ease);
-  }
 }
 
 // חצים של כיוון: מצוירים ימינה, וב-RTL מתהפכים (ראו theme/components/icons.tsx).
@@ -2584,6 +2598,22 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
 
 // ---------------------------------------------------------------- הגרף
 
+// הכפתור שפותח את מפת הקורס, בפינת הגרף. האייקון של התוסף הוא לא מ-Lucide (55 על 55,
+// מלא), ולכן הוא מוסתר, ובמקומו Lucide waypoints בקו של שאר האייקונים.
+.global-graph-icon {
+  & > svg {
+    display: none;
+  }
+  &::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: currentColor;
+    mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.586 5.414-5.172 5.172"/><path d="m18.586 13.414-5.172 5.172"/><path d="M6 12h12"/><circle cx="12" cy="20" r="2"/><circle cx="12" cy="4" r="2"/><circle cx="20" cy="12" r="2"/><circle cx="4" cy="12" r="2"/></svg>') no-repeat center / contain;
+  }
+}
+
 // הצבעים של הגרף (@quartz-community/graph). התוסף קורא אותם מאלמנטים נסתרים
 // ‏.graph-view.color-* בתוך הגרף, פעם אחת כשהוא מצויר. הפרק שבו נמצאים הוא בצבע
 // האתר, ופרק שכבר נפתח בצבע של tertiary (את זה התוסף קובע בעצמו, ולא כאן). הכיוון
@@ -2956,7 +2986,10 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
   line-height: 1.5;
   color: var(--gray);
 }
-// תיבת סימון עם הטקסט שלה ("לזכור את הבחירה שלי").
+// תיבת סימון עם הטקסט שלה ("לזכור את הבחירה שלי", AskAI.tsx). התיבה משלנו: ה-<input>
+// עצמו הוא הריבוע (appearance: none), כך שהמקלדת וקורא מסך עובדים כרגיל, והווי הוא SVG
+// מעליו. כשמסמנים, הריבוע מתמלא בצבע האתר והווי מצויר בתוכו וקופץ קצת; כשמבטלים, הווי
+// נמחק ואחריו הריבוע מתרוקן. בלחיצה הריבוע נלחץ פנימה.
 .hd-check {
   display: flex;
   flex-wrap: wrap;
@@ -2966,12 +2999,105 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
   font-size: 0.875rem;
   color: var(--darkgray);
   cursor: pointer;
+}
+.hd-check-box {
+  position: relative;
+  display: grid;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  // Quartz מעצב כל תיבת סימון (למשימות ברשימה), עם ווי משלו ב-::after והזזה של 2px.
   & input {
-    width: 1rem;
-    height: 1rem;
+    width: 100%;
+    height: 100%;
     margin: 0;
-    accent-color: var(--secondary);
+    border: 1.5px solid var(--gray);
+    border-radius: 4px;
+    background: var(--hd-surface);
+    transform: none;
+    appearance: none;
     cursor: pointer;
+    &:checked::after {
+      content: none;
+    }
+    &:checked {
+      border-color: var(--secondary);
+      background: var(--secondary);
+    }
+    &:focus-visible {
+      outline: 2px solid var(--secondary);
+      outline-offset: 2px;
+    }
+  }
+  // הווי מצויר לאורך הקו (pathLength="1"), וכשהוא מוסתר הוא גם שקוף, כמו בכפתור ההעתקה.
+  // ה-check של Lucide מתחיל בקצה הימני, ולכן dashoffset שלילי: הוא מצטייר משמאל לימין.
+  & svg {
+    position: absolute;
+    inset: 0;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin: auto;
+    fill: none;
+    stroke: var(--hd-button-text);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: -1;
+    opacity: 0;
+    scale: 0.6;
+    pointer-events: none;
+  }
+  & input:checked + svg {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    scale: 1;
+  }
+  @media (forced-colors: active) {
+    & svg {
+      stroke: CanvasText;
+    }
+  }
+}
+@media (hover: hover) {
+  .hd-check:hover input:not(:checked) {
+    border-color: var(--secondary);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  $hd-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  .hd-check-box {
+    // מבטלים: הווי נמחק, ואחריו הריבוע מתרוקן. (המסגרת בלי השהיה, בשביל הריחוף.)
+    & input {
+      transition:
+        background-color 0.15s var(--hd-ease) 0.12s,
+        border-color 0.15s var(--hd-ease),
+        scale 0.35s $hd-spring;
+      // מסמנים: הריבוע מתמלא מיד, והווי מצויר אחריו.
+      &:checked {
+        transition:
+          background-color 0.15s var(--hd-ease),
+          border-color 0.15s var(--hd-ease),
+          scale 0.35s $hd-spring;
+      }
+      // (גם בלחיצה על הטקסט: התיבה היא ה-control של התווית.)
+      &:active {
+        scale: 0.85;
+        transition: scale 0.1s var(--hd-ease);
+      }
+    }
+    & svg {
+      transition:
+        stroke-dashoffset 0.15s var(--hd-ease),
+        scale 0.15s var(--hd-ease),
+        opacity 0s 0.15s;
+    }
+    & input:checked + svg {
+      transition:
+        stroke-dashoffset 0.3s cubic-bezier(0.65, 0, 0.35, 1) 0.08s,
+        scale 0.45s $hd-spring 0.08s,
+        opacity 0s 0.08s;
+    }
   }
 }
 
@@ -3382,6 +3508,513 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
 .footnotes {
   & ol {
     padding-inline-start: 1.4rem;
+  }
+}
+
+// ---------------------------------------------------------------- אייקונים שזזים
+
+// כשהעכבר עומד על קישור או על כפתור, האייקון שבו זז, בתנועה שמתאימה למה שהוא מציין:
+// גלגל השיניים מסתובב, החץ נדרך ויוצא לדרך, העיפרון כותב. התנועות מועתקות מ-
+// lucide-animated (https://lucide-animated.com, רישיון MIT, הקוד ב-github.com/pqoqubbw/icons):
+// שם כל אייקון הוא רכיב React שמונפש בספרייה motion, וכאן אותם ערכים (מרחקים, זמנים
+// ועקומות) ב-CSS בלבד, בלי תלות. לאייקון שאין לו שם תנועה כתובה כאן תנועה באותו סגנון,
+// מסומנת "שלנו".
+//
+// - רק במכשיר עם עכבר (hover: hover ו-pointer: fine): בטלפון ובטאבלט אין ריחוף, והתנועה
+//   הייתה מתחילה רק בנגיעה, כשכבר מאוחר מדי. וגם לא כשהמכשיר מבקש פחות תנועה.
+// - חוץ משני מקומות בהגדרות האתר, שבהם האייקון זז אחרי מה שעשיתם ולא בריחוף: בחירה
+//   (המראה, רוחב השורות) כשבוחרים בה, ו"לחזור להגדרות הרגילות" כשלוחצים עליו. זו תגובה
+//   למה שכבר קרה, ולכן היא גם בטלפון ובטאבלט, ורק לא כשהמכשיר מבקש פחות תנועה.
+// - רק transform, opacity וציור של קווים (stroke-dash*) ב-SVG קטן: הפריסה של העמוד לא
+//   משתנה, ושום דבר לא רץ לפני שהעכבר מגיע. כל תנועה רצה פעם אחת, בלי לולאות.
+// - שני סוגים: תנועה שחוזרת למקומה (@keyframes, פעם אחת בכל כניסה של העכבר, ועד הסוף גם
+//   אם הוא יוצא באמצע: theme/components/IconMotion.tsx שם data-hd-play עד שהיא נגמרת),
+//   ומצב שנשאר כל עוד העכבר שם (transition, וחוזר כשהוא יוצא).
+// - מרחק של קו בתוך האייקון ביחידות של ה-viewBox (24 על 24), כמו בספרייה, ולכן הוא גדל
+//   עם האייקון. כשכל ה-<svg> זז, באחוזים מהגודל שלו: בספרייה אלה פיקסלים באייקון של 28,
+//   ולכן 3 פיקסלים שם הם 3/28, כ-10.7%.
+// - אייקון מ-icons.tsx מזוהה ב-data-icon, וזז כשהעכבר על הקישור או הכפתור שהוא בתוכם,
+//   בכל מקום באתר. אייקון שמוסיפים שם זז רק אם מוסיפים לו כלל כאן.
+
+// העקומות של motion: easeInOut, בין כל שתי נקודות של תנועה, ו-ease, ברירת המחדל שלו
+// להופעה ולציור של קו.
+$hd-in-out: cubic-bezier(0.42, 0, 0.58, 1);
+$hd-motion-ease: cubic-bezier(0.25, 0.1, 0.35, 1);
+// הקפיצים של motion (stiffness/damping, מסה 1), כ-linear() שמצייר את אותה עקומה. ליד כל
+// אחד הזמן עד שהוא נרגע, שהוא גם המשך של ה-transition.
+// 50/10, ‏1.05s: איטי, וגולש מעט מעבר ליעד.
+$hd-spring-slow: linear(0, 0.016 2.5%, 0.071 5.6%, 0.179 9.6%, 0.589 22.1%, 0.74 27.7%, 0.852 32.9%, 0.937 38.4%, 0.997 44.4%, 1.032 51.5%, 1.043 61.3%, 1);
+// 250/25, ‏0.55s.
+$hd-spring-quick: linear(0, 0.017 2.2%, 0.071 4.9%, 0.184 8.5%, 0.545 18.6%, 0.694 23.5%, 0.807 28.3%, 0.893 33.4%, 0.956 39.1%, 0.998 46%, 1.016 55.6%, 1);
+// 160/17, ‏0.8s.
+$hd-spring-copy: linear(0, 0.016 1.8%, 0.07 4%, 0.174 6.9%, 0.612 16.4%, 0.763 20.4%, 0.875 24.1%, 0.958 28%, 1.016 32.3%, 1.05 37.3%, 1.057 44%, 1.003 69%, 0.998 93.9%, 1);
+// 400/10, ‏1.05s: קופץ.
+$hd-spring-pop: linear(0, 0.015 0.9%, 0.063 1.8%, 0.148 2.8%, 0.278 3.9%, 0.491 5.5%, 0.93 8.5%, 1.116 9.9%, 1.247 11.2%, 1.343 12.3%, 1.405 13.5%, 1.439 14.7%, 1.442 16%, 1.413 17.3%, 1.345 18.9%, 1.207 21.2%, 0.99 24.6%, 0.892 26.6%, 0.833 28.3%, 0.805 30.1%, 0.808 32%, 0.847 34.4%, 1.028 41%, 1.074 43.8%, 1.088 46.6%, 1.068 49.9%, 0.978 57.6%, 0.961 61.6%, 0.978 66.8%, 1.015 74.8%, 1.011 81.7%, 0.992 92.7%, 1);
+// 550/30, ‏0.45s: מה ש-motion עושה כשגודל חוזר לרגיל.
+$hd-spring-back: linear(0, 0.017 1.8%, 0.071 3.9%, 0.175 6.6%, 0.434 11.8%, 0.656 16.4%, 0.802 20.1%, 0.909 23.6%, 0.988 27.2%, 1.041 31.1%, 1.069 35.8%, 1.069 42.1%, 1.006 62.7%, 0.995 79%, 1);
+
+// מה שהעכבר עליו: הקישור או הכפתור שהאייקון בתוכם. ולתנועה שחוזרת למקומה: גם אחרי
+// שהעכבר יצא, עד שהיא נגמרת ($hd-play).
+$hd-hovered: ":where(a, button, .hd-select):hover";
+$hd-play: ":is(:hover, [data-hd-play])";
+$hd-playing: ":where(a, button, .hd-select)#{$hd-play}";
+// בחירה בהגדרות האתר, מהרגע שבוחרים בה ועד שהתנועה נגמרת (IconMotion.tsx).
+$hd-chosen: ".hd-choices label[data-hd-play]";
+
+// ללמוד עם AI: העותקים של הבועות שמתחת לאייקון (icons.tsx) נשארים מחוץ לו, גם כשהוא לא
+// זז, והקו שמשלים את הבועה הימנית שקוף עד שהתנועה צריכה אותו.
+svg[data-icon="messages"] {
+  overflow: hidden;
+  & > path:nth-child(5) {
+    opacity: 0;
+  }
+}
+
+// מה שזז אחרי פעולה, גם בלי עכבר.
+@media (prefers-reduced-motion: no-preference) {
+  // הלוך וחזור: אל --hd-nudge ב-40% מהזמן, ובחזרה (chevron-down בספרייה: 2 יחידות, חצי
+  // שנייה). ב-transform, שבא אחרי rotate, ולכן חץ מסובב זז לכיוון שהוא מצביע אליו.
+  @keyframes hd-icon-nudge {
+    40% {
+      transform: var(--hd-nudge);
+    }
+  }
+
+  // המראה בהגדרות. בהיר (sun; שלנו): השמש נשארת במקומה, והקרניים מתרחקות ממנה ומסתובבות
+  // שמינית סיבוב, עד המקום של הקרן שלידן, ולכן הסוף נראה כמו ההתחלה.
+  @keyframes hd-icon-rays {
+    50% {
+      scale: 1.25;
+    }
+    to {
+      rotate: 45deg;
+    }
+  }
+  #{$hd-chosen} svg[data-icon="sun"] {
+    overflow: visible;
+    & > path {
+      transform-box: view-box;
+      transform-origin: 12px 12px;
+      animation: hd-icon-rays 1s $hd-in-out;
+    }
+  }
+  // כהה (moon): הירח מתנדנד.
+  @keyframes hd-icon-moon {
+    20% {
+      rotate: -10deg;
+    }
+    40% {
+      rotate: 10deg;
+    }
+    60% {
+      rotate: -5deg;
+    }
+    80% {
+      rotate: 5deg;
+    }
+  }
+  #{$hd-chosen} svg[data-icon="moon"] {
+    animation: hd-icon-moon 1.2s $hd-in-out;
+  }
+  // לפי המכשיר (monitor; שלנו, כמו החצים): המסך קופץ למעלה.
+  #{$hd-chosen} svg[data-icon="monitor"] {
+    --hd-nudge: translateY(-8.33%);
+    animation: hd-icon-nudge 0.5s $hd-in-out;
+  }
+  // רוחב השורות (Lucide fold-horizontal, move-horizontal ו-unfold-horizontal; התנועה
+  // שלנו): האייקון נמתח לצדדים וחוזר.
+  @keyframes hd-icon-stretch {
+    40% {
+      scale: 1.2 1;
+    }
+  }
+  #{$hd-chosen} svg[data-icon^="width"] {
+    animation: hd-icon-stretch 0.5s $hd-in-out;
+  }
+
+  // לחזור להגדרות הרגילות (rotate-ccw; שלנו): בלחיצה החץ מסתובב סיבוב שלם, מהמקום שבו הוא
+  // עכשיו (בריחוף הוא נסוג קצת) ועד המקום הרגיל שלו, ונשאר שם עד שהעכבר יוצא.
+  // IconMotion.tsx שם על הכפתור data-hd-spin, ועל האייקון את --hd-spin-from.
+  @keyframes hd-icon-spin {
+    from {
+      rotate: var(--hd-spin-from, 0deg);
+    }
+    to {
+      rotate: -360deg;
+    }
+  }
+  .hd-settings-reset[data-hd-spin] svg[data-icon="reset"] {
+    rotate: 0deg;
+    transition: none;
+    animation: hd-icon-spin 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+  }
+}
+
+// מה שזז בריחוף.
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  // קו שמצויר מתחילתו (הקו צריך pathLength="1"), וקו שמופיע.
+  @keyframes hd-icon-draw {
+    from {
+      stroke-dasharray: 0 1;
+    }
+    to {
+      stroke-dasharray: 1 1;
+    }
+  }
+  @keyframes hd-icon-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  // לחזור להגדרות הרגילות (rotate-ccw): החץ נסוג קצת לאחור.
+  svg[data-icon="reset"] {
+    transition: rotate 0.55s $hd-spring-quick;
+  }
+  #{$hd-hovered} svg[data-icon="reset"] {
+    rotate: -50deg;
+  }
+
+  // חצים (arrow-right ו-arrow-left: הפרק הבא והקודם, הכפתור בעמוד הבית): הקו מתקצר והראש
+  // נסוג, כמו קפיץ שנדרך, וחוזרים. ב-RTL כל האייקון הפוך (.hd-forward), והתנועה איתו.
+  // הקו של שני החצים באורך 14.
+  @keyframes hd-icon-arrow-line {
+    0%,
+    100% {
+      stroke-dasharray: 14 14;
+    }
+    50% {
+      stroke-dasharray: 9 14;
+    }
+  }
+  @keyframes hd-icon-arrow-head {
+    50% {
+      translate: var(--hd-pull);
+    }
+  }
+  #{$hd-playing} svg[data-icon="arrowForward"] {
+    & > path:first-child {
+      animation: hd-icon-arrow-line 0.4s $hd-in-out;
+    }
+    & > path:last-child {
+      --hd-pull: -3px 0;
+      animation: hd-icon-arrow-head 0.4s $hd-in-out;
+    }
+  }
+  #{$hd-playing} svg[data-icon="arrowBack"] {
+    & > path:first-child {
+      --hd-pull: 3px 0;
+      animation: hd-icon-arrow-head 0.4s $hd-in-out;
+    }
+    & > path:last-child {
+      animation: hd-icon-arrow-line 0.4s $hd-in-out;
+    }
+  }
+
+  // חצים שקופצים לכיוון שלהם (chevron-down ו-chevron-up): ברשימה הנפתחת בהגדרות, בחצים
+  // של רשימה שנגללת (ScrollArea), בכפתור של העמודה הצדדית (panel-left-close/open: 1.5
+  // יחידות, לכיוון שאליו העמודה תזוז), ובחץ הקיפול של נושא ברשימת הפרקים ושל "בעמוד
+  // הזה" (CSS mask ולא SVG, ולכן באחוזים: 2 יחידות הן 8.33%).
+  #{$hd-playing} svg[data-icon="chevronDown"] > path,
+  .hd-scroll-more#{$hd-play} path,
+  .hd-rail-toggle#{$hd-play} .hd-rail-chevron,
+  :is(.hd-nav summary, .hd-onpage > summary)#{$hd-play}::after {
+    animation: hd-icon-nudge 0.5s $hd-in-out;
+  }
+  svg[data-icon="chevronDown"],
+  .hd-scroll-more[data-edge="end"] {
+    --hd-nudge: translateY(2px);
+  }
+  .hd-scroll-more[data-edge="start"] {
+    --hd-nudge: translateY(-2px);
+  }
+  .hd-rail-chevron {
+    --hd-nudge: translateX(-1.5px);
+  }
+  :is(.hd-nav summary, .hd-onpage > summary)::after {
+    --hd-nudge: translateY(8.33%);
+  }
+  // חץ הקיפול של הערה: הוא מסובב ב-transform של Quartz, ש-hd-icon-nudge היה דורס, ולכן
+  // הוא זז ב-translate, לכיוון שנקבע לכל מצב: למטה כשההערה פתוחה, ולכיוון הקריאה
+  // כשהיא סגורה.
+  @keyframes hd-icon-shift {
+    40% {
+      translate: var(--hd-shift);
+    }
+  }
+  .callout.is-collapsible > .callout-title#{$hd-play} > .fold-callout-icon {
+    animation: hd-icon-shift 0.5s $hd-in-out;
+  }
+  .fold-callout-icon {
+    --hd-shift: 0 8.33%;
+  }
+  .callout.is-collapsed > .callout-title > .fold-callout-icon {
+    --hd-shift: -8.33% 0;
+    [dir="ltr"] & {
+      --hd-shift: 8.33% 0;
+    }
+  }
+
+  // לערוך את העמוד (pencil; שלנו): העיפרון כותב. החוד עולה ויורד בקווים קטנים ומתקדם
+  // שמאלה, לכיוון החוד ולכיוון שבו כותבים עברית, העיפרון נוטה קצת סביב החוד, ובסוף
+  // חוזר למקום.
+  @keyframes hd-icon-write {
+    12% {
+      translate: -3% -6%;
+      rotate: -4deg;
+    }
+    24% {
+      translate: -6% 2%;
+      rotate: 2deg;
+    }
+    36% {
+      translate: -9% -6%;
+      rotate: -4deg;
+    }
+    48% {
+      translate: -12% 2%;
+      rotate: 2deg;
+    }
+    60% {
+      translate: -15% -6%;
+      rotate: -4deg;
+    }
+    72% {
+      translate: -18% 0;
+      rotate: 0deg;
+    }
+  }
+  #{$hd-playing} svg[data-icon="pencil"] {
+    // החוד, בנקודה (2, 22).
+    transform-origin: 8.33% 91.67%;
+    animation: hd-icon-write 1.1s $hd-in-out;
+  }
+
+  // לדווח על טעות (bug; שלנו): החרק הולך במקום. הרגליים צועדות קדימה ואחורה, שלוש ושלוש
+  // כמו אצל חרק אמיתי (הקדמית והאחורית מצד אחד עם האמצעית מהצד השני), והגוף מתנדנד
+  // בעדינות מצד לצד. שני צעדים.
+  @keyframes hd-icon-sway {
+    25% {
+      translate: -4% 0;
+      rotate: -3deg;
+    }
+    75% {
+      translate: 4% 0;
+      rotate: 3deg;
+    }
+  }
+  @keyframes hd-icon-step {
+    25% {
+      rotate: var(--hd-step);
+    }
+    75% {
+      rotate: calc(var(--hd-step) * -1);
+    }
+  }
+  #{$hd-playing} svg[data-icon="bug"] {
+    animation: hd-icon-sway 0.5s $hd-in-out 2;
+    // הרגליים הן הקווים מהשישי והלאה (icons.tsx), וכל אחת מסתובבת סביב המקום שבו היא
+    // מחוברת לגוף. 20deg עם השעון: רגל משמאל זזה קדימה (למעלה) ורגל מימין אחורה, ולכן
+    // לאמצעיות סימן הפוך, וכל שלישייה זזה יחד.
+    & > path:nth-child(n + 6) {
+      --hd-step: 20deg;
+      transform-box: view-box;
+      animation: hd-icon-step 0.5s $hd-in-out 2;
+    }
+    & > path:nth-child(6) {
+      transform-origin: 6.53px 9px;
+    }
+    & > path:nth-child(7) {
+      --hd-step: -20deg;
+      transform-origin: 6px 13px;
+    }
+    & > path:nth-child(8) {
+      transform-origin: 6.8px 17px;
+    }
+    & > path:nth-child(9) {
+      transform-origin: 17.47px 9px;
+    }
+    & > path:nth-child(10) {
+      --hd-step: -20deg;
+      transform-origin: 18px 13px;
+    }
+    & > path:nth-child(11) {
+      transform-origin: 17.2px 17px;
+    }
+  }
+
+  // ללמוד עם AI (שתי בועות; שלנו): כמו בצ'אט. נכנסת בועה שמאלית חדשה מלמטה, והעליונה
+  // יוצאת למעלה; הבועה הימנית עולה למקומה, ומשלימים אותה בקו שהיה מוסתר מאחורי השמאלית.
+  // אחרי הפסקה של עשירית שנייה נכנסת בועה ימנית חדשה, והישנה יוצאת, והתוצאה כמו האייקון
+  // המקורי. החדשות הן עותקים שמתחת לאייקון (icons.tsx: הקווים 3 ו-4), והקו המשלים הוא
+  // החמישי. המרחקים ביחידות של ה-viewBox, ביחס לעותקים שמתחילים 24 מתחת למקום שלהם.
+  // כל קו נשאר איפה שהגיע (forwards) עד שהעכבר יוצא, ואז כולם חוזרים בבת אחת, בלי
+  // שרואים: המצב הסופי נראה כמו ההתחלה.
+  @keyframes hd-icon-chat-old-left {
+    0% {
+      translate: 0 0;
+      animation-timing-function: $hd-in-out;
+    }
+    44%,
+    100% {
+      translate: 0 -24px;
+    }
+  }
+  @keyframes hd-icon-chat-old-right {
+    0% {
+      translate: 0 0;
+      animation-timing-function: $hd-in-out;
+    }
+    44%,
+    56% {
+      translate: 0 -8px;
+      animation-timing-function: $hd-in-out;
+    }
+    100% {
+      translate: 0 -32px;
+    }
+  }
+  @keyframes hd-icon-chat-new-left {
+    0% {
+      translate: 0 0;
+      animation-timing-function: $hd-in-out;
+    }
+    44%,
+    56% {
+      translate: 0 -15px;
+      animation-timing-function: $hd-in-out;
+    }
+    100% {
+      translate: 0 -24px;
+    }
+  }
+  @keyframes hd-icon-chat-new-right {
+    0%,
+    56% {
+      translate: 0 0;
+      animation-timing-function: $hd-in-out;
+    }
+    100% {
+      translate: 0 -24px;
+    }
+  }
+  // הקו המשלים מופיע כשהשמאלית כבר רחוקה מספיק.
+  @keyframes hd-icon-chat-complete {
+    0%,
+    25% {
+      opacity: 0;
+    }
+    44%,
+    100% {
+      opacity: 1;
+    }
+  }
+  #{$hd-playing} svg[data-icon="messages"] > path {
+    animation-duration: 0.9s;
+    animation-fill-mode: forwards;
+    &:nth-child(1) {
+      animation-name: hd-icon-chat-old-left;
+    }
+    &:nth-child(2) {
+      animation-name: hd-icon-chat-old-right;
+    }
+    &:nth-child(3) {
+      animation-name: hd-icon-chat-new-left;
+    }
+    &:nth-child(4) {
+      animation-name: hd-icon-chat-new-right;
+    }
+    &:nth-child(5) {
+      animation:
+        0.9s forwards hd-icon-chat-old-right,
+        0.9s linear forwards hd-icon-chat-complete;
+    }
+  }
+
+  // הקישור לסעיף (השרשרת ליד כותרת; link): כל חוליה נמשכת קצת ונוטה. ל-pathLength="1"
+  // דואג theme/transforms/headingAnchors.ts.
+  @keyframes hd-icon-link-pull {
+    0%,
+    40%,
+    100% {
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 0;
+    }
+    20%,
+    60% {
+      stroke-dasharray: 0.97 1;
+      stroke-dashoffset: -0.05;
+    }
+  }
+  @keyframes hd-icon-link-tilt {
+    50% {
+      rotate: -5deg;
+    }
+  }
+  .hd-heading-link#{$hd-play} path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation:
+      hd-icon-link-pull 1s $hd-in-out,
+      hd-icon-link-tilt 0.5s $hd-in-out;
+  }
+
+  // מפת הקורס (הכפתור בפינת הגרף; שלנו, בקפיץ של expand): הגרף גדל מעט.
+  .global-graph-icon::before {
+    transition: scale 0.55s $hd-spring-quick;
+  }
+  .global-graph-icon:hover::before {
+    scale: 1.1;
+  }
+
+  // לדף הבית, בעמוד 404 (home): הדלת מצוירת מחדש.
+  #{$hd-playing} svg[data-icon="home"] > path:first-child {
+    animation:
+      hd-icon-draw 0.6s $hd-in-out,
+      hd-icon-fade-in 0.2s $hd-in-out;
+  }
+
+  // GitHub (github): החתול מצויר מחדש, והזנב מכשכש. בספרייה הזנב מכשכש בלי סוף, וכאן פעם
+  // אחת.
+  @keyframes hd-icon-grow {
+    from {
+      scale: 0.9;
+    }
+  }
+  @keyframes hd-icon-wag {
+    14.29% {
+      rotate: -15deg;
+    }
+    28.57% {
+      rotate: 15deg;
+    }
+    42.86% {
+      rotate: -10deg;
+    }
+    57.14% {
+      rotate: 10deg;
+    }
+    71.43% {
+      rotate: -5deg;
+    }
+    85.71% {
+      rotate: 5deg;
+    }
+  }
+  #{$hd-playing} svg[data-icon="github"] > path {
+    transform-box: fill-box;
+    transform-origin: center;
+    &:first-child {
+      animation:
+        hd-icon-draw 0.4s $hd-in-out,
+        hd-icon-fade-in 0.4s $hd-in-out,
+        hd-icon-grow 0.4s $hd-in-out;
+    }
+    &:last-child {
+      animation:
+        hd-icon-draw 0.5s $hd-in-out,
+        hd-icon-wag 2.5s $hd-in-out 0.5s;
+    }
   }
 }
 

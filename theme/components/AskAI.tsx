@@ -127,7 +127,12 @@ export default ((opts: Options) => {
             ))}
           </div>
           <label class="hd-check">
-            <input type="checkbox" checked />
+            <span class="hd-check-box">
+              <input type="checkbox" checked />
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path pathLength="1" d="M20 6 9 17l-5-5" />
+              </svg>
+            </span>
             לזכור את הבחירה שלי
           </label>
           <p class="hd-dialog-note">ב-Gemini הבקשה מועתקת, ונשאר להדביק אותה.</p>

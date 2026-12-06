@@ -6,6 +6,9 @@
 // התצוגה הייתה העמוד שכבר פתוח, אז המחלקה internal מוסרת.
 //
 // לחיצה עליו רק מעתיקה את הקישור, בלי לעבור לסעיף (theme/components/HeadingLink.tsx).
+//
+// לשני הקווים של אייקון השרשרת נוסף pathLength="1", כדי שהתנועה שלו כשהעכבר עליו
+// ("אייקונים שזזים" ב-custom.scss) תוכל לקצר אותם בלי לדעת את האורך שלהם.
 
 import type { Element, Root } from "hast"
 import { visit } from "unist-util-visit"
@@ -26,6 +29,12 @@ export const HeadingAnchors = (): QuartzTransformerPluginInstance => ({
             "hd-heading-link",
           ]
           node.properties["data-tooltip"] = "להעתיק קישור לסעיף"
+          for (const svg of node.children) {
+            if (svg.type !== "element" || svg.tagName !== "svg") continue
+            for (const path of svg.children) {
+              if (path.type === "element" && path.tagName === "path") path.properties.pathLength = 1
+            }
+          }
         })
       },
     ]
