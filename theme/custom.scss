@@ -388,6 +388,10 @@ article {
   & ol > li::marker {
     font-variant-numeric: tabular-nums;
   }
+  // רווח בין פריטים: בכל רשימה, ממוספרת או עם תבליטים, גם בתוך הערה.
+  & li + li {
+    margin-top: 0.8rem;
+  }
 }
 .transclude ul {
   padding-left: 0;
@@ -2214,17 +2218,6 @@ blockquote,
       transition: none;
     }
   }
-
-  // אמל"ק ([!אמלק], וגם [!TLDR]): כל פסקה או פריט ברשימה הוא רעיון שלם, ולכן יש
-  // ביניהם יותר אוויר מבשאר ההערות.
-  &:is([data-callout="אמלק"], [data-callout="tldr"]) > .callout-content {
-    & > p + p {
-      margin-top: 1.1rem;
-    }
-    & li + li {
-      margin-top: 0.8rem;
-    }
-  }
 }
 @each $type, $color in ("note": "blue", "abstract": "cyan", "summary": "cyan", "tldr": "cyan", "info": "blue",
   "todo": "blue", "tip": "cyan", "hint": "cyan", "important": "cyan", "success": "green", "check": "green",
@@ -2289,82 +2282,7 @@ blockquote,
 // ---------------------------------------------------------------- עמוד הבית
 
 .hd-hero {
-  --hd-hero-glow: color-mix(in srgb, var(--secondary) 16%, transparent);
-  position: relative;
-  overflow: hidden;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2rem;
-  margin-top: 0.5rem;
-  padding: 2.5rem 2rem 2.75rem;
-  border-radius: 20px;
-  border: 1px solid color-mix(in srgb, var(--secondary) 20%, var(--lightgray));
-  background:
-    radial-gradient(ellipse at 15% 0%, var(--hd-hero-glow), transparent 60%),
-    linear-gradient(to bottom, var(--hd-band-from), var(--hd-band-to));
   outline: none;
-  @media all and ($mobile) {
-    padding: 1.75rem 1.25rem 2rem;
-  }
-}
-
-.hd-hero-text {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  text-align: start;
-}
-
-.hd-hero-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin: 0 0 0.9rem;
-  padding: 0.25rem 0.85rem 0.25rem 0.3rem;
-  padding-inline: 0.3rem 0.85rem;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--secondary) 22%, var(--lightgray));
-  background: var(--hd-surface);
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: var(--secondary);
-}
-.hd-hero-badge {
-  display: inline-grid;
-  place-items: center;
-  width: 1.5rem;
-  height: 1.5rem;
-  border-radius: 999px;
-  background: var(--secondary);
-  color: var(--hd-button-text);
-  font-weight: 800;
-  font-size: 0.85rem;
-  line-height: 1;
-}
-
-.hd-hero h1 {
-  margin: 0;
-  font-size: clamp(2.2rem, 6vw, 3.4rem);
-  font-weight: 800;
-  line-height: 1.1;
-  text-wrap: balance;
-  color: var(--dark);
-}
-.hd-hero-accent {
-  color: var(--secondary);
-}
-.hd-hero-lead {
-  max-width: 34rem;
-  margin: 1rem 0 0;
-  font-size: 1.15rem;
-  line-height: 1.7;
-  color: var(--darkgray);
-}
-.hd-hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 1.6rem;
 }
 
 // ---------------------------------------------------------------- סוף העמוד
