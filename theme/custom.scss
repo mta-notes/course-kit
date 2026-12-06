@@ -4315,9 +4315,15 @@ svg[data-icon="messages"] {
   .expand-button {
     display: none !important;
   }
+  // Safari (גם "ייצוא כ-PDF") חותך את הפיקסל האחרון בקצה הימני של הדף, ושם בדיוק עובר
+  // הגבול (1px) של הערה, בלוק קוד או טבלה ברוחב מלא: הם יצאו בלי הצד הימני. הרווח הקטן
+  // מכל צד משאיר אותו בתוך הדף. border-box: ל-.center יש min-width: 100% (של Quartz),
+  // ובלעדיו הרווח מתווסף לרוחב, העמודה רחבה מהדף ב-6px, והגבול השמאלי נחתך.
   .page > #quartz-body .center {
     max-width: none;
     margin: 0;
+    padding-inline: 3px;
+    box-sizing: border-box;
   }
   .hd-band {
     border: 0;
