@@ -26,6 +26,8 @@ interface Options {
   branch: string
   contentDir: string
   place: "rail" | "end"
+  /** "ללמוד עם AI" (AskAI.tsx): מוצג ראשון בקבוצה, והסקריפט שלו נטען יחד עם זה של הרכיב הזה. */
+  ask?: QuartzComponent
 }
 
 // הטקסט, כשמה שמסביב ל-short עטוף ב-.hd-trim: בטלפון צר רואים רק את short, וקורא
@@ -43,25 +45,30 @@ const Label = ({ text, short }: { text: string; short: string }) => {
   )
 }
 
-const Links = ({ links, print }: { links: Link[]; print: boolean }) => (
+// הסדר: ללמוד עם AI, להדפיס, לערוך, לדווח על טעות.
+const Links = ({ links, print, ask }: { links: Link[]; print: boolean; ask: any }) => (
   <>
-    {links.map((link) => (
-      <a href={link.href}>
-        <Icon name={link.icon} />
-        <Label text={link.text} short={link.short} />
-      </a>
-    ))}
+    {ask}
     {print && (
       <button type="button" class="hd-print">
         <Icon name="printer" />
         <Label text="להדפיס את העמוד" short="להדפיס" />
       </button>
     )}
+    {links.map((link) => (
+      <a href={link.href}>
+        <Icon name={link.icon} />
+        <Label text={link.text} short={link.short} />
+      </a>
+    ))}
   </>
 )
 
 export default ((opts: Options) => {
-  const PageActions: QuartzComponent = ({ fileData }: QuartzComponentProps) => {
+  const Ask = opts.ask
+  const PageActions: QuartzComponent = (props: QuartzComponentProps) => {
+    const { fileData } = props
+    const ask = Ask ? <Ask {...props} /> : null
     const file = repoFile(fileData, opts.contentDir)
     if (!file || fileData.slug === "404") return null
     const repo = `https://github.com/${opts.repository}`
@@ -81,19 +88,19 @@ export default ((opts: Options) => {
     const print = slug !== "index"
 
     const links: Link[] = [
+      { text: "לערוך את העמוד", short: "לערוך", href: `${repo}/edit/${opts.branch}/${file}`, icon: "pencil" },
       {
         text: "לדווח על טעות",
         short: "טעות",
         href: `${repo}/issues/new?${report.toString().replaceAll("+", "%20")}`,
         icon: "bug",
       },
-      { text: "לערוך את העמוד", short: "לערוך", href: `${repo}/edit/${opts.branch}/${file}`, icon: "pencil" },
     ]
 
     if (opts.place === "end") {
       return (
         <aside class="hd-page-actions hd-page-actions-end" aria-label="העמוד הזה">
-          <Links links={links} print={print} />
+          <Links links={links} print={print} ask={ask} />
         </aside>
       )
     }
@@ -102,7 +109,7 @@ export default ((opts: Options) => {
       <aside class="hd-page-actions hd-page-actions-rail" aria-labelledby="hd-rail-title">
         <section class="hd-rail-group">
           <h3 id="hd-rail-title">העמוד הזה</h3>
-          <Links links={links} print={print} />
+          <Links links={links} print={print} ask={ask} />
         </section>
       </aside>
     )
@@ -214,5 +221,6 @@ if (!window.__hdPrint) {
   })
 }
 `
+  if (Ask?.afterDOMLoaded) PageActions.afterDOMLoaded += "\n" + Ask.afterDOMLoaded
   return PageActions
 }) satisfies QuartzComponentConstructor<Options>

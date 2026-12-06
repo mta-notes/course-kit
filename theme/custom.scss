@@ -2482,12 +2482,6 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
       padding-top: 1rem;
       border-top: 1px solid var(--hd-rail-line);
     }
-    // "ללמוד עם AI" ממשיך את הקישורים של העמוד, בלי קו ביניהם.
-    & > .hd-page-actions-rail + .hd-ai-rail {
-      margin-top: 0;
-      padding-top: 0;
-      border-top: 0;
-    }
   }
   // מסך נמוך: הגרף (לפחות 250 פיקסלים, Quartz) מפנה את המקום לתוכן העניינים.
   @media (max-height: 760px) {

@@ -144,17 +144,15 @@ export async function createSite(site: SiteOptions) {
         // רק בעמודים שיש בהם exercises בראש הקובץ.
         Exercises(),
         ...(base.defaults.right ?? []).filter((component) => component.name !== "TableOfContents"),
-        PageActions({ repository, baseUrl, branch, contentDir, place: "rail" }),
-        // "ללמוד עם AI": רק בפרקים.
-        AskAI({ course: name, repository, branch, contentDir, place: "rail" }),
+        // "ללמוד עם AI" (רק בפרקים) הוא הראשון בקבוצה "העמוד הזה", ולכן נמצא בתוכה.
+        PageActions({ repository, baseUrl, branch, contentDir, place: "rail", ask: AskAI({ course: name, repository, branch, contentDir, place: "rail" }) }),
       ],
       beforeBody: [HomeHero(site.hero), PageHeader(), ...(base.defaults.beforeBody ?? [])],
       afterBody: [
         ...(base.defaults.afterBody ?? []),
         ChapterPager(),
         // אותם קישורים מתחת למאמר, ברוחבים שאין בהם עמודה צדדית.
-        PageActions({ repository, baseUrl, branch, contentDir, place: "end" }),
-        AskAI({ course: name, repository, branch, contentDir, place: "end" }),
+        PageActions({ repository, baseUrl, branch, contentDir, place: "end", ask: AskAI({ course: name, repository, branch, contentDir, place: "end" }) }),
       ],
       footer: [],
     },
