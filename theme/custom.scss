@@ -3952,7 +3952,9 @@ svg[data-icon="messages"] {
 
   // ללמוד עם AI (שתי בועות; שלנו): כמו בצ'אט. נכנסת בועה שמאלית חדשה מלמטה, והעליונה
   // יוצאת למעלה; הבועה הימנית עולה למקומה, והקו שלה מתארך משני הצדדים עד שהיא שלמה,
-  // בזמן שהשמאלית מתרחקת.
+  // בזמן שהשמאלית מתרחקת. השמאלית החדשה עולה עד שהפינה שלה נכנסת מעט לפינה של הימנית,
+  // שנחתכת שם כמו באייקון המקורי (4 יחידות מהקווים של השמאלית): הסוף של הבועה הימנית
+  // והתחלת הקו המשלים נסוגים מהפינה רגע לפני שהן נפגשות, ונשארים כך עד שהיא יוצאת.
   // אחרי הפסקה של עשירית שנייה נכנסת בועה ימנית חדשה, והישנה יוצאת, והתוצאה כמו האייקון
   // המקורי. החדשות הן עותקים שמתחת לאייקון (icons.tsx: הקווים 3 ו-4), והקו המשלים הוא
   // החמישי. המרחקים ביחידות של ה-viewBox, ביחס לעותקים שמתחילים 24 מתחת למקום שלהם.
@@ -3989,7 +3991,7 @@ svg[data-icon="messages"] {
     }
     44%,
     56% {
-      translate: 0 -15px;
+      translate: 0 -18px;
       animation-timing-function: $hd-in-out;
     }
     100% {
@@ -4008,17 +4010,41 @@ svg[data-icon="messages"] {
   }
   // הקו המשלים נמשך משני הקצוות שלו, שנמצאים על הבועה הימנית, ונפגש באמצע: קטע בכל
   // קצה (d), ורווח (1-2d) ביניהם. כשהם באורך אפס (עם הקצה העגול) לא רואים אותם.
+  // בזמן החיתוך ההתחלה שלו נסוגה 3 יחידות (מתוך 13.14): הדפוס זז קדימה, ולפניו רווח.
   @keyframes hd-icon-chat-complete {
     0%,
-    10% {
+    6% {
       opacity: 1;
       stroke-dasharray: 0 1 0;
+      stroke-dashoffset: 0;
       animation-timing-function: $hd-in-out;
     }
-    28%,
+    18% {
+      opacity: 1;
+      stroke-dasharray: 0.5 0 0.5;
+      stroke-dashoffset: 0;
+      animation-timing-function: $hd-in-out;
+    }
+    25%,
     100% {
       opacity: 1;
       stroke-dasharray: 0.5 0 0.5;
+      stroke-dashoffset: -0.2283;
+    }
+  }
+  // הבועה הימנית מאבדת את הסוף שלה, מ-x=18 בקו התחתון ועד הקו המשלים (10.14 יחידות
+  // מתוך 31.94): הקו כולו מקף אחד, שזז אחורה.
+  @keyframes hd-icon-chat-cut {
+    0%,
+    18% {
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 0;
+      animation-timing-function: $hd-in-out;
+    }
+    25%,
+    100% {
+      stroke-dasharray: 1 1;
+      stroke-dashoffset: 0.3175;
     }
   }
   #{$hd-playing} svg[data-icon="messages"] > path {
@@ -4028,7 +4054,9 @@ svg[data-icon="messages"] {
       animation-name: hd-icon-chat-old-left;
     }
     &:nth-child(2) {
-      animation-name: hd-icon-chat-old-right;
+      animation:
+        0.9s forwards hd-icon-chat-old-right,
+        0.9s forwards hd-icon-chat-cut;
     }
     &:nth-child(3) {
       animation-name: hd-icon-chat-new-left;
