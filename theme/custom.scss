@@ -3562,10 +3562,11 @@ $hd-playing: ":where(a, button, .hd-select)#{$hd-play}";
 $hd-chosen: ".hd-choices label[data-hd-play]";
 
 // ללמוד עם AI: העותקים של הבועות שמתחת לאייקון (icons.tsx) נשארים מחוץ לו, גם כשהוא לא
-// זז, והקו שמשלים את הבועה הימנית שקוף עד שהתנועה צריכה אותו.
+// זז, והקו שמשלים את הבועה הימנית לא מצויר עד שהתנועה מותחת אותו.
 svg[data-icon="messages"] {
   overflow: hidden;
   & > path:nth-child(5) {
+    stroke-dasharray: 0 1 0;
     opacity: 0;
   }
 }
@@ -3621,15 +3622,25 @@ svg[data-icon="messages"] {
     --hd-nudge: translateY(-8.33%);
     animation: hd-icon-nudge 0.5s $hd-in-out;
   }
-  // רוחב השורות (Lucide fold-horizontal, move-horizontal ו-unfold-horizontal; התנועה
-  // שלנו): האייקון נמתח לצדדים וחוזר.
+  // רוחב השורות (שלנו): השורות נמתחות לצדדים, בזו אחר זו.
   @keyframes hd-icon-stretch {
     40% {
       scale: 1.2 1;
     }
   }
-  #{$hd-chosen} svg[data-icon^="width"] {
-    animation: hd-icon-stretch 0.5s $hd-in-out;
+  #{$hd-chosen} svg[data-icon^="lines"] {
+    overflow: visible;
+    & > path {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: hd-icon-stretch 0.5s $hd-in-out;
+      &:nth-child(2) {
+        animation-delay: 0.05s;
+      }
+      &:nth-child(3) {
+        animation-delay: 0.1s;
+      }
+    }
   }
 
   // לחזור להגדרות הרגילות (rotate-ccw; שלנו): בלחיצה החץ מסתובב סיבוב שלם, מהמקום שבו הוא
@@ -3844,7 +3855,8 @@ svg[data-icon="messages"] {
   }
 
   // ללמוד עם AI (שתי בועות; שלנו): כמו בצ'אט. נכנסת בועה שמאלית חדשה מלמטה, והעליונה
-  // יוצאת למעלה; הבועה הימנית עולה למקומה, ומשלימים אותה בקו שהיה מוסתר מאחורי השמאלית.
+  // יוצאת למעלה; הבועה הימנית עולה למקומה, והקו שלה מתארך משני הצדדים עד שהיא שלמה,
+  // בזמן שהשמאלית מתרחקת.
   // אחרי הפסקה של עשירית שנייה נכנסת בועה ימנית חדשה, והישנה יוצאת, והתוצאה כמו האייקון
   // המקורי. החדשות הן עותקים שמתחת לאייקון (icons.tsx: הקווים 3 ו-4), והקו המשלים הוא
   // החמישי. המרחקים ביחידות של ה-viewBox, ביחס לעותקים שמתחילים 24 מתחת למקום שלהם.
@@ -3898,15 +3910,19 @@ svg[data-icon="messages"] {
       translate: 0 -24px;
     }
   }
-  // הקו המשלים מופיע כשהשמאלית כבר רחוקה מספיק.
+  // הקו המשלים נמשך משני הקצוות שלו, שנמצאים על הבועה הימנית, ונפגש באמצע: קטע בכל
+  // קצה (d), ורווח (1-2d) ביניהם. כשהם באורך אפס (עם הקצה העגול) לא רואים אותם.
   @keyframes hd-icon-chat-complete {
     0%,
-    25% {
-      opacity: 0;
+    10% {
+      opacity: 1;
+      stroke-dasharray: 0 1 0;
+      animation-timing-function: $hd-in-out;
     }
-    44%,
+    28%,
     100% {
       opacity: 1;
+      stroke-dasharray: 0.5 0 0.5;
     }
   }
   #{$hd-playing} svg[data-icon="messages"] > path {
@@ -3927,7 +3943,7 @@ svg[data-icon="messages"] {
     &:nth-child(5) {
       animation:
         0.9s forwards hd-icon-chat-old-right,
-        0.9s linear forwards hd-icon-chat-complete;
+        0.9s forwards hd-icon-chat-complete;
     }
   }
 

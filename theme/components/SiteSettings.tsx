@@ -76,9 +76,9 @@ const SETTINGS: Setting[] = [
     key: "hd-width",
     label: "רוחב השורות",
     choices: [
-      { value: "narrow", label: "צרות", icon: "widthNarrow" },
-      { value: "", label: "רגילות", icon: "widthRegular" },
-      { value: "wide", label: "רחבות", icon: "widthWide" },
+      { value: "narrow", label: "צרות", icon: "linesNarrow" },
+      { value: "", label: "רגילות", icon: "linesRegular" },
+      { value: "wide", label: "רחבות", icon: "linesWide" },
     ],
     desktopOnly: true,
   },
