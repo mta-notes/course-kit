@@ -2805,8 +2805,9 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
   flex-wrap: wrap;
   font-size: 0.875rem;
 }
-// קישור עם אייקון בשורה אחת: הקישורים של העמוד, ו"ללמוד עם AI" (AskAI.tsx) שנראה כמוהם.
-.hd-page-actions a,
+// קישור עם אייקון בשורה אחת: הקישורים של העמוד, "להדפיס את העמוד" ו"ללמוד עם AI"
+// (AskAI.tsx), שהם כפתורים שנראים כמו הקישורים.
+.hd-page-actions :is(a, .hd-print),
 .hd-ai-open {
   display: inline-flex;
   align-items: center;
@@ -2845,15 +2846,15 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
       font-weight: 700;
       color: var(--gray);
     }
-    & a {
+    & :is(a, .hd-print) {
       min-height: 2rem;
     }
   }
 }
 // בטאבלט ובטלפון, בסוף המאמר: הפרק הקודם/הבא, ומתחתיו שורה אחת עם הקישורים של
 // העמוד ו"ללמוד עם AI" (שני רכיבים נפרדים, PageActions ו-AskAI), שנשברת כשאין מקום.
-// הרווח ביניהם 1.5rem (גם בתוך הקישורים של העמוד). בשמות המלאים שלושתם נכנסים בשורה
-// מרוחב 410; בצר מזה השמות מתקצרים (למטה).
+// הרווח ביניהם 1.5rem (גם בתוך הקישורים של העמוד). בשמות המלאים ארבעתם נכנסים בשורה
+// מרוחב 600; בצר מזה השמות מתקצרים (למטה).
 @media all and not ($desktop) {
   .page-footer {
     display: flex;
@@ -2868,10 +2869,10 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
     }
   }
 }
-// בטלפון צר מ-410 שלושתם לא נכנסים בשורה, ולכן רק המילה העיקרית גלויה:
-// "טעות", "לערוך", "AI" (או שם העוזר). השאר (.hd-trim) מוסתר מהעין בלבד, כמו .hd-sr,
+// בטלפון (צר מ-600) ארבעתם לא נכנסים בשורה, ולכן רק המילה העיקרית גלויה:
+// "טעות", "לערוך", "להדפיס", "AI" (או שם העוזר). השאר (.hd-trim) מוסתר מהעין בלבד, כמו .hd-sr,
 // וקורא מסך קורא את השם המלא.
-@media all and (max-width: 409px) {
+@media all and (max-width: 599px) {
   .hd-page-actions-end .hd-trim,
   .hd-ai-end .hd-trim {
     position: absolute;
@@ -2885,7 +2886,7 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
 .hd-page-actions-end {
   gap: 0 1.5rem;
   margin: 0;
-  & a {
+  & :is(a, .hd-print) {
     min-height: 44px;
   }
   @media all and ($desktop) {
@@ -2904,32 +2905,13 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
   gap: 0 0.75rem;
   font-size: 0.875rem;
 }
+.hd-print,
 .hd-ai-open {
   padding: 0;
   border: 0;
   background: none;
   font: inherit;
   cursor: pointer;
-}
-// "להחליף": קטן ושקט, ליד השורה, רק כשיש בחירה שמורה.
-.hd-ai-change {
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 0.8rem;
-  color: var(--gray);
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, var(--gray) 40%, transparent);
-  text-underline-offset: 3px;
-  cursor: pointer;
-  &:hover {
-    color: var(--secondary);
-    text-decoration-color: currentColor;
-  }
-  &[hidden] {
-    display: none;
-  }
 }
 .hd-ai-rail {
   display: none;
@@ -2952,7 +2934,7 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
 
 .hd-ai-services {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.5rem;
   & a {
     display: flex;
@@ -3446,8 +3428,6 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
     stroke-linejoin: round;
   }
 }
-
-// מה שההגדרות עושות. כל אחת מסומנת על <html> (SiteSettings.tsx).
 // "קיצורי מקלדת" בתחתית ההגדרות, מול "לחזור להגדרות הרגילות": רק במכשיר עם עכבר, כי
 // בטלפון ובטאבלט אין בדרך כלל מקלדת (Shortcuts.tsx).
 .hd-keys-open {
@@ -3498,6 +3478,8 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
     text-align: center;
   }
 }
+
+// מה שההגדרות עושות. כל אחת מסומנת על <html> (SiteSettings.tsx).
 
 // מראה: saved-theme, כמו אצל Quartz. גם הפקדים של הדפדפן (תיבות סימון, גלילה) לפיו.
 :root[saved-theme="light"] {
@@ -4104,6 +4086,137 @@ svg[data-icon="messages"] {
       hd-icon-fade-in 0.2s $hd-in-out;
   }
 
+  // להדפיס את העמוד (printer; שלנו): המדפסת מדפיסה דף. הדף שבחוץ נבלע בחריץ, והמדפסת
+  // מזמזמת ויורקת דף ריק בשלוש דחיפות. כשהדף עובר את המקום של השורה, השורה מודפסת
+  // עליו מימין לשמאל, כמו עברית, ובסוף הכול כמו בהתחלה. הקווים לפי icons.tsx: 1 הגוף,
+  // 2 הדף שמעליו, 3 החריץ, 4 ו-5 הצדדים של הדף שיוצא, 6 התחתית שלו, 7 השורה.
+  // הדף יוצא מהחריץ (y=14): הצדדים מתארכים ממנו (scale; קו אנכי לא נעשה דק יותר כשהוא
+  // מתארך), והתחתית זזה איתם (translate, 7 כאורך הצדדים), כך שהעובי של הקווים לא משתנה.
+  // כל עצירה של הדף כתובה פעמיים, פעם לכל אחד מהשניים, באותם אחוזים.
+  @keyframes hd-icon-print-sides {
+    0% {
+      scale: 1 1;
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    18%,
+    24% {
+      scale: 1 0;
+      animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    }
+    40%,
+    46% {
+      scale: 1 0.38;
+      animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    }
+    62%,
+    68% {
+      scale: 1 0.72;
+      animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    }
+    86%,
+    100% {
+      scale: 1 1;
+    }
+  }
+  @keyframes hd-icon-print-edge {
+    0% {
+      translate: 0 0;
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    18%,
+    24% {
+      translate: 0 -7px;
+      animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    }
+    40%,
+    46% {
+      translate: 0 -4.34px;
+      animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    }
+    62%,
+    68% {
+      translate: 0 -1.96px;
+      animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1);
+    }
+    86%,
+    100% {
+      translate: 0 0;
+    }
+  }
+  // השורה נבלעת עם הדף ונעלמת, ומודפסת כשהדף שיוצא מגיע אליה. עד אז היא שקופה: קו
+  // באורך אפס עם קצה עגול הוא נקודה.
+  @keyframes hd-icon-print-line {
+    0% {
+      translate: 0 0;
+      opacity: 1;
+      stroke-dasharray: 1 1;
+      animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+    }
+    12% {
+      translate: 0 -4px;
+      opacity: 0;
+      stroke-dasharray: 1 1;
+    }
+    12.01%,
+    50% {
+      translate: 0 0;
+      opacity: 0;
+      stroke-dasharray: 0 1;
+      animation-timing-function: $hd-in-out;
+    }
+    50.01% {
+      opacity: 1;
+      stroke-dasharray: 0 1;
+      animation-timing-function: $hd-in-out;
+    }
+    70%,
+    100% {
+      opacity: 1;
+      stroke-dasharray: 1 1;
+    }
+  }
+  // הזמזום: המדפסת רועדת קצת בכל דחיפה של הדף.
+  @keyframes hd-icon-print-hum {
+    24%,
+    40%,
+    46%,
+    62%,
+    68%,
+    86% {
+      translate: 0 0;
+    }
+    28%,
+    50%,
+    72% {
+      translate: 0 -4%;
+    }
+    32%,
+    54%,
+    76% {
+      translate: 0 2%;
+    }
+    36%,
+    58%,
+    80% {
+      translate: 0 -2%;
+    }
+  }
+  #{$hd-playing} svg[data-icon="printer"] {
+    animation: hd-icon-print-hum 1.4s linear;
+    & > path:nth-child(4),
+    & > path:nth-child(5) {
+      transform-box: view-box;
+      transform-origin: 12px 14px;
+      animation: hd-icon-print-sides 1.4s;
+    }
+    & > path:nth-child(6) {
+      animation: hd-icon-print-edge 1.4s;
+    }
+    & > path:nth-child(7) {
+      animation: hd-icon-print-line 1.4s;
+    }
+  }
+
   // GitHub (github): החתול מצויר מחדש, והזנב מכשכש. בספרייה הזנב מכשכש בלי סוף, וכאן פעם
   // אחת.
   @keyframes hd-icon-grow {
@@ -4148,8 +4261,40 @@ svg[data-icon="messages"] {
   }
 }
 
-// הדפסה: בלי העמודות הצדדיות והכפתורים; קישורים מקבלים את הכתובת.
+// ---------------------------------------------------------------- הדפסה
+
+// "להדפיס את העמוד" (PageActions.tsx) או Ctrl+P: רק המאמר, על דף לבן. זה גם ה-PDF
+// ("שמירה כ-PDF" בחלון ההדפסה), ולכן הקישורים נשארים קישורים.
+// - בלי העמודות הצדדיות, הכפתורים, הפרק הקודם/הבא והשורות שמתחת למאמר.
+// - תמיד במראה הבהיר: PageActions.tsx מחליף ל-light בזמן ההדפסה, ומחזיר אחריה.
+// - הערה מקופלת מודפסת פתוחה.
+// - מה שנגלל לצדדים באתר (טבלה, קוד, נוסחה, ציור) לא נחתך: קוד נשבר לשורות, ציור
+//   ותרשים מוקטנים כאן לרוחב הדף (ולגובה שלו), וטבלה ונוסחה רחבות מוקטנות בסקריפט
+//   ב-PageActions.tsx, ממש לפני ההדפסה.
+// - כותרת לא נשארת לבד בתחתית דף, ותמונה, ציור, נוסחה, בלוק קוד או הערה קצרה לא
+//   נחתכים בין שני דפים.
+@page {
+  margin: 1.6cm 1.4cm;
+}
 @media print {
+  // צבעי הרקע של מה שעל הדף (הערות, בלוקי קוד, טבלאות) מודפסים כמו באתר, והדף עצמו
+  // לבן. רק במראה הבהיר: אם המראה לא הוחלף (דפדפן שלא שולח beforeprint), דף כהה עם
+  // טקסט בהיר עדיף על טקסט בהיר על דף לבן.
+  :root {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  :root:not([saved-theme="dark"]) {
+    --light: #ffffff;
+  }
+  // Quartz נותן ל-html רוחב 100vw. ב-Safari, בהדפסה, ה-vw (וגם media queries של
+  // רוחב) הם של חלון הדפדפן ולא של הדף: חלון רחב מדפיס עמוד ברוחב שלו, Safari מקטין
+  // אותו רק עד חצי, ומה שנשאר רחב מהדף נחתך משמאל (RTL). לכן בדף לאורך הטקסט, ההערות,
+  // הקוד והציורים נחתכו, ולרוחב, שהוא רחב יותר, לא. ברוחב auto העמוד ברוחב הדף.
+  html {
+    width: auto;
+    overflow-x: visible;
+  }
   .page > #quartz-body {
     display: block;
     padding: 0;
@@ -4163,11 +4308,16 @@ svg[data-icon="messages"] {
   .hd-tooltip,
   .hd-toast,
   .hd-copy,
-  .hd-copy-note {
+  .hd-copy-note,
+  .hd-scroll-more,
+  .hd-heading-link,
+  .page-footer,
+  .expand-button {
     display: none !important;
   }
   .page > #quartz-body .center {
     max-width: none;
+    margin: 0;
   }
   .hd-band {
     border: 0;
@@ -4179,5 +4329,69 @@ svg[data-icon="messages"] {
   }
   pre {
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  // מספר השורה (של Quartz, ברוחב 1rem) לא נשבר: "10" נשאר בשורה אחת.
+  pre > code > [data-line]::before {
+    white-space: nowrap;
+    overflow-wrap: normal;
+  }
+  // הערה מקופלת: פתוחה, והחץ שלה לא מודפס.
+  .callout.is-collapsed > .callout-content {
+    display: grid;
+  }
+  .callout .fold-callout-icon {
+    display: none;
+  }
+  // האייקון של הערה הוא mask על ריבוע בצבע שלה, ו-Safari לא מדפיס mask: יוצא ריבוע
+  // צבעוני עם האייקון בשחור עליו. לכן לפני ההדפסה הסקריפט ב-PageActions.tsx שם בו את
+  // האייקון עצמו כ-SVG (.hd-print-icon), בצבע של ההערה, ומוריד אותו אחריה.
+  .callout-icon.hd-print-icon {
+    mask: none;
+    background: none;
+    color: var(--color);
+    & > svg {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  }
+  // מה שנגלל באתר: הכול בתוך רוחב הדף.
+  .table-container,
+  .katex-display,
+  figure.sketcode > .sketcode-drawing {
+    overflow: visible;
+  }
+  .table-container table {
+    width: 100%;
+  }
+  .table-container :is(th, td) {
+    max-width: none;
+  }
+  figure.sketcode > .sketcode-drawing > svg {
+    max-width: 100%;
+  }
+  // תרשים גבוה מדף (Mermaid או ציור) מוקטן לגובה של דף, כדי שלא ייחתך.
+  :is(code.mermaid, figure.sketcode > .sketcode-drawing) > svg {
+    max-height: 23cm;
+    width: auto;
+  }
+  img,
+  svg,
+  figure,
+  pre,
+  .katex-display,
+  tr {
+    break-inside: avoid;
+  }
+  .callout {
+    break-inside: avoid-page;
+  }
+  :is(h1, h2, h3, h4, h5, h6) {
+    break-after: avoid;
+  }
+  p {
+    orphans: 3;
+    widows: 3;
   }
 }

@@ -4,8 +4,8 @@
 //
 // "לזכור את הבחירה שלי" בחלון מסומן מראש, ושומר את העוזר בדפדפן (localStorage,
 // hd-ai-service). מאז השורה נקראת "ללמוד עם <שם העוזר>" ופותחת אותו ישר, בלי החלון,
-// ולידה "להחליף" פותח את החלון שוב. ביטול הסימון שוכח את הבחירה. את אותה בחירה אפשר
-// לשנות גם בהגדרות האתר (SiteSettings.tsx), והשורה מתעדכנת מיד (האירוע hd-ai-service).
+// ואין כפתור להחלפה. ביטול הסימון שוכח את הבחירה. את הבחירה משנים בהגדרות האתר
+// (SiteSettings.tsx), והשורה מתעדכנת מיד (האירוע hd-ai-service).
 //
 // theme/site.ts מציב את הרכיב פעמיים, כמו את PageActions.tsx:
 //   - "rail": בעמודה הצדדית, מיד מתחת ל"לדווח על טעות" ו"לערוך את העמוד".
@@ -18,10 +18,12 @@
 // (theme/transforms/chapterNumbers.ts), והתמונות בו הן רק שמות קבצים; בכוונה לא
 // מזכירים את זה בבקשה.
 //
-// ChatGPT, ‏Claude ו-Perplexity מקבלים את הבקשה בפרמטר q בכתובת (יש שרק ממלאים את
-// תיבת ההודעה, ויש ששולחים מיד). ל-Gemini אין פרמטר כזה, ולכן בלחיצה הבקשה מועתקת
-// ללוח, ונשאר להדביק אותה שם. הפרמטרים לא מתועדים רשמית: אם שירות מפסיק לקבל את
-// הבקשה, מתקנים כאן.
+// ChatGPT ו-Claude מקבלים את הבקשה בפרמטר q בכתובת (יש שרק ממלאים את תיבת ההודעה,
+// ויש ששולחים מיד). ל-Gemini אין פרמטר כזה, ולכן בלחיצה הבקשה מועתקת ללוח, ונשאר
+// להדביק אותה שם. הפרמטרים לא מתועדים רשמית: אם שירות מפסיק לקבל את הבקשה, מתקנים כאן.
+//
+// נבדק ב-6.12.2026 על פרק אמיתי: ChatGPT (גם בלי חשבון), Claude ו-Gemini קראו את הקישור
+// וציטטו ממנו מילה במילה. Perplexity לא הצליח לפתוח אותו, ולכן הוסר מהרשימה.
 //
 // בלי לוגואים: רק שמות השירותים. העיצוב ב-custom.scss ("ללמוד עם AI").
 
@@ -67,7 +69,6 @@ export const AI_EVENT = "hd-ai-service"
 export const SERVICES: { name: string; url: string; copy?: boolean }[] = [
   { name: "ChatGPT", url: "https://chatgpt.com/?q=" },
   { name: "Claude", url: "https://claude.ai/new?q=" },
-  { name: "Perplexity", url: "https://www.perplexity.ai/search?q=" },
   { name: "Gemini", url: "https://gemini.google.com/app", copy: true },
 ]
 
@@ -93,9 +94,6 @@ export default ((opts: Options) => {
             <span class="hd-trim">ללמוד עם </span>
             <span class="hd-ai-name">AI</span>
           </span>
-        </button>
-        <button type="button" class="hd-ai-change" hidden>
-          להחליף
         </button>
         <Dialog id={titleId} class="hd-ai-dialog" title="ללמוד עם AI">
           <p class="hd-dialog-lead">
@@ -147,13 +145,12 @@ if (!window.__hdAskAI) {
   const serviceLink = (aside, name) =>
     name ? [...aside.querySelectorAll("a[data-ai-service]")].find((link) => link.dataset.aiService === name) : undefined
 
-  // השורה לפי מה שנשמר: "ללמוד עם Claude" ו"להחליף", או "ללמוד עם AI".
+  // השורה לפי מה שנשמר: "ללמוד עם Claude", או "ללמוד עם AI".
   function sync() {
     const name = remembered()
     for (const aside of document.querySelectorAll(".hd-ai")) {
       const chosen = serviceLink(aside, name)
       aside.querySelector(".hd-ai-name").textContent = chosen ? name : "AI"
-      aside.querySelector(".hd-ai-change").hidden = !chosen
     }
   }
 
@@ -189,8 +186,6 @@ if (!window.__hdAskAI) {
       if (!chosen) return openDialog(aside)
       window.open(chosen.href, "_blank", "noopener")
       copyIfNeeded(chosen)
-    } else if (target.closest(".hd-ai-change")) {
-      openDialog(aside)
     } else {
       // הקישור עצמו נפתח בלשונית חדשה כרגיל (target="_blank").
       const link = target.closest("a[data-ai-service]")

@@ -1,7 +1,11 @@
-// הקישורים ששייכים לעמוד ולא לאתר: לדווח על טעות ולערוך את העמוד. theme/site.ts
-// מציב את הרכיב פעמיים, וה-CSS מציג את המתאים לרוחב המסך:
+// הקישורים ששייכים לעמוד ולא לאתר: לדווח על טעות, לערוך את העמוד, ולהדפיס אותו.
+// theme/site.ts מציב את הרכיב פעמיים, וה-CSS מציג את המתאים לרוחב המסך:
 //   - "rail": בעמודה הצדדית, מתחת לתוכן העניינים ולגרף, בקבוצה "העמוד הזה".
-//   - "end": מתחת למאמר, ברוחבים שבהם העמודה הצדדית מוסתרת: אותם שני קישורים.
+//   - "end": מתחת למאמר, ברוחבים שבהם העמודה הצדדית מוסתרת: אותם קישורים.
+//
+// "להדפיס את העמוד" פותח את חלון ההדפסה של הדפדפן, ושם גם שומרים כ-PDF (היעד "שמירה
+// כ-PDF"). אין קובץ PDF מוכן: הדפדפן מצייר את העמוד עצמו, ולכן העברית, הנוסחאות,
+// הציורים וההערות יוצאים כמו באתר. מה מודפס ואיך: "הדפסה" בסוף custom.scss.
 
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../../quartz/components/types"
 import { Icon, type IconName } from "./icons"
@@ -39,7 +43,7 @@ const Label = ({ text, short }: { text: string; short: string }) => {
   )
 }
 
-const Links = ({ links }: { links: Link[] }) => (
+const Links = ({ links, print }: { links: Link[]; print: boolean }) => (
   <>
     {links.map((link) => (
       <a href={link.href}>
@@ -47,6 +51,12 @@ const Links = ({ links }: { links: Link[] }) => (
         <Label text={link.text} short={link.short} />
       </a>
     ))}
+    {print && (
+      <button type="button" class="hd-print">
+        <Icon name="printer" />
+        <Label text="להדפיס את העמוד" short="להדפיס" />
+      </button>
+    )}
   </>
 )
 
@@ -67,6 +77,9 @@ export default ((opts: Options) => {
       page,
     })
 
+    // בעמוד הבית אין הדפסה (כמו שאין שם "ללמוד עם AI"); Ctrl/Cmd+P נשאר של הדפדפן.
+    const print = slug !== "index"
+
     const links: Link[] = [
       {
         text: "לדווח על טעות",
@@ -80,7 +93,7 @@ export default ((opts: Options) => {
     if (opts.place === "end") {
       return (
         <aside class="hd-page-actions hd-page-actions-end" aria-label="העמוד הזה">
-          <Links links={links} />
+          <Links links={links} print={print} />
         </aside>
       )
     }
@@ -89,10 +102,117 @@ export default ((opts: Options) => {
       <aside class="hd-page-actions hd-page-actions-rail" aria-labelledby="hd-rail-title">
         <section class="hd-rail-group">
           <h3 id="hd-rail-title">העמוד הזה</h3>
-          <Links links={links} />
+          <Links links={links} print={print} />
         </section>
       </aside>
     )
   }
+  // מאזין אחד לכל העמוד, ולכן גם אחרי מעבר עמוד (SPA) ובשני המקומות של הכפתור.
+  //
+  // דף מודפס תמיד במראה הבהיר, גם כשהאתר כהה. תרשימי Mermaid מצטיירים מחדש במראה החדש
+  // (themechange), אבל לא מיד, ולכן הכפתור, וגם Ctrl/Cmd+P, מחליפים למראה הבהיר,
+  // מחכים שהתרשימים יסיימו (data-processed, עד 2 שניות), ורק אז פותחים את חלון
+  // ההדפסה. אחרי ההדפסה המראה חוזר. הדפסה מהתפריט של הדפדפן עוברת רק דרך beforeprint,
+  // שבו אי אפשר לחכות: הדף בהיר, ותרשים Mermaid נשאר בצבעים של המראה הכהה.
+  // ההחלפה בלי מעברים (hd-theme-switch, כמו בהגדרות האתר).
+  //
+  // טבלה או נוסחה רחבות מהדף (טבלה של עשר עמודות מספרים לא נשברת לשורות) מוקטנות
+  // לפני ההדפסה (zoom) לרוחב של דף, וחוזרות לגודלן אחריה. בלי זה Chrome מקטין את
+  // כל הדף כדי שהן ייכנסו, וב-RTL מה שבולט שמאלה פשוט נחתך. הרוחב של דף: A4 פחות
+  // השוליים של @page ב-custom.scss, קצת פחות מ-18 ס"מ.
+  //
+  // האייקון של הערה הוא CSS mask (של Quartz), ו-Safari לא מדפיס mask: האייקון יוצא
+  // בשחור על ריבוע בצבע של ההערה. לכן לפני ההדפסה כל אייקון כזה מקבל את ה-SVG שלו
+  // (מתוך ה-mask עצמו, כך שגם אייקונים של Callout Studio) כאלמנט, בצבע של ההערה
+  // (.hd-print-icon ב-custom.scss), ואחריה הוא חוזר להיות ריק.
+  PageActions.afterDOMLoaded = `
+if (!window.__hdPrint) {
+  window.__hdPrint = true
+  const root = document.documentElement
+  let saved = null
+  const setTheme = (theme) => {
+    root.classList.add("hd-theme-switch")
+    root.setAttribute("saved-theme", theme)
+    document.dispatchEvent(new CustomEvent("themechange", { detail: { theme } }))
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("hd-theme-switch")))
+  }
+  const toLight = () => {
+    const theme = root.getAttribute("saved-theme")
+    if (saved !== null || !theme || theme === "light") return false
+    saved = theme
+    setTheme("light")
+    return true
+  }
+  const drawn = () =>
+    new Promise((resolve) => {
+      const until = performance.now() + 2000
+      const check = () => {
+        const waiting = [...document.querySelectorAll("code.mermaid")].some((code) => !code.hasAttribute("data-processed"))
+        if (!waiting || performance.now() > until) requestAnimationFrame(() => resolve())
+        else requestAnimationFrame(check)
+      }
+      requestAnimationFrame(check)
+    })
+  const print = async () => {
+    if (toLight()) await drawn()
+    window.print()
+  }
+  document.addEventListener("click", (event) => {
+    if (event.target instanceof Element && event.target.closest(".hd-print")) print()
+  })
+  document.addEventListener("keydown", (event) => {
+    if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "p" && document.querySelector(".hd-print")) {
+      event.preventDefault()
+      print()
+    }
+  })
+  const PAGE_WIDTH = 680
+  let fitted = []
+  const fit = () => {
+    for (const wide of document.querySelectorAll(".table-container > table, .katex-display > .katex")) {
+      const width = Math.max(wide.getBoundingClientRect().width, wide.scrollWidth)
+      if (width <= PAGE_WIDTH) continue
+      wide.style.zoom = String(Math.floor((PAGE_WIDTH / width) * 1000) / 1000)
+      fitted.push(wide)
+    }
+  }
+  let icons = []
+  const inlineIcons = () => {
+    for (const icon of document.querySelectorAll(".callout-icon")) {
+      if (icon.childElementCount) continue
+      const match = /url\\(["']?data:image\\/svg\\+xml(;base64)?,(.*?)["']?\\)$/.exec(getComputedStyle(icon).maskImage || "")
+      if (!match) continue
+      let svg
+      try {
+        svg = match[1] ? atob(match[2]) : decodeURIComponent(match[2])
+      } catch {
+        continue
+      }
+      const parsed = new DOMParser().parseFromString(svg, "image/svg+xml").documentElement
+      if (parsed.nodeName !== "svg") continue
+      parsed.setAttribute("aria-hidden", "true")
+      icon.replaceChildren(document.importNode(parsed, true))
+      icon.classList.add("hd-print-icon")
+      icons.push(icon)
+    }
+  }
+  addEventListener("beforeprint", () => {
+    toLight()
+    fit()
+    inlineIcons()
+  })
+  addEventListener("afterprint", () => {
+    if (saved !== null) setTheme(saved)
+    saved = null
+    for (const wide of fitted) wide.style.removeProperty("zoom")
+    fitted = []
+    for (const icon of icons) {
+      icon.classList.remove("hd-print-icon")
+      icon.replaceChildren()
+    }
+    icons = []
+  })
+}
+`
   return PageActions
 }) satisfies QuartzComponentConstructor<Options>
