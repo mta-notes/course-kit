@@ -12,10 +12,11 @@
 //   - "end": מתחת למאמר, ברוחבים שבהם העמודה הצדדית מוסתרת.
 // לכל אחד חלון משלו, כי חלון שנמצא בתוך אלמנט מוסתר (display: none) לא נפתח.
 //
-// בבקשה יש גם קישור לקובץ ה-Markdown של הפרק ב-GitHub (הריפו של הקורס ציבורי),
-// למקרה שהעמוד לא נפתח לעוזר או נחתך: הקובץ קטן בהרבה מהעמוד, והנוסחאות בו הן
+// הבקשה מכילה רק קישור אחד: לקובץ ה-Markdown של הפרק ב-GitHub (הריפו של הקורס
+// ציבורי), ולא לעמוד באתר. הקובץ קטן בהרבה מהעמוד (בערך פי 11), והנוסחאות בו הן
 // ה-LaTeX עצמו. מספרי הסעיפים בקובץ עשויים להיות אחרים מאלה שבאתר
-// (theme/transforms/chapterNumbers.ts), ולכן הבקשה אומרת את זה ונותנת את מספר הפרק.
+// (theme/transforms/chapterNumbers.ts), והתמונות בו הן רק שמות קבצים; בכוונה לא
+// מזכירים את זה בבקשה.
 //
 // ChatGPT, ‏Claude ו-Perplexity מקבלים את הבקשה בפרמטר q בכתובת (יש שרק ממלאים את
 // תיבת ההודעה, ויש ששולחים מיד). ל-Gemini אין פרמטר כזה, ולכן בלחיצה הבקשה מועתקת
@@ -25,7 +26,6 @@
 // בלי לוגואים: רק שמות השירותים. העיצוב ב-custom.scss ("ללמוד עם AI").
 
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../../quartz/components/types"
-import { pageUrl } from "../discovery"
 import { findChapter, isChapterSlug } from "./chapters"
 import { WRITE_CLIPBOARD } from "./clipboard"
 import { Dialog } from "./Dialog"
@@ -36,8 +36,6 @@ import { keepHebrew, repoFile } from "./source"
 interface Options {
   /** שם הקורס, כמו ב-course.ts. */
   course: string
-  /** הכתובת של האתר בלי https://. */
-  baseUrl: string
   /** הריפו, הענף ותיקיית העמודים, כמו ב-course.ts: לקישור לקובץ המקור. */
   repository: string
   branch: string
@@ -49,20 +47,14 @@ interface Request {
   course: string
   /** מספר הפרק באתר; חסר בעמוד unlisted. */
   chapter?: number
-  /** האם יש בעמוד סעיפים ממוספרים ("16.1"). */
-  numbered: boolean
-  page: string
   source: string
 }
 
 // הבקשה שנשלחת. כל הכתובת המקודדת צריכה להישאר קצרה (בערך עד 2000 תווים), וכל אות
 // בעברית תופסת בה 6.
-function prompt({ course, chapter, numbered, page, source }: Request) {
-  const numbering = chapter && numbered ? ` (שם הסעיפים עשויים להיות ממוספרים אחרת; באתר הם ${chapter}.1, ${chapter}.2...)` : ""
+function prompt({ course, chapter, source }: Request) {
   return [
     `תקרא בבקשה את ${chapter ? `פרק ${chapter}` : "הפרק הזה"} מהערות הקורס "${course}":`,
-    page,
-    `אם העמוד לא נפתח או נחתך, תקרא את קובץ המקור${numbering}:`,
     source,
     "אחר כך תסביר לי אותו בעברית ותענה על שאלות רק לפיו. אם לא הצלחת לקרוא, תגיד ואל תנחש.",
   ].join("\n")
@@ -89,9 +81,6 @@ export default ((opts: Options) => {
     const text = prompt({
       course: opts.course,
       chapter: number ? Number(number) : undefined,
-      // נקבע ב-theme/transforms/chapterNumbers.ts.
-      numbered: fileData.numberedSections === true,
-      page: pageUrl(opts.baseUrl, slug),
       source: `https://raw.githubusercontent.com/${opts.repository}/${opts.branch}/${file}`,
     })
     const titleId = `hd-ai-title-${opts.place}`

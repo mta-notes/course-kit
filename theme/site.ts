@@ -144,7 +144,7 @@ export async function createSite(site: SiteOptions) {
         ...(base.defaults.right ?? []).filter((component) => component.name !== "TableOfContents"),
         PageActions({ repository, baseUrl, branch, contentDir, place: "rail" }),
         // "ללמוד עם AI": רק בפרקים.
-        AskAI({ course: name, baseUrl, repository, branch, contentDir, place: "rail" }),
+        AskAI({ course: name, repository, branch, contentDir, place: "rail" }),
       ],
       beforeBody: [HomeHero(site.hero), PageHeader(), ...(base.defaults.beforeBody ?? [])],
       afterBody: [
@@ -152,7 +152,7 @@ export async function createSite(site: SiteOptions) {
         ChapterPager(),
         // אותם קישורים מתחת למאמר, ברוחבים שאין בהם עמודה צדדית.
         PageActions({ repository, baseUrl, branch, contentDir, place: "end" }),
-        AskAI({ course: name, baseUrl, repository, branch, contentDir, place: "end" }),
+        AskAI({ course: name, repository, branch, contentDir, place: "end" }),
       ],
       footer: [],
     },

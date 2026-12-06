@@ -218,8 +218,6 @@ export const ChapterNumbers = (): QuartzTransformerPluginInstance => ({
       () => (tree: Root, file) => {
         const index = indexOf(ctx)
         const current = index.bySlug.get(String(file.data.slug ?? ""))
-        // ל-components/AskAI.tsx. תוכן העניינים לא מספיק לזה: בעמוד עם כותרת אחת אין כזה.
-        file.data.numberedSections = Boolean(current?.sections.length)
 
         visit(tree, (node) => {
           switch (node.type) {
