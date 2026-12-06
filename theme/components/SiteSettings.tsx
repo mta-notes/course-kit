@@ -27,6 +27,7 @@ import type { QuartzComponent, QuartzComponentConstructor } from "../../quartz/c
 import { AI_EVENT, AI_KEY, SERVICES } from "./AskAI"
 import { Dialog } from "./Dialog"
 import { Icon, type IconName } from "./icons"
+import { THEME_TOGGLE_EVENT } from "./Shortcuts"
 
 interface Choice {
   /** ריק: ברירת המחדל, שלא נשמרת. */
@@ -166,7 +167,10 @@ export default (() => {
           <SettingField setting={setting} />
         ))}
         <div class="hd-settings-foot">
-          <p class="hd-dialog-note">נשמר בדפדפן הזה בלבד.</p>
+          {/* רק במכשיר עם עכבר, כלומר כנראה גם עם מקלדת (custom.scss). */}
+          <button type="button" class="hd-keys-open">
+            קיצורי מקלדת
+          </button>
           <button type="button" class="hd-settings-reset">
             <Icon name="reset" />
             לחזור להגדרות הרגילות
@@ -216,6 +220,14 @@ if (!window.__hdSettings) {
     requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("hd-theme-switch")))
   }
   darkDevice.addEventListener("change", applyTheme)
+
+  // המקש D (Shortcuts.tsx): המראה ההפוך מזה שמוצג. כשההפוך הוא מה שהמכשיר מבקש,
+  // הבחירה נמחקת והאתר חוזר לעקוב אחרי המכשיר, כך ששתי לחיצות מחזירות למצב הקודם.
+  document.addEventListener("${THEME_TOGGLE_EVENT}", () => {
+    const theme = root.getAttribute("saved-theme") === "dark" ? "light" : "dark"
+    write("${THEME_KEY}", theme === (darkDevice.matches ? "dark" : "light") ? null : theme)
+    applyTheme()
+  })
 
   function apply(key) {
     if (key === "${THEME_KEY}") return applyTheme()

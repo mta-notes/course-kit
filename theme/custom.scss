@@ -201,6 +201,13 @@ $hd-line: calc(#{$hd-edge} + #{$hd-rail-pad} + 1px); // 1px: המסגרת של �
   border-radius: 4px;
 }
 
+// אחרי לחיצה בעכבר או נגיעה אין מסגרת מקלדת בשום מקום, גם כשהדפדפן (Safari) מציג
+// אותה לבד; המקש הבא מחזיר אותה (theme/components/FocusRing.tsx). כל המסגרות באתר
+// הן outline, ולכן הכלל הזה מספיק לכולן.
+:root[data-hd-pointer] :focus-visible {
+  outline: none !important;
+}
+
 html {
   // גלילה לעוגן (#סעיף) עוצרת מתחת לראש המסך ולא צמוד אליו.
   scroll-padding-top: 1.5rem;
@@ -395,9 +402,10 @@ h6 {
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
-    // מקום לטבעת המיקוד ולרקע של שורה מסומנת, כדי שהגלילה לא תחתוך אותם.
-    margin: -4px;
-    padding: 4px;
+    // מקום לטבעת המיקוד ולרקע של שורה מסומנת, כדי שהגלילה לא תחתוך אותם. הטבעת עצמה
+    // רחבה 4px (2px קו ו-2px רווח), ולכן 4px בדיוק נחתכים בקצה; 8px משאירים מרווח.
+    margin: -8px;
+    padding: 8px;
     mask-image: linear-gradient(
       to bottom,
       transparent,
@@ -1339,6 +1347,9 @@ $hd-search-radius: 16px;
 // theme/components/TableOfContents.tsx. כשהרשימה ארוכה מהמקום שיש לה היא נגללת
 // בתוכה (ScrollArea.tsx, "אזור נגלל"), ופס ההתקדמות לאורך הגובה הגלוי שלה.
 .toc {
+  // ל-.toc של Quartz יש overflow: auto, והוא חותך את מסגרת המיקוד של הקישור בקצה שלו.
+  // הגלילה היא של ScrollArea (עם מקום למסגרת), ולכן כאן אין צורך בה.
+  overflow: visible;
   & .toc-header {
     margin: 0 0 0.6rem;
     font-size: 0.8rem;
@@ -3357,7 +3368,8 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
   align-items: center;
   gap: 0.35rem;
   padding: 0.3rem 0.55rem;
-  margin-inline-end: -0.55rem;
+  // תמיד בקצה, גם כשאין "קיצורי מקלדת" (מגע).
+  margin-inline: auto -0.55rem;
   border: 0;
   border-radius: var(--hd-radius-small);
   background: none;
@@ -3384,6 +3396,56 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
 }
 
 // מה שההגדרות עושות. כל אחת מסומנת על <html> (SiteSettings.tsx).
+// "קיצורי מקלדת" בתחתית ההגדרות, מול "לחזור להגדרות הרגילות": רק במכשיר עם עכבר, כי
+// בטלפון ובטאבלט אין בדרך כלל מקלדת (Shortcuts.tsx).
+.hd-keys-open {
+  display: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 0.8rem;
+  color: var(--gray);
+  cursor: pointer;
+  transition: color 0.15s var(--hd-ease);
+  &:hover {
+    color: var(--dark);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    display: block;
+  }
+}
+
+// חלון קיצורי המקלדת (Shortcuts.tsx): המקש מימין, מה הוא עושה משמאל.
+.hd-keys-list {
+  margin: 1rem 0 0;
+  & > div {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.4rem 0;
+    & + div {
+      border-top: 1px solid var(--lightgray);
+    }
+    &[hidden] {
+      display: none;
+    }
+  }
+  & dt {
+    flex: none;
+    width: 2.75rem;
+    margin: 0;
+    font-weight: normal;
+  }
+  & dd {
+    margin: 0;
+    color: var(--darkgray);
+  }
+  & kbd {
+    min-width: 1.6em;
+    text-align: center;
+  }
+}
 
 // מראה: saved-theme, כמו אצל Quartz. גם הפקדים של הדפדפן (תיבות סימון, גלילה) לפיו.
 :root[saved-theme="light"] {

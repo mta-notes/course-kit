@@ -19,6 +19,7 @@ import ChapterPager from "./components/ChapterPager"
 import CodeCopy from "./components/CodeCopy"
 import { Dialogs } from "./components/Dialog"
 import Exercises from "./components/Exercises"
+import FocusRing from "./components/FocusRing"
 import GraphExtras from "./components/GraphExtras"
 import HeadingLink from "./components/HeadingLink"
 import HebrewText from "./components/HebrewText"
@@ -33,6 +34,7 @@ import RailToggle from "./components/RailToggle"
 import { ScrollAreas } from "./components/ScrollArea"
 import SearchResults from "./components/SearchResults"
 import SiteSettings from "./components/SiteSettings"
+import Shortcuts from "./components/Shortcuts"
 import SkipLink from "./components/SkipLink"
 import TableOfContents from "./components/TableOfContents"
 import DragScroll from "./components/DragScroll"
@@ -134,7 +136,7 @@ export async function createSite(site: SiteOptions) {
   )
   const layout = await loadQuartzLayout({
     defaults: {
-      left: [SkipLink(), ...left, ChapterNav(), NoCopy(), CodeCopy(), CalloutFold(), ScrollAreas(), Dialogs(), SearchResults(), HeadingLink(), IconMotion(), HebrewText(), GraphExtras(), DragScroll(), Tooltip(), PageScroll(), TopLayer()],
+      left: [SkipLink(), ...left, ChapterNav(), FocusRing(), Shortcuts(), NoCopy(), CodeCopy(), CalloutFold(), ScrollAreas(), Dialogs(), SearchResults(), HeadingLink(), IconMotion(), HebrewText(), GraphExtras(), DragScroll(), Tooltip(), PageScroll(), TopLayer()],
       right: [
         // הכפתור שמסתיר את העמודה הזו ומחזיר אותה (ברוחב מחשב בלבד).
         RailToggle(),

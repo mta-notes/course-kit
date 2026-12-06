@@ -1,6 +1,6 @@
 // בסוף כל פרק: הפרק הקודם והפרק הבא, לפי סדר הקריאה. ב-RTL "הקודם" בצד ימין
 // עם חץ ימינה, ו"הבא" בצד שמאל עם חץ שמאלה, כמו דפים בספר עברי.
-// גם קיצורי מקלדת: Alt+← לפרק הבא ו-Alt+→ לפרק הקודם (כשהסמן לא בשדה טקסט).
+// גם במקלדת: N לפרק הבא ו-P לפרק הקודם (Shortcuts.tsx).
 
 import type { QuartzComponent, QuartzComponentConstructor, QuartzComponentProps } from "../../quartz/components/types"
 import { resolveRelative, type FullSlug } from "../../quartz/util/path"
@@ -37,26 +37,5 @@ const ChapterPager: QuartzComponent = ({ fileData, allFiles }: QuartzComponentPr
     </nav>
   )
 }
-
-ChapterPager.afterDOMLoaded = `
-(() => {
-  const onKey = (event) => {
-    if (!event.altKey || event.ctrlKey || event.metaKey) return
-    const target = event.target
-    if (target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return
-    const rtl = document.documentElement.dir === "rtl"
-    const forward = rtl ? "ArrowLeft" : "ArrowRight"
-    const back = rtl ? "ArrowRight" : "ArrowLeft"
-    const rel = event.key === forward ? "next" : event.key === back ? "prev" : null
-    if (!rel) return
-    const link = document.querySelector('.hd-pager a[rel="' + rel + '"]')
-    if (link) {
-      event.preventDefault()
-      link.click()
-    }
-  }
-  document.addEventListener("keydown", onKey)
-})()
-`
 
 export default (() => ChapterPager) satisfies QuartzComponentConstructor

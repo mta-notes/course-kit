@@ -160,7 +160,7 @@ plugins:
         opacityScale: 1
         showTags: false
         focusOnHover: true
-      # המלא (הכפתור בפינה של הקטן, או Ctrl/Cmd+G): כל הקורס.
+      # המלא (הכפתור בפינה של הקטן, או M ב-Shortcuts.tsx): כל הקורס.
       globalGraph:
         scale: 1
         repelForce: 1.8
