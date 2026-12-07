@@ -38,7 +38,7 @@ import SiteSettings from "./components/SiteSettings"
 import Shortcuts from "./components/Shortcuts"
 import SkipLink from "./components/SkipLink"
 import TableOfContents from "./components/TableOfContents"
-import DragScroll from "./components/DragScroll"
+import SideScroll from "./components/SideScroll"
 import Tooltip from "./components/Tooltip"
 import TopLayer from "./components/TopLayer"
 import { DiscoveryHead, LlmsTxt } from "./discovery"
@@ -150,7 +150,7 @@ export async function createSite(site: SiteOptions) {
   const layout = await loadQuartzLayout({
     defaults: {
       head: Head,
-      left: [SkipLink(), ...left, ChapterNav(), FocusRing(), Shortcuts(), NoCopy(), CodeCopy(), CalloutFold(), ScrollAreas(), Dialogs(), SearchResults(), HeadingLink(), IconMotion(), HebrewText(), GraphExtras(), DragScroll(), Tooltip(), PageScroll(), TopLayer()],
+      left: [SkipLink(), ...left, ChapterNav(), FocusRing(), Shortcuts(), NoCopy(), CodeCopy(), CalloutFold(), ScrollAreas(), Dialogs(), SearchResults(), HeadingLink(), IconMotion(), HebrewText(), GraphExtras(), SideScroll(), Tooltip(), PageScroll(), TopLayer()],
       right: [
         // הכפתור שמסתיר את העמודה הזו ומחזיר אותה (ברוחב מחשב בלבד).
         RailToggle(),

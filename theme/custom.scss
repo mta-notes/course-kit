@@ -272,7 +272,8 @@ html {
 
 // בלי פסי גלילה בכלל: לא בעמוד, לא בעמודות הצדדיות ולא בטבלאות ובקוד. הגלילה עצמה
 // עובדת כרגיל (גלגלת, משטח מגע, מקלדת, גרירה בטבלה ובקוד); מה שמראה שיש עוד הוא
-// הדהייה של ScrollArea.tsx ברשימות, ופס ההתקדמות של תוכן העניינים בעמוד.
+// הדהייה של ScrollArea.tsx ברשימות, הדהייה של SideScroll.tsx במה שנגלל לצדדים (טבלה,
+// קוד, ציור, נוסחה), ופס ההתקדמות של תוכן העניינים בעמוד.
 * {
   scrollbar-width: none;
 }
@@ -444,6 +445,35 @@ h6 {
   initial-value: 0px;
 }
 
+// כפתור עגול עם חץ, על הקצה הדוהה של מה שנגלל: ברשימה (כאן) ובמה שנגלל לצדדים ("גלילה
+// לצדדים", למטה).
+@mixin hd-scroll-button {
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  padding: 0;
+  border: 1px solid var(--lightgray);
+  border-radius: 50%;
+  background: var(--hd-surface);
+  color: var(--gray);
+  box-shadow: var(--hd-shadow);
+  cursor: pointer;
+  &:hover {
+    color: var(--secondary);
+    border-color: var(--secondary);
+  }
+  & svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.25;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+}
+
 .hd-scroll {
   --hd-fade: 2.5rem;
   position: relative;
@@ -484,21 +514,11 @@ h6 {
 
   // החצים: באמצע הרוחב של האזור, על הדהייה.
   & > .hd-scroll-more {
+    @include hd-scroll-button;
     position: absolute;
     inset-inline: 0;
     margin-inline: auto;
     z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    padding: 0;
-    border: 1px solid var(--lightgray);
-    border-radius: 50%;
-    background: var(--hd-surface);
-    color: var(--gray);
-    box-shadow: var(--hd-shadow);
-    cursor: pointer;
     opacity: 0;
     visibility: hidden;
     &[data-edge="start"] {
@@ -508,19 +528,6 @@ h6 {
     &[data-edge="end"] {
       bottom: 0.15rem;
       translate: 0 -0.3rem;
-    }
-    &:hover {
-      color: var(--secondary);
-      border-color: var(--secondary);
-    }
-    & svg {
-      width: 1rem;
-      height: 1rem;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2.25;
-      stroke-linecap: round;
-      stroke-linejoin: round;
     }
     @media (prefers-reduced-motion: no-preference) {
       transition:
@@ -537,6 +544,142 @@ h6 {
     visibility: visible;
     translate: 0 0;
     transition-delay: 0s;
+  }
+}
+
+// ---------------------------------------------------------------- גלילה לצדדים
+
+// theme/components/SideScroll.tsx: מה שרחב מהעמוד נגלל לצדדים בתוך התיבה שלו: טבלה,
+// שורת קוד, ציור ונוסחת בלוק. כמו ברשימה שנגללת (למעלה), הקצה שיש מעבר לו עוד דוהה,
+// ובקצה עצמו הדהייה נעלמת. הסקריפט מסמן תיבה שנגללת (data-scrollable) ואת הקצוות שלה
+// (data-more-start / data-more-end) לפי הכיוון שלה: טבלה מתחילה מימין, וקוד, ציור ונוסחה
+// משמאל. ל-linear-gradient אין כיוון לוגי, ולכן to right, ו-to left בתיבה מימין לשמאל
+// (data-rtl, מהסקריפט). לא :dir(rtl): הבנייה של Quartz הופכת אותו ל-:lang(he), כלומר
+// לפי השפה של העמוד ולא לפי הכיוון, וגם :dir() עצמו הולך לפי התכונה dir ולא לפי
+// direction של CSS, וקוד, ציור ונוסחה הם ltr רק ב-CSS. רק תיבה שנגללת מקבלת mask; שאר
+// הבלוקים בעמוד בלעדיו.
+//
+// עם עכבר יש גם חצים על הקצוות (.hd-side-arrows, הסקריפט מוסיף אותם ל-<body>): זוג אחד
+// לכל העמוד, מעל התיבה שהעכבר עליה, באמצע החלק הגלוי שלה.
+$hd-side-scroll: ".table-container, pre > code, figure.sketcode > .sketcode-drawing, .katex-display";
+
+@property --hd-side-fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --hd-side-fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+// הדהייה, לכיוון $to. ‏--hd-gutter הוא מה שנשאר במקום בקצה ההתחלה (מספרי השורות בקוד,
+// "קוד" למטה), והדהייה של הקצה הזה מתחילה אחריו.
+@function hd-side-fade($to) {
+  @return linear-gradient(
+    $to,
+    #000 var(--hd-gutter, 0px),
+    transparent var(--hd-gutter, 0px),
+    #000 calc(var(--hd-gutter, 0px) + var(--hd-side-fade-start)),
+    #000 calc(100% - var(--hd-side-fade-end)),
+    transparent
+  );
+}
+
+:where(#{$hd-side-scroll})[data-scrollable] {
+  --hd-side-fade: 2rem;
+  // הסקריפט גורר בעכבר: יד פתוחה מעל התיבה, וסגורה בזמן גרירה (html[data-hd-drag], למטה).
+  cursor: grab;
+  // ב-trackpad: החלקה בקצה התיבה לא תחזיר את הדפדפן לעמוד הקודם.
+  overscroll-behavior-x: contain;
+  mask-image: hd-side-fade(to right);
+  &[data-rtl] {
+    mask-image: hd-side-fade(to left);
+  }
+  &[data-more-start] {
+    --hd-side-fade-start: var(--hd-side-fade);
+  }
+  &[data-more-end] {
+    --hd-side-fade-end: var(--hd-side-fade);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      --hd-side-fade-start 0.25s var(--hd-ease),
+      --hd-side-fade-end 0.25s var(--hd-ease);
+  }
+}
+// טבלה: הגבול שלה הוא המסגרת של התיבה שנגללת, וה-mask היה מדהה גם אותו. שתי השכבות
+// שמתחת לדהייה משאירות אותו שלם: כל התיבה פחות מה שבתוך הגבול (exclude) הוא הגבול
+// עצמו, והוא מתווסף לדהייה של התוכן (add).
+.table-container[data-scrollable] {
+  mask-image: hd-side-fade(to right), linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  mask-origin: padding-box, padding-box, border-box;
+  mask-clip: padding-box, padding-box, border-box;
+  mask-composite: add, exclude;
+  &[data-rtl] {
+    mask-image: hd-side-fade(to left), linear-gradient(#000 0 0), linear-gradient(#000 0 0);
+  }
+}
+// mask חותך גם את מה שמחוץ לתיבה, ושם המסגרת של המקלדת (outline). כשהמקלדת על התיבה
+// אין דהייה: החצים במקלדת גוללים אותה, וקורא מסך שומע שהיא נגללת.
+:is(#{$hd-side-scroll}):focus-visible {
+  mask-image: none;
+}
+// בזמן גרירה היד סגורה בכל העמוד, גם כשהעכבר יוצא מהתיבה (הסקריפט מסמן את <html>).
+html[data-hd-drag] {
+  &,
+  & * {
+    cursor: grabbing !important;
+  }
+}
+
+// החצים. השכבה באותו מלבן כמו התיבה (הסקריפט ממקם אותה), ולא תופסת את העכבר: רק החצים.
+.hd-side-arrows {
+  position: fixed;
+  z-index: 2;
+  pointer-events: none;
+}
+.hd-side-more {
+  @include hd-scroll-button;
+  position: absolute;
+  // --hd-mid: אמצע החלק של התיבה שבמסך.
+  top: var(--hd-mid);
+  translate: 0 -50%;
+  pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
+  &[data-edge="start"] {
+    inset-inline-start: 0.35rem;
+  }
+  &[data-edge="end"] {
+    inset-inline-end: 0.35rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 0.2s var(--hd-ease),
+      visibility 0s 0.2s,
+      color 0.15s var(--hd-ease),
+      border-color 0.15s var(--hd-ease);
+  }
+}
+// החץ (chevron-right) מצביע החוצה: בצד שמאל הוא הפוך. הצד לפי data-rtl (הסקריפט), כמו
+// הדהייה למעלה.
+.hd-side-arrows:not([data-rtl]) > .hd-side-more[data-edge="start"] svg,
+.hd-side-arrows[data-rtl] > .hd-side-more[data-edge="end"] svg {
+  scale: -1 1;
+}
+.hd-side-arrows[data-shown] {
+  &[data-start] > .hd-side-more[data-edge="start"],
+  &[data-end] > .hd-side-more[data-edge="end"] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  // בלוק קוד נמוך: החץ שבצד כפתור ההעתקה לידו ולא עליו (הסקריפט מודד את שניהם).
+  &[data-beside] > .hd-side-more[data-edge="end"] {
+    top: var(--hd-beside-top);
+    inset-inline-end: calc(var(--hd-beside-end) + 0.35rem);
   }
 }
 
@@ -1556,11 +1699,32 @@ pre {
 figure[data-rehype-pretty-code-figure] {
   direction: ltr;
 }
-// שורה ארוכה נגללת לצדדים בתוך ה-<code>, וגוררים אותה בעכבר (יד פתוחה מעליו,
-// theme/components/DragScroll.tsx). הסקריפט מסמן רק קוד שבאמת נגלל.
-pre > code[data-scrollable] {
-  cursor: grab;
-  overscroll-behavior-x: contain;
+// שורה ארוכה נגללת לצדדים בתוך ה-<code>: הקצה שיש מעבר לו עוד דוהה, וגוררים אותה
+// בעכבר ("גלילה לצדדים", theme/components/SideScroll.tsx).
+//
+// מספרי השורות (של Quartz: ה-::before של כל שורה, וה-<code> תמיד משמאל לימין) נשארים
+// במקום כשהשורות נגללות, והקוד עובר מתחתם: sticky, על הרקע של הבלוק. הרווח שאחרי המספר
+// הוא padding ולא margin (כמו אצל Quartz), כדי שגם הוא יכסה, וה-box-shadow מכסה את מה
+// שלפני המספר: ה-padding וה-border של השורה ($hd-line-lead). ‏--hd-gutter הוא הרוחב של
+// כל זה, והדהייה בקצה השמאלי מתחילה אחריו.
+$hd-line-lead: calc(3px + 0.25rem);
+pre > code {
+  --hd-gutter: calc(#{$hd-line-lead} + 2rem);
+  &[data-line-numbers-max-digits="2"] {
+    --hd-gutter: calc(#{$hd-line-lead} + 3rem);
+  }
+  &[data-line-numbers-max-digits="3"] {
+    --hd-gutter: calc(#{$hd-line-lead} + 4rem);
+  }
+  & > [data-line]::before {
+    position: sticky;
+    inset-inline-start: $hd-line-lead;
+    box-sizing: content-box;
+    margin-inline-end: 0;
+    padding-inline-end: 1rem;
+    background: var(--hd-surface);
+    box-shadow: calc(-1 * #{$hd-line-lead}) 0 0 var(--hd-surface);
+  }
 }
 // קוד בתא של טבלה לא נשבר באמצע מילה (localho-st); טבלה רחבה מדי נגללת לצדדים.
 :is(td, th) code {
@@ -1956,6 +2120,9 @@ mjx-container[display="true"] {
 // מצב, עם המשתנים שהוא משנה בלבד.
 figure.sketcode {
   margin: 1.25rem 0;
+  // רשת של עמודה אחת: הציור ומתחתיו הכיתוב, וההצללה בקצוות מעל הציור (למטה).
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 
   // ההילה שמאחורי הערות היא הרקע של העמוד.
   --sk-bg: var(--light);
@@ -1974,13 +2141,21 @@ figure.sketcode {
 }
 
 // התיבה שה-SVG יושב בה. ציור רחב מהעמוד מוקטן לרוחבו; במסך צר מדסקטופ לא מתחת ל-75%
-// מגודלו, כך שתווית (14px) נשארת 10.5px והערה (12px) 9px, וציור רחב יותר נגלל לצדדים
-// בתוך התיבה. הכיתוב מחוץ לה, ולכן נשאר במקום.
+// מגודלו (--hd-drawing-min), כך שתווית (14px) נשארת 10.5px והערה (12px) 9px, וציור רחב
+// יותר נגלל לצדדים בתוך התיבה, עם דהייה בקצה ("גלילה לצדדים"). ציור שבגודל הזה רחב
+// מהתיבה רק בקצת (עד 10%) מוקטן לרוחבה, במקום להיגלל כמה פיקסלים: הסקריפט
+// (theme/components/SideScroll.tsx) מסמן אותו ב-data-fit. הכיתוב מחוץ לתיבה, ולכן נשאר
+// במקום.
 figure.sketcode > .sketcode-drawing {
+  grid-area: 1 / 1;
   display: flex;
   overflow-x: auto;
   // התוויות ממוקמות משמאל לימין, והגלילה מתחילה בקצה השמאלי של הציור.
   direction: ltr;
+  // רק על מסך: בהדפסה אין גלילה. הסקריפט קורא אותו מכאן.
+  @media screen and not ($desktop) {
+    --hd-drawing-min: 0.75;
+  }
 
   & > svg {
     flex: none;
@@ -1989,11 +2164,45 @@ figure.sketcode > .sketcode-drawing {
     // margin אוטומטי ממרכז.
     margin-inline: auto;
 
-    // --drawing-width הוא הרוחב הטבעי של הציור (scripts/import/sketcode.mjs). רק על מסך:
-    // בהדפסה אין גלילה.
+    // --drawing-width הוא הרוחב הטבעי של הציור (scripts/import/sketcode.mjs).
     @media screen and not ($desktop) {
-      max-width: max(100%, calc(var(--drawing-width, 0px) * 0.75));
+      max-width: max(100%, calc(var(--drawing-width, 0px) * var(--hd-drawing-min)));
     }
+  }
+  &[data-fit] > svg {
+    max-width: 100%;
+  }
+}
+
+// הצללה בקצה שיש מעבר לו עוד ציור. את הדהייה ("גלילה לצדדים") רואים רק כשבקצה יש משהו
+// מצויר, וציור של כמה שלבים בשורה נחתך הרבה פעמים ברווח שבין שניים מהם: הקצה ריק, והציור
+// נראה שלם. ההצללה נראית גם על רווח ריק. היא ה-::before וה-::after של ה-<figure>, באותו
+// תא ברשת כמו התיבה שנגללת ומעליה, ולכן היא לא נגללת ולא דוהה איתה. הצדדים פיזיים (left,
+// right), כמו הציור עצמו, שתמיד משמאל לימין.
+figure.sketcode {
+  &::before,
+  &::after {
+    content: "";
+    grid-area: 1 / 1;
+    z-index: 1;
+    width: 2rem;
+    pointer-events: none;
+    opacity: 0;
+    @media (prefers-reduced-motion: no-preference) {
+      transition: opacity 0.25s var(--hd-ease);
+    }
+  }
+  &::before {
+    justify-self: left;
+    background: linear-gradient(to right, var(--lightgray), transparent);
+  }
+  &::after {
+    justify-self: right;
+    background: linear-gradient(to left, var(--lightgray), transparent);
+  }
+  &:has(> .sketcode-drawing[data-more-start])::before,
+  &:has(> .sketcode-drawing[data-more-end])::after {
+    opacity: 1;
   }
 }
 
@@ -2014,6 +2223,7 @@ figure.sketcode > .sketcode-drawing {
 
 // שורת ה-caption של ציור נכתבת כ-<figcaption> מתחתיו, עם "איור N: " לפניה.
 figure.sketcode > figcaption {
+  grid-row: 2;
   margin-block-start: 0.5rem;
   text-align: center;
   text-wrap: balance;
@@ -2094,8 +2304,9 @@ pre:has(> .mermaid) {
 // כלומר היישור הוא תמיד לפי עמודה, ונקבע בקובץ ה-Markdown.
 //
 // רוחב: הטבלה לא נדחסת לרוחב העמוד. כל עמודה מקבלת את מה שהתא הרחב בה צריך, בשורה
-// אחת, וטבלה שיוצאת מהעמוד נגללת בתוך המסגרת שלה: בגרירה בעכבר (יד פתוחה כשהעכבר
-// מעליה), באצבע או ב-trackpad (theme/components/DragScroll.tsx). רק טקסט ארוך באמת
+// אחת, וטבלה שיוצאת מהעמוד נגללת בתוך המסגרת שלה, עם דהייה בקצה: בגרירה בעכבר (יד
+// פתוחה כשהעכבר מעליה), בחצים שעל הקצה, באצבע או ב-trackpad ("גלילה לצדדים",
+// theme/components/SideScroll.tsx). רק טקסט ארוך באמת
 // (יותר מ-$hd-table-cell-max) נשבר לכמה שורות. טבלה צרה מהעמוד נמתחת לרוחבו.
 $hd-table-cell-max: min(24rem, 80vw);
 
@@ -2103,12 +2314,6 @@ $hd-table-cell-max: min(24rem, 80vw);
   margin: 1.5rem 0;
   border: 1px solid var(--lightgray);
   border-radius: var(--hd-radius);
-  // הסקריפט מסמן טבלה שנגללת. ב-trackpad: החלקה בקצה הטבלה לא תחזיר את הדפדפן
-  // לעמוד הקודם.
-  &[data-scrollable] {
-    cursor: grab;
-    overscroll-behavior-x: contain;
-  }
   & > table {
     margin: 0;
     width: max-content;
@@ -2125,14 +2330,6 @@ $hd-table-cell-max: min(24rem, 80vw);
     & > * {
       line-height: 1.6;
     }
-  }
-}
-// בזמן גרירה (טבלה או קוד) היד סגורה בכל העמוד, גם כשהעכבר יוצא מהתיבה (הסקריפט
-// מסמן את <html>).
-html[data-hd-drag] {
-  &,
-  & * {
-    cursor: grabbing !important;
   }
 }
 th {
@@ -3749,11 +3946,12 @@ svg[data-icon="messages"] {
   }
 
   // חצים שקופצים לכיוון שלהם (chevron-down ו-chevron-up): ברשימה הנפתחת בהגדרות, בחצים
-  // של רשימה שנגללת (ScrollArea), בכפתור של העמודה הצדדית (panel-left-close/open: 1.5
+  // של רשימה שנגללת (ScrollArea) ושל מה שנגלל לצדדים (SideScroll), בכפתור של העמודה הצדדית (panel-left-close/open: 1.5
   // יחידות, לכיוון שאליו העמודה תזוז), ובחץ הקיפול של נושא ברשימת הפרקים ושל "בעמוד
   // הזה" (CSS mask ולא SVG, ולכן באחוזים: 2 יחידות הן 8.33%).
   #{$hd-playing} svg[data-icon="chevronDown"] > path,
   .hd-scroll-more#{$hd-play} path,
+  .hd-side-more#{$hd-play} path,
   .hd-rail-toggle#{$hd-play} .hd-rail-chevron,
   :is(.hd-nav summary, .hd-onpage > summary)#{$hd-play}::after {
     animation: hd-icon-nudge 0.5s $hd-in-out;
@@ -3764,6 +3962,10 @@ svg[data-icon="messages"] {
   }
   .hd-scroll-more[data-edge="start"] {
     --hd-nudge: translateY(-2px);
+  }
+  // החץ של מה שנגלל לצדדים מצביע ימינה, והפוך בצד שמאל: ימינה בתוך ה-SVG הוא תמיד החוצה.
+  .hd-side-more {
+    --hd-nudge: translateX(2px);
   }
   .hd-rail-chevron {
     --hd-nudge: translateX(-1.5px);
@@ -4268,6 +4470,9 @@ svg[data-icon="messages"] {
   .hd-copy,
   .hd-copy-note,
   .hd-scroll-more,
+  .hd-side-arrows,
+  figure.sketcode::before,
+  figure.sketcode::after,
   .hd-heading-link,
   .page-footer,
   .expand-button {
@@ -4320,7 +4525,10 @@ svg[data-icon="messages"] {
       height: 100%;
     }
   }
-  // מה שנגלל באתר: הכול בתוך רוחב הדף.
+  // מה שנגלל באתר: הכול בתוך רוחב הדף, ובלי הדהייה בקצה.
+  :is(#{$hd-side-scroll})[data-scrollable] {
+    mask-image: none;
+  }
   .table-container,
   .katex-display,
   figure.sketcode > .sketcode-drawing {
