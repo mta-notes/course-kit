@@ -48,6 +48,7 @@ import { CalloutTitles } from "./transforms/calloutTitles"
 import { ChapterNumbers } from "./transforms/chapterNumbers"
 import { SketcodeStylesheet } from "./transforms/diagramStylesheet"
 import { withoutDiagramDescriptions } from "./transforms/diagramText"
+import { LineBreaks } from "./transforms/lineBreaks"
 import { FontPreload } from "./transforms/fontPreload"
 import { HeadingAnchors } from "./transforms/headingAnchors"
 
@@ -95,7 +96,7 @@ export async function createSite(site: SiteOptions) {
   config.plugins.transformers = config.plugins.transformers.map((plugin) =>
     plugin.name === "Description" ? withoutDiagramDescriptions(plugin) : plugin,
   )
-  config.plugins.transformers.push(CalloutTitles(), BidiDirection(), HeadingAnchors(), FontPreload(), BrandIconLink(baseUrl))
+  config.plugins.transformers.push(CalloutTitles(), BidiDirection(), LineBreaks(), HeadingAnchors(), FontPreload(), BrandIconLink(baseUrl))
   // ראשון מכולם: מספרי הסעיפים מתחלפים לפני שתוכן העניינים נבנה מהכותרות ולפני
   // שהקישורים ([[#2.1 …]]) הופכים לכתובות (theme/transforms/chapterNumbers.ts).
   config.plugins.transformers.unshift(ChapterNumbers())
