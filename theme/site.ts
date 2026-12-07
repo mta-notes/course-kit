@@ -10,6 +10,7 @@
 // הם הנתיבים שבתוכה.
 
 import Flex from "../quartz/components/Flex"
+import type { QuartzComponent } from "../quartz/components/types"
 import { loadQuartzConfig, loadQuartzLayout } from "../quartz/plugins/loader/config-loader"
 import { BrandIconLink, brandColors, writeBrandIcon } from "./brand"
 import AskAI from "./components/AskAI"
@@ -41,6 +42,7 @@ import DragScroll from "./components/DragScroll"
 import Tooltip from "./components/Tooltip"
 import TopLayer from "./components/TopLayer"
 import { DiscoveryHead, LlmsTxt } from "./discovery"
+import { SocialImages } from "./socialImage"
 import { BidiDirection } from "./transforms/bidiDirection"
 import { CalloutTitles } from "./transforms/calloutTitles"
 import { ChapterNumbers } from "./transforms/chapterNumbers"
@@ -103,6 +105,9 @@ export async function createSite(site: SiteOptions) {
   config.plugins.transformers.push(DiscoveryHead(course))
   config.plugins.emitters.push(LlmsTxt(course))
 
+  // תמונת השיתוף של כל עמוד, במקום התמונה של Quartz (theme/socialImage.tsx).
+  config.plugins.emitters.push(SocialImages())
+
   // הסגנונות של ציורי Sketcode, מ-content/sketcode.css שהייבוא כותב בקורס שיש בו ציורים.
   // את הקובץ עצמו לא מעתיקים לאתר (theme/transforms/diagramStylesheet.ts).
   config.configuration.ignorePatterns.push("sketcode.css")
@@ -134,8 +139,16 @@ export async function createSite(site: SiteOptions) {
       ? Flex({ components: [{ Component: component, grow: true }, { Component: SiteSettings() }], gap: "0.5rem" })
       : component,
   )
+  // ב-<title> של עמוד הבית, כששמו הוא שם הקורס, בלי הסיומת: "אלגוריתמים" ולא "אלגוריתמים | אלגוריתמים".
+  const head = base.defaults.head
+  const Head: QuartzComponent = (props) =>
+    head({
+      ...props,
+      cfg: props.fileData.slug === "index" && props.fileData.frontmatter?.title === name ? { ...props.cfg, pageTitleSuffix: "" } : props.cfg,
+    })
   const layout = await loadQuartzLayout({
     defaults: {
+      head: Head,
       left: [SkipLink(), ...left, ChapterNav(), FocusRing(), Shortcuts(), NoCopy(), CodeCopy(), CalloutFold(), ScrollAreas(), Dialogs(), SearchResults(), HeadingLink(), IconMotion(), HebrewText(), GraphExtras(), DragScroll(), Tooltip(), PageScroll(), TopLayer()],
       right: [
         // הכפתור שמסתיר את העמודה הזו ומחזיר אותה (ברוחב מחשב בלבד).

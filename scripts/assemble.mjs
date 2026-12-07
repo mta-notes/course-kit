@@ -66,7 +66,9 @@ if (existsSync(courseStyles)) {
 }
 writeFileSync(join(quartz, "quartz", "styles", "custom.scss"), styles)
 
-// 4. הקבצים הסטטיים (גופנים, לוגו, אייקון).
+// 4. הקבצים הסטטיים (גופנים, לוגו, אייקון). תמונת השיתוף של Quartz (עם "Quartz 5") נמחקת:
+// theme/socialImage.tsx כותב במקומה את התמונה של עמוד הבית.
+rmSync(join(quartz, "quartz", "static", "og-image.png"), { force: true })
 cpSync(join(theme, "static"), join(quartz, "quartz", "static"), { recursive: true })
 if (existsSync(join(overrides, "static"))) {
   cpSync(join(overrides, "static"), join(quartz, "quartz", "static"), { recursive: true })

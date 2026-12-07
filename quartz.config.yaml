@@ -11,8 +11,8 @@
 #   (theme/static/fonts), כך שאף מבקר לא פונה ל-Google.
 # - הרכיבים של האתר (theme/site.ts): רשימת הפרקים במקום הסייר, כותרת עמוד משלו,
 #   תוכן עניינים שמסמן את הסעיף הנקרא, ניווט לפרק הקודם והבא, ופוטר משלו.
-# - תמונת השיתוף (og-image) כבויה: Satori, שמצייר אותה, לא תומך בכתב מימין לשמאל
-#   והיה מצייר את העברית הפוכה.
+# - תמונת השיתוף (og-image) כבויה כאן: theme/site.ts מוסיף אותה עם עיצוב משלו, שכותב את
+#   העברית בכיוון הנכון (theme/socialImage.tsx).
 configuration:
   # שלושת אלה נדרסים תמיד: theme/site.ts מציב בהם את name ואת baseUrl
   # מ-course.ts של הקורס. הקובץ הזה משותף לכל הקורסים ולא כותב שם של אף אחד.
@@ -123,7 +123,7 @@ plugins:
     order: 80
   - source: "@quartz-community/favicon"
     enabled: true
-  # כבוי: Satori לא תומך בעברית מימין לשמאל (ראו למעלה).
+  # כבוי כאן: theme/socialImage.tsx מוסיף אותו עם העיצוב שלנו (ראו למעלה).
   - source: "@quartz-community/og-image"
     enabled: false
   - source: "@quartz-community/cname"
