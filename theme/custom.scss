@@ -1730,10 +1730,25 @@ pre > code {
 :is(td, th) code {
   white-space: nowrap;
 }
+:is(td, th) code,
+:is(td, th) .hd-nobr code {
+  max-width: none;
+}
 
 // קוד בתוך משפט: תמיד משמאל לימין ומבודד מהטקסט שמסביב (כמו RTL in callout.css).
 // כך `npm run dev` או `> [!tip]` בתוך משפט עברי נשארים שלמים ובסדר הנכון.
+// והוא לא מתפצל בין שתי שורות: inline-block הוא תיבה אחת, שעוברת כולה לשורה הבאה. רק קוד
+// ארוך משורה שלמה נשבר בתוך עצמו (ברווחים, ובלית ברירה גם באמצע מילה).
 :not(pre) > code {
+  display: inline-block;
+  box-sizing: border-box; // הריפוד והמסגרת בתוך ה-100%, אחרת קוד ארוך בולט מהשורה
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  text-align: start; // ltr: קוד שנשבר מיושר לשמאל, גם בתוך פסקה שמיושרת לימין
+  text-decoration: inherit; // תיבה כזו לא מקבלת לבד את הקו של קישור או מחיקה שסביבה
+  line-height: 1.35; // הרקע באותו גובה כמו בקוד רגיל, ולא בגובה של שורה שלמה
+  // בקוד שנשבר, הטקסט שלידו בגובה השורה הראשונה שלו (בלי תמיכה: האחרונה).
+  baseline-source: first;
   direction: ltr;
   unicode-bidi: isolate;
   padding: 0.1rem 0.35rem;
@@ -2056,10 +2071,16 @@ pre:has(:focus-visible) > .hd-copy {
 .hd-nobr {
   white-space: nowrap;
 }
-// מה שבתוכה נשבר כמו קודם (קוד ארוך בטלפון). השבירה בינו לבין הפסיק נקבעת לפי העוטף,
-// ולכן היא עדיין אסורה. ב-:where, כדי שבטבלה ה-nowrap של קוד ונוסחה (למטה) ינצח.
-:where(.hd-nobr) > :where(code, .katex) {
+// מה שבתוכה נשבר כמו מחוצה לה (קוד ארוך משורה, נוסחה ארוכה). השבירה בינו לבין הפסיק
+// נקבעת לפי העוטף, ולכן היא עדיין אסורה. ב-:where, כדי שבטבלה ה-nowrap של קוד ונוסחה ינצח.
+:where(.hd-nobr) :where(code),
+:where(.hd-nobr) > :where(.katex) {
   white-space: normal;
+}
+// קוד ארוך משורה משאיר מקום למה שצמוד אליו, שלא ייצא מהמסך. --hd-glued הוא מספר התווים
+// הצמודים (lineBreaks.ts), ו-0.75em לתו הוא יותר ממספיק.
+.hd-nobr code {
+  max-width: calc(100% - var(--hd-glued, 0) * 0.75em);
 }
 // נוסחה ארוכה שממלאת שורה שלמה משאירה מקום לפסיק שאחריה, שלא ייצא מהמסך בטלפון.
 :is(p, li) > .hd-nobr > .katex {

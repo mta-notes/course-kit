@@ -1,18 +1,20 @@
-// איפה שורה לא נשברת: ביטוי קצר באנגלית, ונוסחה או קוד עם סימן הפיסוק שצמוד אליהם.
+// איפה שורה לא נשברת: ביטוי קצר באנגלית, ונוסחה או קוד עם מה שצמוד אליהם.
 //
 // 1. ביטוי באנגלית בתוך פסקה עברית ("Dynamic Programming") נשבר בין שתי שורות, ובעמוד
 //    מימין לשמאל זה נראה שבור במיוחד: המילה הראשונה בקצה השמאלי של שורה אחת, והשנייה
 //    בתחילת השורה הבאה, מימין. גם "ב-Lambda" נשבר אחרי המקף (עם מקף עברי, ־, לא).
 // 2. פסיק או נקודה אחרי נוסחה יורדים לבד לשורה חדשה. נוסחה היא inline-block, והתקן של
 //    CSS מתיר שבירה לפני תיבה כזו ואחריה תמיד, גם ליד תו שאוסר שבירה: תו בלתי נראה
-//    (U+2060) לא עוזר כאן. אותו דבר ל-<kbd>, ומקף לפני קוד ("ל-`for`") נשבר כמו ב-1.
+//    (U+2060) לא עוזר כאן. אותו דבר ל-<kbd>, ולקוד בשורה, שהוא inline-block כדי שלא
+//    יתפצל בין שתי שורות (custom.scss, "קוד בתוך משפט").
 //
 // הפתרון בשני המקרים: לעטוף ב-<span class="hd-nobr"> (white-space: nowrap, custom.scss).
 // נוסחה ארוכה עדיין נשברת בתוך עצמה (בין = ל-→); רק הפסיק שאחריה נשאר צמוד אליה.
 //
 // מה נעטף:
-// - נוסחה בשורה, <code> ו-<kbd>, יחד עם סימן פיסוק סוגר שצמוד אחריהם (", . ; : ) …"),
-//   ועם סוגריים פותחים או תחילית עברית ומקף ("ה-", "ל־") שצמודים לפניהם.
+// - נוסחה בשורה, <code> ו-<kbd>, יחד עם מה שצמוד אחריהם: פיסוק סוגר (", . ; : ) …"),
+//   "/", "+", מקף או קו מפריד, וסיומת עברית ("`Object`־ים"); ומה שצמוד לפניהם: סוגריים פותחים או
+//   תחילית עברית, עם מקף ובלי ("ל־", "ש`clone`"). גם קישור שכולו קוד.
 // - רצף של שתי מילים לטיניות ומעלה עם רווח אחד ביניהן (`Node.js`, `C++` ו-`Python 3`
 //   הן מילים), או מילה אחת עם תחילית עברית ומקף ("ב-Lambda"), עם הפיסוק שצמוד אחריהם.
 //   רק עד MAX_PHRASE תווים: ביטוי ארוך יותר נשבר כרגיל, כדי שבטלפון שורה לא תצא מהעמוד.
@@ -41,9 +43,10 @@ const HEBREW = "א-ת"
 const WORD = `[${LATIN}][${LATIN}.'+#/_-]*`
 // סימני פיסוק שנצמדים למה שלפניהם.
 const CLOSE = `,.;:!?)\\]}"'״׳…%”`
-// תחילית עברית ומקף ("ב-", "וה־"), או סוגריים ומירכאות פותחים, שנצמדים למה שאחריהם.
-const OPEN_BEFORE = new RegExp(`(?:(?<![${HEBREW}])[${HEBREW}]{1,4}[-־]|[(\\[{"“])+$`)
-const CLOSE_AFTER = new RegExp(`^[${CLOSE}]+`)
+// מה שנצמד לנוסחה או לקוד שאחריו: תחילית עברית ("ב-", "וה־", "ש"), סוגריים ומירכאות.
+const OPEN_BEFORE = new RegExp(`(?:(?<![${HEBREW}])[${HEBREW}]{1,4}[-־]?|[(\\[{"“])+$`)
+// ומה שנצמד לזה שלפניו: פיסוק, "/", "+", מקף וקו מפריד, וסיומת עברית ("־ים").
+const CLOSE_AFTER = new RegExp(`^[${CLOSE}${HEBREW}/+—–־-]+`)
 const PHRASE = new RegExp(
   `(?<![${LATIN}${HEBREW}.'+#/_-])(?:[${HEBREW}]{1,4}-)?${WORD}(?: ${WORD})*[${CLOSE}]*`,
   "g",
@@ -62,10 +65,11 @@ const classes = (node: Element): string[] => {
   return Array.isArray(c) ? c.map(String) : typeof c === "string" ? c.split(" ") : []
 }
 
-const nobr = (children: ElementContent[]): Element => ({
+/** glued: מספר התווים שנצמדו, כדי שקוד ארוך ישאיר להם מקום בשורה (custom.scss). */
+const nobr = (children: ElementContent[], glued = 0): Element => ({
   type: "element",
   tagName: "span",
-  properties: { className: ["hd-nobr"] },
+  properties: { className: ["hd-nobr"], ...(glued ? { style: `--hd-glued: ${glued}` } : {}) },
   children,
 })
 
@@ -78,13 +82,15 @@ const isAtom = (node: ElementContent | undefined): node is Element =>
 // רווח קשיח בודד, לא חלק מרצף של רווחים.
 const LONE_NBSP = /(?<![\u00a0 ])\u00a0(?![\u00a0 ])/g
 // הדגשות: נוסחה או קוד בקצה שלהן הם גם הקצה שלהן, ואפשר לפצל אותן לשתיים.
-const FORMAT = new Set(["strong", "em"])
+const FORMAT = new Set(["strong", "em", "del", "mark"])
 
 /** האם בקצה (הראשון או האחרון) של הצומת יש נוסחה, קוד או מקש. */
 function atomAt(node: ElementContent | undefined, edge: 0 | -1): node is Element {
   if (isAtom(node)) return true
   if (node?.type !== "element") return false
-  if (!FORMAT.has(node.tagName) && !classes(node).includes("hd-nobr")) return false
+  // קישור לא מפצלים לשניים, ולכן רק כשכולו נוסחה או קוד, ואז הוא נעטף שלם.
+  const whole = classes(node).includes("hd-nobr") || (node.tagName === "a" && node.children.length === 1)
+  if (!FORMAT.has(node.tagName) && !whole) return false
   return atomAt(node.children.at(edge), edge)
 }
 
@@ -121,11 +127,11 @@ function wrapPhrases(node: Text): ElementContent[] {
 function glue(atom: Element, open?: string, close?: string): Element[] {
   if (open) {
     const [first, rest] = splitOff(atom, 0)
-    if (rest) return [nobr([text(open), first]), ...(close ? glue(rest, undefined, close) : [rest])]
-    return [nobr([text(open), first, ...(close ? [text(close)] : [])])]
+    if (rest) return [nobr([text(open), first], open.length), ...(close ? glue(rest, undefined, close) : [rest])]
+    return [nobr([text(open), first, ...(close ? [text(close)] : [])], open.length + (close?.length ?? 0))]
   }
   const [last, rest] = splitOff(atom, -1)
-  return [...(rest ? [rest] : []), nobr([last, text(close!)])]
+  return [...(rest ? [rest] : []), nobr([last, text(close!)], close!.length)]
 }
 
 /** "ה-$x$, ו" → "ה-$x$," בתוך <span> אחד. */
