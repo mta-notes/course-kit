@@ -29,7 +29,7 @@
 //   - "# חלק N: שם" הופך ל-title, ושם הנושא (בלי האות) ל-group;
 //   - מתקן קישורים של Obsidian לכתובות באתר. קישור לחלק שלא באתר נשאר טקסט;
 //   - מוריד הערות לעצמך, ==🔴…==, ומתקן דברים ש-Obsidian סולח עליהם והאתר לא;
-//   - מצייר בלוקי ```sketcode;
+//   - מצייר בלוקי ```sketcode, וגם ![[פתק]] שהפתק שלו הוא רק בלוקי sketcode (embeds.mjs);
 //   - מעתיק את התמונות שהעמודים מציגים ל-content/images, ואת callout-studio-quartz.md.
 //
 // import.config.mjs (export default {…}), הכול לא חובה חוץ מ-vault:
@@ -47,6 +47,7 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync
 import { homedir } from "node:os"
 import { basename, dirname, join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
+import { embedNotes } from "./import/embeds.mjs"
 import { exercisesFrontmatter, inlineExamples, replaceExamples, unusedExamples } from "./import/examples.mjs"
 import { fixLinks, indexHeadings, keyOf, linkReferences, relatedSection, resolveKeys } from "./import/links.mjs"
 import { compactHtml, obsidianOnly, outsideCode, removeNotes } from "./import/markdown.mjs"
@@ -82,6 +83,7 @@ const report = { problems: [], warnings: [], notes: [], pending: new Set() }
 // ---------------------------------------------------------------- הכספת
 
 const book = readBook(vault, report)
+embedNotes(book, vault, report) // ![[פתק של ציורים]] הופך לציורים עצמם, לפני כל השאר
 
 // rewrites: כל אחד חייב להימצא בדיוק פעם אחת בנושא (בכל חלקיו, גם אלה שלא מתפרסמים).
 for (const [slug, rewrites] of Object.entries(config.rewrites ?? {})) {
