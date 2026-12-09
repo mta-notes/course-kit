@@ -3989,54 +3989,8 @@ svg[data-icon="messages"] {
     }
   }
 
-  // חצים שקופצים לכיוון שלהם (chevron-down ו-chevron-up): ברשימה הנפתחת בהגדרות, בחצים
-  // של רשימה שנגללת (ScrollArea) ושל מה שנגלל לצדדים (SideScroll), בכפתור של העמודה הצדדית (panel-left-close/open: 1.5
-  // יחידות, לכיוון שאליו העמודה תזוז), ובחץ הקיפול של נושא ברשימת הפרקים ושל "בעמוד
-  // הזה" (CSS mask ולא SVG, ולכן באחוזים: 2 יחידות הן 8.33%).
-  #{$hd-playing} svg[data-icon="chevronDown"] > path,
-  .hd-scroll-more#{$hd-play} path,
-  .hd-side-more#{$hd-play} path,
-  .hd-rail-toggle#{$hd-play} .hd-rail-chevron,
-  :is(.hd-nav summary, .hd-onpage > summary)#{$hd-play}::after {
-    animation: hd-icon-nudge 0.5s $hd-in-out;
-  }
-  svg[data-icon="chevronDown"],
-  .hd-scroll-more[data-edge="end"] {
-    --hd-nudge: translateY(2px);
-  }
-  .hd-scroll-more[data-edge="start"] {
-    --hd-nudge: translateY(-2px);
-  }
-  // החץ של מה שנגלל לצדדים מצביע ימינה, והפוך בצד שמאל: ימינה בתוך ה-SVG הוא תמיד החוצה.
-  .hd-side-more {
-    --hd-nudge: translateX(2px);
-  }
-  .hd-rail-chevron {
-    --hd-nudge: translateX(-1.5px);
-  }
-  :is(.hd-nav summary, .hd-onpage > summary)::after {
-    --hd-nudge: translateY(8.33%);
-  }
-  // חץ הקיפול של הערה: הוא מסובב ב-transform של Quartz, ש-hd-icon-nudge היה דורס, ולכן
-  // הוא זז ב-translate, לכיוון שנקבע לכל מצב: למטה כשההערה פתוחה, ולכיוון הקריאה
-  // כשהיא סגורה.
-  @keyframes hd-icon-shift {
-    40% {
-      translate: var(--hd-shift);
-    }
-  }
-  .callout.is-collapsible > .callout-title#{$hd-play} > .fold-callout-icon {
-    animation: hd-icon-shift 0.5s $hd-in-out;
-  }
-  .fold-callout-icon {
-    --hd-shift: 0 8.33%;
-  }
-  .callout.is-collapsed > .callout-title > .fold-callout-icon {
-    --hd-shift: -8.33% 0;
-    [dir="ltr"] & {
-      --hd-shift: 8.33% 0;
-    }
-  }
+  // בכוונה בלי תנועה בריחוף: חצי הקיפול (נושא ברשימת הפרקים, "בעמוד הזה", הערה מתקפלת),
+  // חצי הגלילה (ScrollArea ו-SideScroll), החץ ברשימה הנפתחת בהגדרות והכפתור של העמודה הצדדית.
 
   // לערוך את העמוד (pencil; שלנו): העיפרון כותב. החוד עולה ויורד בקווים קטנים ומתקדם
   // שמאלה, לכיוון החוד ולכיוון שבו כותבים עברית, העיפרון נוטה קצת סביב החוד, ובסוף
