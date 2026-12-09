@@ -27,8 +27,13 @@ export async function loadSketcode(course) {
       : "הגדירו SKETCODE_DIR לתיקייה של הריפו."
     throw new Error(`אין Sketcode ב-${dir}. ${how}`)
   }
-  if (!existsSync(join(dir, "packages/fonts/src/index.ts"))) {
-    throw new Error(`ה-Sketcode שב-${dir} ישן מדי (אין בו packages/fonts). משכו את הגרסה האחרונה והריצו שם npm install.`)
+  for (const [path, what] of [
+    ["packages/fonts/src/index.ts", "packages/fonts"],
+    ["packages/web/src/steps/markup.ts", "שלבים, packages/web/src/steps"],
+  ]) {
+    if (!existsSync(join(dir, path))) {
+      throw new Error(`ה-Sketcode שב-${dir} ישן מדי (אין בו ${what}). משכו את הגרסה האחרונה והריצו שם npm install.`)
+    }
   }
   let esbuild
   try {
@@ -45,6 +50,8 @@ export async function loadSketcode(course) {
         `export { render, useMath, SketchError, STYLESHEET, MATH_SCALE, formulaParts, withDollars } from "./packages/core/src/index.ts"`,
         `export { prepare } from "./packages/math/src/index.ts"`,
         `export { fontMeasure, familyNames } from "./packages/fonts/src/index.ts"`,
+        `export { stepsMarkup } from "./packages/web/src/steps/markup.ts"`,
+        `export { STEPS_CSS } from "./packages/web/src/steps/css.ts"`,
       ].join("\n"),
       resolveDir: dir,
       loader: "ts",
@@ -65,7 +72,26 @@ export async function loadSketcode(course) {
   engine.useMath(await engine.prepare())
   const { family, faces } = siteFonts(course, engine.familyNames)
   const fonts = await engine.fontMeasure(faces, family)
-  return { ...engine, font: family, measure: fonts.measure, missing: fonts.missing }
+  const player = await stepsPlayer(esbuild, dir)
+  return { ...engine, font: family, measure: fonts.measure, missing: fonts.missing, player }
+}
+
+// הנגן של בלוק עם שלבים (sketcode-steps.min.js), מאותו קוד מקור ובאותן הגדרות כמו
+// ב-npm run build:web של Sketcode. הוא נבנה כאן ולא נלקח מ-packages/web/dist, כי dist לא
+// נשמר ב-Git, ובבנייה ב-GitHub אין אותו. scripts/import-notes.mjs כותב אותו ל-content/,
+// ו-theme/transforms/diagramSteps.ts מגיש אותו לעמודים שיש בהם שלבים.
+async function stepsPlayer(esbuild, dir) {
+  const built = await esbuild.build({
+    entryPoints: [join(dir, "packages/web/src/steps/auto.ts")],
+    bundle: true,
+    format: "iife",
+    globalName: "SketcodeSteps",
+    minify: true,
+    target: "es2021",
+    write: false,
+    logLevel: "warning",
+  })
+  return built.outputFiles[0].text
 }
 
 // הגופן של הציורים (--codeFont) והקבצים של המשפחות שבו, מכללי ה-@font-face של האתר: של הבסיס,
@@ -116,12 +142,14 @@ function fontFace(rule, statics) {
 
 // כל בלוק ```sketcode הופך ל-<figure class="sketcode"> עם ה-SVG (בתוך div), ואם יש בו שורת caption,
 // עם <figcaption> מתחתיו, ממוספר לפי הסדר בעמוד ("איור 1: …"). הכול בשורה אחת (גם בתוך
-// callout, עם ה-> שלו): שורה ריקה הייתה סוגרת את בלוק ה-HTML.
+// callout, עם ה-> שלו): שורה ריקה הייתה סוגרת את בלוק ה-HTML. steps: כמה מהבלוקים הם
+// בלוקים עם שלבים (שורות step), שהעמוד צריך בשבילם את הנגן.
 export function drawDiagrams(body, { engine, page, report }) {
   const out = []
   const lines = body.split("\n")
   let count = 0
   const captions = { count: 0 }
+  const stepped = { count: 0 }
   const unfonted = new Set()
   for (let i = 0; i < lines.length; i++) {
     const open = lines[i].match(/^((?:>\s?)*)\s*```sketcode\s*$/)
@@ -140,13 +168,13 @@ export function drawDiagrams(body, { engine, page, report }) {
     if (j === lines.length) report.problems.push(`${page.slug}: בלוק sketcode שלא נסגר`)
     count++
     const key = `${page.slug.replace(/\W+/g, "-")}-${count}`
-    out.push(prefix + figure(source.join("\n"), key, { engine, page, report, captions, unfonted }))
+    out.push(prefix + figure(source.join("\n"), key, { engine, page, report, captions, stepped, unfonted }))
     i = j
   }
   if (unfonted.size) {
     report.notes.push(`${page.slug}: אין באתר גופן ל-${[...unfonted].join(" ")} שבציורים. הם מצוירים בגופן של המערכת, והרוחב שלהם הוא הערכה`)
   }
-  return { body: out.join("\n"), count }
+  return { body: out.join("\n"), count, steps: stepped.count }
 }
 
 // הטקסט שבציור, כמו שהוא מצויר (בלי ה-<desc>, שהוא הקוד שלו).
@@ -162,28 +190,55 @@ const drawnText = (svg) =>
 // שרק מסדרות אותו, כך שקורא מסך וסוכן AI יודעים אילו צמתים וקשתות יש בו ולאן הן פונות.
 // theme/transforms/diagramText.ts משאיר אותו מחוץ לאינדקס החיפוש ולתיאור של העמוד.
 // font ו-measure: הגופן של האתר, והמדידה בקבצים שלו (loadSketcode).
-function figure(source, key, { engine, page, report, captions, unfonted }) {
+function figure(source, key, { engine, page, report, captions, stepped, unfonted }) {
   try {
     const { font, measure } = engine
-    const { svg, width, caption } = engine.render(source, { stylesheet: "page", description: true, font, measure })
-    for (const char of engine.missing(drawnText(svg))) unfonted.add(char)
-    let drawing = uniqueIds(svg, key)
+    const result = engine.render(source, { stylesheet: "page", description: true, font, measure })
+    const { svg, width, caption, steps } = result
+    const pictures = steps ? steps.pictures.map((picture) => picture.svg) : [svg]
+    for (const char of engine.missing(drawnText(pictures.join(" ")))) unfonted.add(char)
+    if (steps) {
+      stepped.count++
+      steps.pictures.forEach((picture, i) => {
+        if (picture.error) report.problems.push(`${page.slug}: ציור ${key.split("-").pop()}, שלב ${i + 1} לא נוצר (${why(picture.error, source, engine)})`)
+      })
+    }
+    let drawing = steps ? stepsHtml(result, source, key, engine) : uniqueIds(svg, key)
     let below = ""
     if (caption !== undefined) {
       const label = `איור ${++captions.count}: `
-      // אותו מספר גם בשם של הציור (aria-label), כדי שקורא מסך יאמר את מה שכתוב.
-      drawing = drawing.replace(/(<svg\b[^>]*? aria-label=")/, `$1${label}`)
+      // אותו מספר גם בשם של הציור (aria-label), כדי שקורא מסך יאמר את מה שכתוב. בבלוק עם
+      // שלבים: בשם של התמונה של כל שלב (svg.sk), ולא בנוסחאות שבטקסט שלו.
+      const named = steps ? /(<svg\b[^>]*? class="sk"[^>]*? aria-label=")/g : /(<svg\b[^>]*? aria-label=")/
+      drawing = drawing.replace(named, `$1${label}`)
       below = figcaption(label, caption, engine)
     }
     // התיבה סביב ה-SVG היא מה שנגללת כשהציור רחב מהעמוד, והכיתוב מחוץ לה. --drawing-width
-    // הוא הרוחב הטבעי של הציור, ש-theme/custom.scss לא מקטין בטלפון מתחת לחלק ממנו.
-    const box = `<div class="sketcode-drawing" style="--drawing-width:${width}px">${drawing}</div>`
-    return `<figure class="sketcode">${box}${below}</figure>`.replace(/>\s*\n\s*</g, "><").replace(/\n/g, " ")
+    // הוא הרוחב הטבעי של הציור, ש-theme/custom.scss לא מקטין בטלפון מתחת לחלק ממנו. לנגן
+    // של בלוק עם שלבים יש מקום משלו, והוא מקטין את הציורים לרוחב העמוד בעצמו.
+    const box = steps ? drawing : `<div class="sketcode-drawing" style="--drawing-width:${width}px">${drawing}</div>`
+    const classes = steps ? "sketcode sketcode-stepped" : "sketcode"
+    return `<figure class="${classes}">${box}${below}</figure>`.replace(/>\s*\n\s*</g, "><").replace(/\n/g, " ")
   } catch (e) {
-    const where = e instanceof engine.SketchError && e.line > 0 ? `, שורה ${e.line}: ${source.split("\n")[e.line - 1]?.trim()}` : ""
-    report.problems.push(`${page.slug}: ציור ${key.split("-").pop()} לא נוצר (${e.message}${where})`)
+    report.problems.push(`${page.slug}: ציור ${key.split("-").pop()} לא נוצר (${why(e, source, engine)})`)
     return `<div class="sketcode-error">Sketcode: ${escapeHtml(String(e.message))}</div>`
   }
+}
+
+// למה ציור (או שלב שלו) לא נוצר: ההודעה, והשורה בקוד שלו אם היא ידועה.
+function why(error, source, engine) {
+  const where = error instanceof engine.SketchError && error.line > 0 ? `, שורה ${error.line}: ${source.split("\n")[error.line - 1]?.trim()}` : ""
+  return `${error.message}${where}`
+}
+
+// בלוק עם שלבים (שורות step): התמונה של כל שלב והטקסט שלו, וסרגל הכפתורים של הנגן, כמו
+// ש-Sketcode כותב אותם (stepsMarkup). בלי הנגן (theme/transforms/diagramSteps.ts), ובהדפסה,
+// כל השלבים מוצגים זה מתחת לזה, עם המספר והטקסט שלהם. key: הסיומת של ה-id בציורים, כמו
+// ב-uniqueIds. הטקסט של שלב בלי dir="auto": כמו בכיתוב (captionLine), טקסט שיש בו עברית
+// נשאר RTL גם כשהוא מתחיל באנגלית, וטקסט באנגלית בלבד מקבל ltr מ-theme/transforms/bidiDirection.ts.
+function stepsHtml(result, source, key, engine) {
+  const html = engine.stepsMarkup(result, source, { id: key })
+  return html.replace(/(<figcaption class="sketcode-step-text"[^>]*?) dir="auto"/g, "$1")
 }
 
 // ה-caption לא מצויר ב-SVG: הוא נכתב מתחתיו כטקסט של העמוד. ה-figure הוא HTML בתוך
@@ -232,4 +287,8 @@ function uniqueIds(svg, key) {
   return svg
 }
 
-export const stylesheet = (engine) => `/* scripts/import-notes.mjs כותב את הקובץ: הסגנונות של ציורי Sketcode. */\n${engine.STYLESHEET}\n`
+// הסגנונות של הציורים, ובקורס שיש בו בלוק עם שלבים גם של הנגן (STEPS_CSS). הנגן מוסיף
+// אותם לעמוד בעצמו, אבל רק כשהוא נטען: כאן הם גם בלי סקריפט, כדי שהשלבים יוצגו זה מתחת
+// לזה כמו ש-Sketcode מתכנן, וגם בהדפסה.
+export const stylesheet = (engine, { steps = false } = {}) =>
+  `/* scripts/import-notes.mjs כותב את הקובץ: הסגנונות של ציורי Sketcode. */\n${engine.STYLESHEET}\n${steps ? `${engine.STEPS_CSS.trim()}\n` : ""}`

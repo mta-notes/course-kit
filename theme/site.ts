@@ -46,6 +46,7 @@ import { SocialImages } from "./socialImage"
 import { BidiDirection } from "./transforms/bidiDirection"
 import { CalloutTitles } from "./transforms/calloutTitles"
 import { ChapterNumbers } from "./transforms/chapterNumbers"
+import { SketcodeSteps, STEPS_PLAYER } from "./transforms/diagramSteps"
 import { SketcodeStylesheet } from "./transforms/diagramStylesheet"
 import { withoutDiagramDescriptions } from "./transforms/diagramText"
 import { LineBreaks } from "./transforms/lineBreaks"
@@ -113,6 +114,11 @@ export async function createSite(site: SiteOptions) {
   // את הקובץ עצמו לא מעתיקים לאתר (theme/transforms/diagramStylesheet.ts).
   config.configuration.ignorePatterns.push("sketcode.css")
   config.plugins.transformers.push(SketcodeStylesheet())
+
+  // הנגן של ציורים עם שלבים, מ-content/sketcode-steps.min.js שהייבוא כותב בקורס שיש בו כאלה.
+  // הוא עובר לאתר כקובץ של תוסף, ונטען רק בעמוד שיש בו שלבים (theme/transforms/diagramSteps.ts).
+  config.configuration.ignorePatterns.push(STEPS_PLAYER)
+  config.plugins.transformers.push(SketcodeSteps())
 
   // הצבע והאייקון של הקורס (theme/brand.tsx).
   const colors = config.configuration.theme.colors

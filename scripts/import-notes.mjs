@@ -205,6 +205,7 @@ for (const entry of readdirSync(content, { withFileTypes: true })) {
 const yamlString = (s) => JSON.stringify(s)
 const examplesDir = join(course, "examples")
 let diagrams = 0
+let stepped = 0
 
 for (const { topic, pages } of topics) {
   for (const page of pages) {
@@ -223,6 +224,7 @@ for (const { topic, pages } of topics) {
       const drawn = drawDiagrams(body, { engine, page, report })
       body = drawn.body
       diagrams += drawn.count
+      stepped += drawn.steps
     }
     body = body.replace(/\n{3,}/g, "\n\n").trim()
     if (config.related && !page.placeholder) body += relatedSection({ related: config.related, ...context })
@@ -245,9 +247,12 @@ for (const { topic, pages } of topics) {
 if (images.size) mkdirSync(join(content, "images"), { recursive: true })
 for (const [name, path] of images) copyFileSync(path, join(content, "images", name))
 
-// הסגנונות של כל הציורים, מאותו מנוע שצייר אותם. course.ts של הקורס טוען אותם.
-if (engine) writeFileSync(join(content, "sketcode.css"), stylesheet(engine))
+// הסגנונות של כל הציורים, מאותו מנוע שצייר אותם (theme/transforms/diagramStylesheet.ts טוען
+// אותם), והנגן של בלוקים עם שלבים, רק בקורס שיש בו כאלה (theme/transforms/diagramSteps.ts).
+if (engine) writeFileSync(join(content, "sketcode.css"), stylesheet(engine, { steps: stepped > 0 }))
 else rmSync(join(content, "sketcode.css"), { force: true })
+if (stepped) writeFileSync(join(content, "sketcode-steps.min.js"), engine.player)
+else rmSync(join(content, "sketcode-steps.min.js"), { force: true })
 
 // ההגדרות של Callout Studio (צבעים, אייקונים), שהתוסף שלו ל-Quartz קורא בבנייה.
 // התוסף ב-Obsidian כותב את הקובץ בשורש הכספת מחדש בכל שינוי בתיבות.

@@ -22,7 +22,7 @@ export const lastChange = (course, file) => git(course, "log", "-1", "--format=%
 // מה שהייבוא יוצר ב-content/. מסתירים אותו מ-Git ב-.git/info/exclude, שהוא מקומי, ולא
 // ב-.gitignore: Quartz מדלג על כל מה שמופיע ב-.gitignore, והאתר היה יוצא ריק. ב-GitHub
 // Actions (CI) אין בזה צורך, כי שם לא עושים commit.
-const GENERATED = ["/content/*/", "/content/callout-studio-quartz.md", "/content/sketcode.css"]
+const GENERATED = ["/content/*/", "/content/callout-studio-quartz.md", "/content/sketcode.css", "/content/sketcode-steps.min.js"]
 
 export function hideGenerated(course) {
   if (process.env.CI) return

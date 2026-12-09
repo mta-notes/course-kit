@@ -2253,6 +2253,29 @@ figure.sketcode > figcaption {
   color: var(--gray);
 }
 
+// בלוק עם שלבים (<figure class="sketcode sketcode-stepped">): במקום התיבה שנגללת יש בו את
+// הנגן של Sketcode (div.sketcode-steps), שמקטין את התמונות לרוחב העמוד בעצמו, ומתחתיו את
+// הכיתוב. הנגן בתא הראשון של הרשת, כמו התיבה: בלי grid-area הוא היה יורד אל מתחת לכיתוב,
+// כי ההצללה (::before ו-::after, למעלה) כבר תופסת את התא הזה. הסגנונות של הנגן עצמו הם
+// STEPS_CSS של Sketcode, ב-content/sketcode.css (theme/transforms/diagramSteps.ts).
+figure.sketcode > .sketcode-steps {
+  grid-area: 1 / 1;
+}
+// הטקסט של כל שלב בגופן של העמוד, ולא ב-system-ui של הנגן, כך שעברית נראית כמו בשאר
+// העמוד. הסלקטור חזק משל הנגן, שמוסיף את הסגנונות שלו לעמוד גם אחרי ה-CSS של האתר.
+figure.sketcode .sketcode-step-text {
+  font-family: var(--bodyFont);
+  font-size: 0.95rem;
+}
+// המספר של השלב ("1 / 3": המונה של הנגן, ולפני הטקסט של כל שלב בלי הנגן ובהדפסה) נקרא
+// משמאל לימין, כיחידה אחת. בעמוד RTL הוא התהפך ל-"3 / 1", ולפני טקסט שמתחיל באנגלית
+// הוא גם נדבק אליו ("3BFS / 1"). plaintext ולא direction: ltr: הכיוון נקבע לפי התוכן,
+// שאין בו אות, ולכן משמאל לימין, אבל ה-direction של האלמנט נשאר של הטקסט שסביבו, וכך
+// הרווח שהנגן שם אחרי המספר (margin-inline-end) נשאר בצד של הטקסט.
+figure.sketcode :is(.sketcode-steps-counter, .sketcode-step-number) {
+  unicode-bidi: plaintext;
+}
+
 // ציור שלא נוצר (הייבוא מדווח עליו בסוף הריצה).
 .sketcode-error {
   margin: 1.25rem 0;
