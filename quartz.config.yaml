@@ -30,12 +30,15 @@ configuration:
     - .obsidian
   theme:
     cdnCaching: false
+    # typography קובע רק את הגופן של תמונת השיתוף (theme/socialImage.tsx): האתר עצמו כתוב
+    # ב-Google Sans, לפי theme/custom.scss. Satori לא קורא את Google Sans (שגיאת
+    # "lookupType: 7 - substFormat: 1 is not yet supported" שעוצרת את הבנייה), ולכן כאן Rubik.
     typography:
       header:
-        name: Google Sans
+        name: Rubik
         weights: [500, 700]
       body:
-        name: Google Sans
+        name: Rubik
         weights: [400, 500, 700]
       code:
         name: JetBrains Mono

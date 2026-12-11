@@ -130,6 +130,8 @@
   // אם הגופן עוד לא נטען, גופן מערכת עברי טוב.
   --bodyFont: "Google Sans", "Segoe UI", "Arial Hebrew", "Noto Sans Hebrew", system-ui, sans-serif;
   --headerFont: "Google Sans", "Segoe UI", "Arial Hebrew", "Noto Sans Hebrew", system-ui, sans-serif;
+  // שם האתר (.page-title). Quartz מציב בו את הגופן של typography, שהוא Rubik בשביל תמונת השיתוף.
+  --titleFont: var(--headerFont);
   // עברית בתוך קוד (הערות, מחרוזות, תוויות בתרשים) נכתבת ב-Google Sans. זה גם הגופן של ציורי
   // Sketcode: הייבוא (scripts/import/sketcode.mjs) מודד בו את הטקסט שלהם, לפי ה-@font-face שלמעלה.
   --codeFont: "JetBrains Mono", "JetBrains Mono Symbols", "Google Sans Hebrew", ui-monospace, "SF Mono", Menlo, Consolas,
