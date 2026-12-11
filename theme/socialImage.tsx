@@ -13,7 +13,7 @@
 // שמתמלאת מימין (row-reverse) ונשברת למטה. באותיות עבריות אין חיבורים בין אותיות, ולכן
 // הפיכת הסדר מספיקה. רצף לטיני ("User pools", "Lambda") נשאר כמו שהוא, כמו בדפדפן.
 //
-// הגופן הוא Heebo, מ-typography שב-quartz.config.yaml. התוסף מוריד אותו מ-Google Fonts
+// הגופן הוא Google Sans, מ-typography שב-quartz.config.yaml. התוסף מוריד אותו מ-Google Fonts
 // בבנייה (ושומר ב-quartz/.quartz-cache/fonts), כי Satori לא קורא את קובצי ה-woff2 שבאתר.
 
 import { readFile } from "node:fs/promises"
@@ -120,7 +120,7 @@ function image(numbers: Map<string, string>, { cfg, fileData, iconBase64 }: Imag
         display: "flex",
         position: "relative",
         backgroundColor: colors.light,
-        fontFamily: "Heebo",
+        fontFamily: "Google Sans",
         color: colors.dark,
       }}
     >
@@ -132,7 +132,7 @@ function image(numbers: Map<string, string>, { cfg, fileData, iconBase64 }: Imag
             left: 40,
             bottom: -110,
             fontSize: 440,
-            fontWeight: 800,
+            fontWeight: 700,
             letterSpacing: -16,
             color: alpha(colors.secondary, 0.13),
           }}
@@ -162,7 +162,7 @@ function image(numbers: Map<string, string>, { cfg, fileData, iconBase64 }: Imag
             {group && group !== title && (
               <Rtl text={group} style={{ fontSize: 36, fontWeight: 500, color: colors.gray, marginBottom: 12, justifyContent: "flex-start" }} />
             )}
-            <Rtl text={title} style={{ fontSize: 76, fontWeight: 800, lineHeight: 1.15, justifyContent: "flex-start" }} />
+            <Rtl text={title} style={{ fontSize: 76, fontWeight: 700, lineHeight: 1.15, justifyContent: "flex-start" }} />
           </div>
         </div>
       ) : (
@@ -177,7 +177,7 @@ function image(numbers: Map<string, string>, { cfg, fileData, iconBase64 }: Imag
           }}
         >
           {icon(144)}
-          <Rtl text={course} style={{ fontSize: 96, fontWeight: 800, marginTop: 40, justifyContent: "center" }} />
+          <Rtl text={course} style={{ fontSize: 96, fontWeight: 700, marginTop: 40, justifyContent: "center" }} />
         </div>
       )}
     </div>
