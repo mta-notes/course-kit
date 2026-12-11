@@ -13,7 +13,7 @@
 // שמתמלאת מימין (row-reverse) ונשברת למטה. באותיות עבריות אין חיבורים בין אותיות, ולכן
 // הפיכת הסדר מספיקה. רצף לטיני ("User pools", "Lambda") נשאר כמו שהוא, כמו בדפדפן.
 //
-// הגופן הוא Google Sans, מ-typography שב-quartz.config.yaml. התוסף מוריד אותו מ-Google Fonts
+// הגופן הוא Rubik, מ-typography שב-quartz.config.yaml (Satori לא קורא את Google Sans של האתר). התוסף מוריד אותו מ-Google Fonts
 // בבנייה (ושומר ב-quartz/.quartz-cache/fonts), כי Satori לא קורא את קובצי ה-woff2 שבאתר.
 
 import { readFile } from "node:fs/promises"
@@ -120,7 +120,7 @@ function image(numbers: Map<string, string>, { cfg, fileData, iconBase64 }: Imag
         display: "flex",
         position: "relative",
         backgroundColor: colors.light,
-        fontFamily: "Google Sans",
+        fontFamily: "Rubik",
         color: colors.dark,
       }}
     >
