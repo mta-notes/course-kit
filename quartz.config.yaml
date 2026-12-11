@@ -7,7 +7,7 @@
 # מה שונה מברירת המחדל של Quartz:
 # - locale: he-IL. Quartz כותב <html lang="he" dir="rtl">, וכל הטקסטים שלו
 #   (חיפוש, הערות, מצב כהה) בעברית. theme/custom.scss מתאים את העיצוב לימין-לשמאל.
-# - גופנים: Heebo לעברית ולאנגלית ו-JetBrains Mono לקוד, מוגשים מהאתר עצמו
+# - גופנים: Google Sans לעברית ולאנגלית ו-JetBrains Mono לקוד, מוגשים מהאתר עצמו
 #   (theme/static/fonts), כך שאף מבקר לא פונה ל-Google.
 # - הרכיבים של האתר (theme/site.ts): רשימת הפרקים במקום הסייר, כותרת עמוד משלו,
 #   תוכן עניינים שמסמן את הסעיף הנקרא, ניווט לפרק הקודם והבא, ופוטר משלו.
@@ -32,10 +32,10 @@ configuration:
     cdnCaching: false
     typography:
       header:
-        name: Heebo
-        weights: [500, 700, 800]
+        name: Google Sans
+        weights: [500, 700]
       body:
-        name: Heebo
+        name: Google Sans
         weights: [400, 500, 700]
       code:
         name: JetBrains Mono

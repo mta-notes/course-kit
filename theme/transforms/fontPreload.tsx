@@ -1,12 +1,12 @@
 // הדפדפן מגלה את הגופנים רק אחרי שקרא את ה-CSS שמגדיר אותם. preload ב-<head>
 // מתחיל להוריד את הגופן העברי מיד, כך שהטקסט הראשון מופיע בגופן שלו מוקדם יותר.
-// (12KB בלבד: Heebo מחולק לפי אלפבית, והעברית לבדה קטנה.)
+// (12KB בלבד: Google Sans מחולק לפי אלפבית, והעברית לבדה קטנה.)
 
 import type { QuartzTransformerPluginInstance } from "../../quartz/plugins/types"
 import type { QuartzPluginData } from "../../quartz/plugins/vfile"
 import { pathToRoot, type FullSlug } from "../../quartz/util/path"
 
-const FILES = ["static/fonts/heebo-hebrew-wght-normal.woff2", "static/fonts/heebo-latin-wght-normal.woff2"]
+const FILES = ["static/fonts/google-sans-hebrew-wght-normal.woff2", "static/fonts/google-sans-latin-wght-normal.woff2"]
 
 export const FontPreload = (): QuartzTransformerPluginInstance => ({
   name: "HebrewFontPreload",
