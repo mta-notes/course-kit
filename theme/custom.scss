@@ -130,7 +130,7 @@
   // אם הגופן עוד לא נטען, גופן מערכת עברי טוב.
   --bodyFont: "Google Sans", "Segoe UI", "Arial Hebrew", "Noto Sans Hebrew", system-ui, sans-serif;
   --headerFont: "Google Sans", "Segoe UI", "Arial Hebrew", "Noto Sans Hebrew", system-ui, sans-serif;
-  // שם האתר (.page-title). Quartz מציב בו את הגופן של typography, שהוא Rubik בשביל תמונת השיתוף.
+  // שם האתר (.page-title) כתוב ב---titleFont. Quartz גוזר אותו מ-typography, שהוא Rubik בשביל תמונת השיתוף.
   --titleFont: var(--headerFont);
   // עברית בתוך קוד (הערות, מחרוזות, תוויות בתרשים) נכתבת ב-Google Sans. זה גם הגופן של ציורי
   // Sketcode: הייבוא (scripts/import/sketcode.mjs) מודד בו את הטקסט שלהם, לפי ה-@font-face שלמעלה.
@@ -361,8 +361,11 @@ article {
   }
   & h3 {
     font-size: 1.22rem;
-    font-weight: 700;
+    font-weight: 600;
     margin-top: 2rem;
+  }
+  & h4 {
+    font-weight: 600;
   }
   & p,
   & li {
@@ -754,7 +757,7 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
 .hd-band-eyebrow {
   margin: 0 0 0.35rem;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--secondary);
 }
 
@@ -762,10 +765,10 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
   position: absolute;
   inset-inline-end: 1.25rem;
   top: 50%;
-  // ממרכזים את הספרות עצמן ולא את תיבת השורה: ב-Heebo קו הבסיס ממוקם כך
-  // שספרה יושבת כ-0.05em מעל אמצע התיבה.
-  translate: 0 calc(-50% + 0.05em);
-  font: 800 6.5rem/1 var(--headerFont);
+  // ב-Google Sans הספרות יושבות 0.018em מעל אמצע תיבת השורה. מורידים אותן בדיוק
+  // בזה, כך שהמספר יושב באמצע הגובה של הפס.
+  translate: 0 calc(-50% + 0.018em);
+  font: 700 6.5rem/1 var(--headerFont);
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.04em;
   color: var(--hd-band-number);
@@ -780,7 +783,7 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
 .page article > h1,
 .article-title {
   font-size: clamp(1.9rem, 4vw, 2.5rem);
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.2;
   text-wrap: balance;
   margin: 0;
@@ -893,7 +896,7 @@ $hd-box: ".callout, blockquote, pre, figure, .table-container, .stats-table-cont
 
 .page-title {
   font-size: 1.15rem;
-  font-weight: 800;
+  font-weight: 700;
   margin: 0;
   & a {
     display: inline-flex;
@@ -1319,7 +1322,7 @@ $hd-search-radius: 16px;
     border-radius: var(--hd-radius-small);
     cursor: pointer;
     font-size: 0.82rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--dark);
     &::-webkit-details-marker {
       display: none;
@@ -1466,7 +1469,7 @@ $hd-search-radius: 16px;
   padding-block: 0.5rem;
   padding-inline: 0.6rem 0;
   background: var(--light);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--dark);
 }
 
@@ -1554,7 +1557,7 @@ $hd-search-radius: 16px;
   & .toc-header {
     margin: 0 0 0.6rem;
     font-size: 0.8rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--gray);
   }
   & .hd-toc-body {
@@ -1629,7 +1632,7 @@ $hd-search-radius: 16px;
   & > h3 {
     margin: 0 0 0.6rem;
     font-size: 0.8rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--gray);
   }
   & ul {
@@ -1900,7 +1903,7 @@ pre:has(:focus-visible) > .hd-copy {
   // עברית בתוך ה-<pre> שהוא ltr. לא direction: rtl, שהיה הופך גם את inset-inline-end
   // (מאפיין לוגי מתפרש לפי הכיוון של האלמנט עצמו) ושולח את הכיתוב לצד השני של הבלוק.
   unicode-bidi: plaintext;
-  font: 600 0.8rem/1 var(--bodyFont);
+  font: 500 0.8rem/1 var(--bodyFont);
   white-space: nowrap;
   pointer-events: none;
   // מוסתר, צמוד לכפתור; נשלף ממנו שמאלה.
@@ -1980,7 +1983,7 @@ pre:has(:focus-visible) > .hd-copy {
   background: var(--dark);
   color: var(--light);
   box-shadow: var(--hd-shadow);
-  font: 600 0.9rem/1.35 var(--bodyFont);
+  font: 500 0.9rem/1.35 var(--bodyFont);
   pointer-events: none;
   translate: -50% 0.75rem;
   opacity: 0;
@@ -2381,7 +2384,7 @@ $hd-table-cell-max: min(24rem, 80vw);
 th {
   background: var(--highlight);
   border-bottom: 1px solid var(--lightgray);
-  font-weight: 700;
+  font-weight: 600;
 }
 td,
 th {
@@ -2596,7 +2599,7 @@ blockquote,
   align-items: center;
   gap: 0.35rem;
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--gray);
   & svg {
     width: 0.95rem;
@@ -2817,7 +2820,7 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
   & > h3 {
     margin: 0 0 0.6rem;
     font-size: 0.8rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--gray);
   }
   & > .graph-outer {
@@ -2936,7 +2939,7 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
   & > h2 {
     margin: 0;
     font-size: 1rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--dark);
   }
   & > ul {
@@ -3016,7 +3019,7 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
     & h3 {
       margin: 0 0 0.3rem;
       font-size: 0.8rem;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--gray);
     }
     & :is(a, .hd-print) {
@@ -3118,7 +3121,7 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
     border-radius: var(--hd-radius-small);
     background: var(--hd-surface);
     color: var(--dark);
-    font-weight: 600;
+    font-weight: 500;
     transition:
       color 0.15s var(--hd-ease),
       border-color 0.15s var(--hd-ease);
@@ -3158,7 +3161,7 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
   & h2 {
     margin: 0;
     font-size: 1.15rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--dark);
   }
 }
@@ -3423,7 +3426,7 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
   padding: 0;
   margin-bottom: 0.5rem;
   font-size: 0.85rem;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--dark);
 }
 .hd-setting-hint {
@@ -3731,7 +3734,7 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
 // (.page .hd-404 > … כדי לגבור על הכלל של כותרות המאמר למעלה)
 .page .hd-404 > .hd-404-number {
   margin: 0;
-  font: 800 clamp(5rem, 18vw, 8rem) / 1 var(--headerFont);
+  font: 700 clamp(5rem, 18vw, 8rem) / 1 var(--headerFont);
   letter-spacing: -0.04em;
   color: var(--secondary);
   // המספר נשאר 404 גם בעמוד RTL.
@@ -3740,7 +3743,7 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
 .hd-404-title {
   margin: 0.75rem 0 0;
   font-size: 1.5rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--dark);
 }
 .hd-404-lead {

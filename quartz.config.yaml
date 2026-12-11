@@ -31,7 +31,7 @@ configuration:
   theme:
     cdnCaching: false
     # typography קובע רק את הגופן של תמונת השיתוף (theme/socialImage.tsx): האתר עצמו כתוב
-    # ב-Google Sans, לפי theme/custom.scss. Satori לא קורא את Google Sans (שגיאת
+    # ב-Google Sans, לפי fonts שלמטה ו-theme/custom.scss. Satori לא קורא את Google Sans (שגיאת
     # "lookupType: 7 - substFormat: 1 is not yet supported" שעוצרת את הבנייה), ולכן כאן Rubik.
     typography:
       header:
@@ -67,6 +67,11 @@ configuration:
         textHighlight: "#8a7a1a99"
   fonts:
     fontOrigin: local
+    # הגופן של האתר עצמו. typography שלמעלה הוא רק של תמונת השיתוף (Rubik), ובלי השורות
+    # האלה Quartz כותב לכל הכותרות font-family: Rubik, שהאתר לא טוען, והן יוצאות בגופן סריף.
+    title: Google Sans
+    header: Google Sans
+    body: Google Sans
   links:
     markdownLinkResolution: shortest
   contentIndex:
