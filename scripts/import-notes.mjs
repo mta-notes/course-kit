@@ -31,6 +31,8 @@
 //   - מוריד הערות לעצמך, ==🔴…==, ומתקן דברים ש-Obsidian סולח עליהם והאתר לא;
 //   - מצייר בלוקי ```sketcode, וגם ![[פתק]] שהפתק שלו הוא רק בלוקי sketcode (embeds.mjs);
 //   - מעתיק את התמונות שהעמודים מציגים ל-content/images, ואת callout-studio-quartz.md.
+//     ב-SVG שיש לו viewBox הוא מסיר את width ו-height מהתג <svg>, כדי שהציור ימלא את התיבה שלו
+//     ולא ייחתך (fitSvgToBox, למטה);
 //
 // import.config.mjs (export default {…}), הכול לא חובה חוץ מ-vault:
 //   vault          תיקיית הכספת; ~ בהתחלה היא תיקיית הבית, ונתיב יחסי הוא משורש הקורס.
@@ -43,7 +45,7 @@
 // בסוף הוא מדפיס "לידיעה" ו"בעיות שמונעות פרסום". עם בעיה הוא יוצא עם קוד 1. כספת בלי
 // אף חלק מפורסם (למשל נתיב שגוי) לא מוחקת את content/.
 
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs"
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { basename, dirname, join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
@@ -246,8 +248,23 @@ for (const { topic, pages } of topics) {
   }
 }
 
+// Quartz מציג ![[ציור.svg]] בתוך <object>, והציור שבו צריך להתמלא את התיבה. כשב-<svg> יש
+// width ו-height קבועים (900 ו-476, למשל), דפדפן שלא מתאים אותו לתיבה מצייר אותו בגודל הזה,
+// והתיבה חותכת אותו בצד ובתחתית. בלי שני הערכים ה-viewBox קובע את היחס והציור ממלא את התיבה,
+// בכל דפדפן. רק כשיש viewBox, כי בלעדיו אין ממה לחשב יחס; וה-width של התיבה עצמה
+// (![[ציור.svg|alt|700]]) נשאר כמו שהוא.
+function fitSvgToBox(svg) {
+  return svg.replace(/<svg\b[^>]*>/, (tag) =>
+    /\sviewBox\s*=/.test(tag) ? tag.replace(/\s(?:width|height)\s*=\s*("[^"]*"|'[^']*')/g, "") : tag,
+  )
+}
+
 if (images.size) mkdirSync(join(content, "images"), { recursive: true })
-for (const [name, path] of images) copyFileSync(path, join(content, "images", name))
+for (const [name, path] of images) {
+  const target = join(content, "images", name)
+  if (/\.svg$/i.test(name)) writeFileSync(target, fitSvgToBox(readFileSync(path, "utf8")))
+  else copyFileSync(path, target)
+}
 
 // הסגנונות של כל הציורים, מאותו מנוע שצייר אותם (theme/transforms/diagramStylesheet.ts טוען
 // אותם), והנגן של בלוקים עם שלבים, רק בקורס שיש בו כאלה (theme/transforms/diagramSteps.ts).
