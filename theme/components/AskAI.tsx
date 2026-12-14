@@ -1,29 +1,33 @@
 // "ללמוד עם AI": שורה אחת, כמו "לדווח על טעות", שפותחת חלון באמצע המסך. בחלון
-// בוחרים עוזר AI, והוא נפתח בלשונית חדשה עם בקשה מוכנה על הפרק: לקרוא את הקישור,
-// להסביר בעברית ולענות רק לפיו. רק בפרקים (לא בעמוד הבית או ב-404).
+// בוחרים עוזר AI. בכל לחיצה על עוזר כל הטקסט של הפרק מועתק ללוח, והעוזר נפתח בלשונית
+// חדשה, ושם מדביקים אותו. רק בפרקים (לא בעמוד הבית או ב-404).
 //
-// "לזכור את הבחירה שלי" בחלון מסומן מראש, ושומר את העוזר בדפדפן (localStorage,
-// hd-ai-service). מאז השורה נקראת "ללמוד עם <שם העוזר>" ופותחת אותו ישר, בלי החלון,
-// ואין כפתור להחלפה. ביטול הסימון שוכח את הבחירה. את הבחירה משנים בהגדרות האתר
-// (SiteSettings.tsx), והשורה מתעדכנת מיד (האירוע hd-ai-service).
+// הבחירה תמיד נשמרת בדפדפן (localStorage, hd-ai-service), והחלון אומר את זה. מאז השורה
+// נקראת "ללמוד עם <שם העוזר>" ופותחת אותו ישר, בלי החלון, ואין כפתור להחלפה. את הבחירה
+// משנים בהגדרות האתר (SiteSettings.tsx), והשורה מתעדכנת מיד (האירוע hd-ai-service).
 //
 // theme/site.ts מציב את הרכיב פעמיים, כמו את PageActions.tsx:
 //   - "rail": בעמודה הצדדית, מיד מתחת ל"לדווח על טעות" ו"לערוך את העמוד".
 //   - "end": מתחת למאמר, ברוחבים שבהם העמודה הצדדית מוסתרת.
 // לכל אחד חלון משלו, כי חלון שנמצא בתוך אלמנט מוסתר (display: none) לא נפתח.
 //
-// הבקשה מכילה רק קישור אחד: לקובץ ה-Markdown של הפרק ב-GitHub (הריפו של הקורס
-// ציבורי), ולא לעמוד באתר. הקובץ קטן בהרבה מהעמוד (בערך פי 11), והנוסחאות בו הן
-// ה-LaTeX עצמו. מספרי הסעיפים בקובץ עשויים להיות אחרים מאלה שבאתר
-// (theme/transforms/chapterNumbers.ts), והתמונות בו הן רק שמות קבצים; בכוונה לא
-// מזכירים את זה בבקשה.
+// הטקסט שמועתק הוא קובץ ה-Markdown של הפרק ב-GitHub (הריפו של הקורס ציבורי), בלי
+// המאפיינים שבראשו ובלי הערות ==🔴 … ==: קטן בהרבה מהעמוד, והנוסחאות בו הן ה-LaTeX
+// עצמו. הדף מוריד אותו מ-raw.githubusercontent.com בלחיצה. מספרי הסעיפים בקובץ עשויים
+// להיות אחרים מאלה שבאתר (theme/transforms/chapterNumbers.ts), והתמונות בו הן רק שמות
+// קבצים.
 //
-// ChatGPT ו-Claude מקבלים את הבקשה בפרמטר q בכתובת (יש שרק ממלאים את תיבת ההודעה,
-// ויש ששולחים מיד). ל-Gemini אין פרמטר כזה, ולכן בלחיצה הבקשה מועתקת ללוח, ונשאר
-// להדביק אותה שם. הפרמטרים לא מתועדים רשמית: אם שירות מפסיק לקבל את הבקשה, מתקנים כאן.
+// למה להדביק ולא לשלוח בכתובת: בכתובת כל אות בעברית תופסת 6 תווים, ופרק טיפוסי יוצא
+// עשרות אלפי תווים. השרת של ChatGPT דוחה כתובת של כ-60 אלף תווים, Claude חותך את q
+// אחרי כ-14 אלף, ול-Gemini אין פרמטר כזה בכלל (נבדק בדצמבר 2026). קישור לקובץ במקום
+// הטקסט תלוי בכך שהעוזר באמת ייכנס אליו. ללוח אין מגבלה, והדבקה ארוכה הופכת אצל כולם
+// לקובץ מצורף.
 //
-// נבדק ב-6.12.2026 על פרק אמיתי: ChatGPT (גם בלי חשבון), Claude ו-Gemini קראו את הקישור
-// וציטטו ממנו מילה במילה. Perplexity לא הצליח לפתוח אותו, ולכן הוסר מהרשימה.
+// ChatGPT ו-Claude מקבלים גם בקשה קצרה בפרמטר q בכתובת ("אני מדביק לך כאן את פרק N…"),
+// שמזכירה להדביק. יש שרק ממלאים את תיבת ההודעה, ויש ששולחים מיד, ואז העוזר מבקש את
+// הטקסט וההדבקה נשלחת בהודעה הבאה. ל-Gemini הבקשה נכנסת ללוח לפני הפרק. הפרמטרים לא
+// מתועדים רשמית: אם שירות מפסיק לקבל את הבקשה, מתקנים כאן. Perplexity לא הצליח לפתוח
+// קישור לקובץ, ולכן הוסר מהרשימה.
 //
 // בלי לוגואים: רק שמות השירותים. העיצוב ב-custom.scss ("ללמוד עם AI").
 
@@ -33,7 +37,7 @@ import { WRITE_CLIPBOARD } from "./clipboard"
 import { Dialog } from "./Dialog"
 import { Icon } from "./icons"
 import { SHOW_TOAST } from "./toast"
-import { keepHebrew, repoFile } from "./source"
+import { repoFile } from "./source"
 
 interface Options {
   /** שם הקורס, כמו ב-course.ts. */
@@ -49,45 +53,40 @@ interface Request {
   course: string
   /** מספר הפרק באתר; חסר בעמוד unlisted. */
   chapter?: number
-  source: string
 }
 
-// הבקשה שנשלחת. כל הכתובת המקודדת צריכה להישאר קצרה (בערך עד 2000 תווים), וכל אות
-// בעברית תופסת בה 6.
-function prompt({ course, chapter, source }: Request) {
+// הבקשה שבכתובת (ול-Gemini, בראש מה שמועתק). כל הכתובת המקודדת צריכה להישאר קצרה
+// (בערך עד 2000 תווים), וכל אות בעברית תופסת בה 6.
+function prompt({ course, chapter }: Request) {
   return [
-    `תקרא בבקשה את ${chapter ? `פרק ${chapter}` : "הפרק הזה"} מהערות הקורס "${course}":`,
-    source,
-    "אחר כך תסביר לי אותו בעברית ותענה על שאלות רק לפיו. אם לא הצלחת לקרוא, תגיד ואל תנחש.",
-  ].join("\n")
+    `אני מדביק לך כאן את ${chapter ? `פרק ${chapter}` : "הפרק"} מהערות הקורס "${course}".`,
+    "תסביר לי אותו בעברית ותענה על שאלות רק לפיו.",
+  ].join(" ")
 }
 
 /** איפה הבחירה נשמרת בדפדפן, והאירוע שאומר שהיא השתנתה (גם SiteSettings.tsx משתמש בהם). */
 export const AI_KEY = "hd-ai-service"
 export const AI_EVENT = "hd-ai-service"
 
-export const SERVICES: { name: string; url: string; copy?: boolean }[] = [
+// noPrompt: לשירות אין פרמטר לבקשה, והיא מועתקת ללוח לפני הפרק.
+export const SERVICES: { name: string; url: string; noPrompt?: boolean }[] = [
   { name: "ChatGPT", url: "https://chatgpt.com/?q=" },
   { name: "Claude", url: "https://claude.ai/new?q=" },
-  { name: "Gemini", url: "https://gemini.google.com/app", copy: true },
+  { name: "Gemini", url: "https://gemini.google.com/app", noPrompt: true },
 ]
 
 export default ((opts: Options) => {
   const AskAI: QuartzComponent = ({ fileData, allFiles }: QuartzComponentProps) => {
     const slug = String(fileData.slug ?? "")
-    // שמות הקבצים בכספת בעברית. הבקשה כולה מקודדת בהמשך, וקידוד כפול היה מאריך אותה מדי.
-    const file = repoFile(fileData, opts.contentDir, keepHebrew)
+    const file = repoFile(fileData, opts.contentDir)
     if (!file || !isChapterSlug(slug)) return null
     const number = findChapter(allFiles, slug)?.number
-    const text = prompt({
-      course: opts.course,
-      chapter: number ? Number(number) : undefined,
-      source: `https://raw.githubusercontent.com/${opts.repository}/${opts.branch}/${file}`,
-    })
+    const text = prompt({ course: opts.course, chapter: number ? Number(number) : undefined })
+    const source = `https://raw.githubusercontent.com/${opts.repository}/${opts.branch}/${file}`
     const titleId = `hd-ai-title-${opts.place}`
 
     return (
-      <aside class={`hd-ai hd-ai-${opts.place}`} aria-label="ללמוד עם AI">
+      <aside class={`hd-ai hd-ai-${opts.place}`} aria-label="ללמוד עם AI" data-ai-source={source}>
         <button type="button" class="hd-ai-open" aria-haspopup="dialog">
           <Icon name="messages" />
           <span>
@@ -97,32 +96,30 @@ export default ((opts: Options) => {
         </button>
         <Dialog id={titleId} class="hd-ai-dialog" title="ללמוד עם AI">
           <p class="hd-dialog-lead">
-            העוזר נפתח בלשונית חדשה עם בקשה מוכנה: לקרוא את {number ? `פרק ${Number(number)}` : "הפרק"}, להסביר אותו
-            בעברית ולענות רק לפיו.
+            בגלל מגבלות אורך, לא אוכל להכניס את הפרק בעצמי לתוך הצ'אט שלכם. לכן בכל פעם שתלחצו על האפשרות "ללמוד עם AI",
+            כל התוכן של הפרק שאתם נמצאים בתוכו מועתק כטקסט, והצ'אט נפתח בלשונית חדשה. נשאר רק להדביק אותו שם (
+            <bdi>Ctrl+V</bdi>, או <bdi>⌘V</bdi> במק) ולשאול את השאלה שלכם.
           </p>
-          <div class="hd-ai-services">
+          <hr class="hd-ai-rule" />
+          <p class="hd-ai-question" id={`${titleId}-question`}>
+            באיזה צ'אט אתם משתמשים?
+          </p>
+          <div class="hd-ai-services" role="group" aria-labelledby={`${titleId}-question`}>
             {SERVICES.map((service) => (
               <a
-                href={service.copy ? service.url : service.url + encodeURIComponent(text)}
+                href={service.noPrompt ? service.url : service.url + encodeURIComponent(text)}
                 target="_blank"
                 rel="noopener noreferrer"
                 data-ai-service={service.name}
-                data-ai-prompt={service.copy ? text : undefined}
+                data-ai-prompt={service.noPrompt ? text : undefined}
               >
                 {service.name}
               </a>
             ))}
           </div>
-          <label class="hd-check">
-            <span class="hd-check-box">
-              <input type="checkbox" checked />
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path pathLength="1" d="M20 6 9 17l-5-5" />
-              </svg>
-            </span>
-            לזכור את הבחירה שלי
-          </label>
-          <p class="hd-dialog-note">ב-Gemini הבקשה מועתקת, ונשאר להדביק אותה.</p>
+          <p class="hd-dialog-note">
+            הבחירה שלכם תישמר, ומעכשיו הצ'אט ייפתח ישר. תמיד אפשר לשנות אותה בהגדרות האתר (פינה ימנית למעלה).
+          </p>
         </Dialog>
       </aside>
     )
@@ -140,7 +137,7 @@ if (!window.__hdAskAI) {
     try { return localStorage.getItem(KEY) } catch { return null }
   }
   const remember = (name) => {
-    try { name ? localStorage.setItem(KEY, name) : localStorage.removeItem(KEY) } catch {}
+    try { localStorage.setItem(KEY, name) } catch {}
   }
   const serviceLink = (aside, name) =>
     name ? [...aside.querySelectorAll("a[data-ai-service]")].find((link) => link.dataset.aiService === name) : undefined
@@ -154,25 +151,65 @@ if (!window.__hdAskAI) {
     }
   }
 
-  // בכל פתיחה "לזכור את הבחירה שלי" מסומן מחדש.
-  function openDialog(aside) {
-    aside.querySelector(".hd-check input").checked = true
-    aside.querySelector(".hd-ai-dialog").showModal()
+  const openDialog = (aside) => aside.querySelector(".hd-ai-dialog").showModal()
+
+  // הטקסט של הפרק, מקובץ ה-Markdown ב-GitHub: בלי המאפיינים שבראשו ובלי הערות
+  // ==🔴 … ==. כל קובץ יורד פעם אחת בעמוד, ומתחילים להוריד כבר כשהחלון נפתח.
+  const chapters = new Map()
+  function chapterText(aside) {
+    const url = aside.dataset.aiSource
+    if (!chapters.has(url)) {
+      const request = fetch(url)
+        .then((response) => {
+          if (!response.ok) throw new Error(String(response.status))
+          return response.text()
+        })
+        .then((text) =>
+          text
+            .replace(/^\\uFEFF?---\\r?\\n[\\s\\S]*?\\r?\\n---[ \\t]*(\\r?\\n|$)/, "")
+            .replace(/==🔴[\\s\\S]*?==/g, "")
+            .replace(/\\n{3,}/g, "\\n\\n")
+            .trim(),
+        )
+      request.catch(() => chapters.delete(url))
+      chapters.set(url, request)
+    }
+    return chapters.get(url)
   }
 
-  // ל-Gemini אין בקשה בכתובת: מעתיקים אותה, בתוך הלחיצה עצמה (לפני שהלשונית החדשה
-  // לוקחת את המיקוד).
-  function copyIfNeeded(link) {
-    if (!link.dataset.aiPrompt) return
-    write(link.dataset.aiPrompt).then((ok) =>
-      toast(ok ? "הבקשה הועתקה. נשאר להדביק אותה ב-Gemini." : "לא הצלחתי להעתיק את הבקשה.", !ok),
-    )
+  // מעתיקים בתוך הלחיצה עצמה, לפני שהלשונית החדשה לוקחת את המיקוד: ההורדה עוד לא
+  // נגמרה, ולכן ללוח נכנס ClipboardItem שמחכה לה (Safari מתיר להעתיק רק כך). דפדפן
+  // בלי ClipboardItem מחכה להורדה ומעתיק בדרך הרגילה.
+  function copyChapter(aside, link) {
+    const prefix = link.dataset.aiPrompt ? link.dataset.aiPrompt + "\\n\\n" : ""
+    const text = chapterText(aside).then((chapter) => prefix + chapter)
+    let copied
+    try {
+      const item = new ClipboardItem({
+        "text/plain": text.then((value) => new Blob([value], { type: "text/plain" })),
+      })
+      copied = navigator.clipboard.write([item]).then(
+        () => true,
+        () => text.then(write),
+      )
+    } catch {
+      copied = text.then(write)
+    }
+    copied
+      .catch(() => false)
+      .then((ok) =>
+        toast(
+          ok
+            ? "הפרק הועתק. נשאר להדביק אותו ב-" + link.dataset.aiService + "."
+            : "לא הצלחתי להעתיק את הפרק.",
+          !ok,
+        ),
+      )
   }
 
   function choose(aside, link) {
-    const keep = aside.querySelector(".hd-check input").checked
-    remember(keep ? link.dataset.aiService : null)
-    copyIfNeeded(link)
+    remember(link.dataset.aiService)
+    copyChapter(aside, link)
     aside.querySelector(".hd-ai-dialog").close()
     sync()
   }
@@ -183,9 +220,12 @@ if (!window.__hdAskAI) {
     if (!aside) return
     if (target.closest(".hd-ai-open")) {
       const chosen = serviceLink(aside, remembered())
-      if (!chosen) return openDialog(aside)
+      if (!chosen) {
+        chapterText(aside).catch(() => {})
+        return openDialog(aside)
+      }
+      copyChapter(aside, chosen)
       window.open(chosen.href, "_blank", "noopener")
-      copyIfNeeded(chosen)
     } else {
       // הקישור עצמו נפתח בלשונית חדשה כרגיל (target="_blank").
       const link = target.closest("a[data-ai-service]")
@@ -196,14 +236,6 @@ if (!window.__hdAskAI) {
   document.addEventListener("auxclick", (event) => {
     const link = event.button === 1 && event.target instanceof Element && event.target.closest(".hd-ai a[data-ai-service]")
     if (link) choose(link.closest(".hd-ai"), link)
-  })
-  // ביטול הסימון שוכח את הבחירה מיד, גם בלי לבחור שוב.
-  document.addEventListener("change", (event) => {
-    const box = event.target instanceof Element && event.target.closest(".hd-ai .hd-check input")
-    if (box && !box.checked) {
-      remember(null)
-      sync()
-    }
   })
   document.addEventListener("nav", sync)
   document.addEventListener("${AI_EVENT}", sync)

@@ -3108,6 +3108,17 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
   }
 }
 
+// בחלון: ההסבר, קו מפריד, השאלה והכפתורים.
+.hd-ai-rule {
+  margin: 0 0 1rem;
+  border: none;
+  border-top: 1px solid var(--lightgray);
+}
+.hd-ai-question {
+  margin: 0 0 0.6rem;
+  font-weight: 600;
+  color: var(--dark);
+}
 .hd-ai-services {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -3207,121 +3218,6 @@ $hd-rail-folded: calc(#{$hd-rail-button} + 2 * #{$hd-rail-button-inset});
   line-height: 1.5;
   color: var(--gray);
 }
-// תיבת סימון עם הטקסט שלה ("לזכור את הבחירה שלי", AskAI.tsx). התיבה משלנו: ה-<input>
-// עצמו הוא הריבוע (appearance: none), כך שהמקלדת וקורא מסך עובדים כרגיל, והווי הוא SVG
-// מעליו. כשמסמנים, הריבוע מתמלא בצבע האתר והווי מצויר בתוכו וקופץ קצת; כשמבטלים, הווי
-// נמחק ואחריו הריבוע מתרוקן. בלחיצה הריבוע נלחץ פנימה.
-.hd-check {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.5rem;
-  margin-top: 1rem;
-  font-size: 0.875rem;
-  color: var(--darkgray);
-  cursor: pointer;
-}
-.hd-check-box {
-  position: relative;
-  display: grid;
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-  // Quartz מעצב כל תיבת סימון (למשימות ברשימה), עם ווי משלו ב-::after והזזה של 2px.
-  & input {
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    border: 1.5px solid var(--gray);
-    border-radius: 4px;
-    background: var(--hd-surface);
-    transform: none;
-    appearance: none;
-    cursor: pointer;
-    &:checked::after {
-      content: none;
-    }
-    &:checked {
-      border-color: var(--secondary);
-      background: var(--secondary);
-    }
-    &:focus-visible {
-      outline: 2px solid var(--secondary);
-      outline-offset: 2px;
-    }
-  }
-  // הווי מצויר לאורך הקו (pathLength="1"), וכשהוא מוסתר הוא גם שקוף, כמו בכפתור ההעתקה.
-  // ה-check של Lucide מתחיל בקצה הימני, ולכן dashoffset שלילי: הוא מצטייר משמאל לימין.
-  & svg {
-    position: absolute;
-    inset: 0;
-    width: 0.7rem;
-    height: 0.7rem;
-    margin: auto;
-    fill: none;
-    stroke: var(--hd-button-text);
-    stroke-width: 3.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: -1;
-    opacity: 0;
-    scale: 0.6;
-    pointer-events: none;
-  }
-  & input:checked + svg {
-    stroke-dashoffset: 0;
-    opacity: 1;
-    scale: 1;
-  }
-  @media (forced-colors: active) {
-    & svg {
-      stroke: CanvasText;
-    }
-  }
-}
-@media (hover: hover) {
-  .hd-check:hover input:not(:checked) {
-    border-color: var(--secondary);
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  $hd-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  .hd-check-box {
-    // מבטלים: הווי נמחק, ואחריו הריבוע מתרוקן. (המסגרת בלי השהיה, בשביל הריחוף.)
-    & input {
-      transition:
-        background-color 0.15s var(--hd-ease) 0.12s,
-        border-color 0.15s var(--hd-ease),
-        scale 0.35s $hd-spring;
-      // מסמנים: הריבוע מתמלא מיד, והווי מצויר אחריו.
-      &:checked {
-        transition:
-          background-color 0.15s var(--hd-ease),
-          border-color 0.15s var(--hd-ease),
-          scale 0.35s $hd-spring;
-      }
-      // (גם בלחיצה על הטקסט: התיבה היא ה-control של התווית.)
-      &:active {
-        scale: 0.85;
-        transition: scale 0.1s var(--hd-ease);
-      }
-    }
-    & svg {
-      transition:
-        stroke-dashoffset 0.15s var(--hd-ease),
-        scale 0.15s var(--hd-ease),
-        opacity 0s 0.15s;
-    }
-    & input:checked + svg {
-      transition:
-        stroke-dashoffset 0.3s cubic-bezier(0.65, 0, 0.35, 1) 0.08s,
-        scale 0.45s $hd-spring 0.08s,
-        opacity 0s 0.08s;
-    }
-  }
-}
-
 // ---------------------------------------------------------------- סוף העמוד והעמודות
 
 // אין פוטר: הרשת בלי שורה בשבילו, והעמודות הצדדיות לכל גובה העמוד. הן sticky
