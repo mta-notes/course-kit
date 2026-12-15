@@ -6,8 +6,8 @@
 #
 # עמודים (content/) מתעדכנים בדפדפן מיד כששומרים. אחרי שינוי ב-theme/,
 # ב-course.ts, ב-quartz.config.yaml או ב-overrides/, עצרו (Ctrl+C) והריצו שוב.
-# כשהכספת בתוך הריפו הייבוא רץ בעלייה; אחרי שינוי בכספת מריצים בטרמינל נוסף
-# node scripts/import-notes.mjs, והדפדפן מתעדכן.
+# כשהכספת בתוך הריפו הייבוא רץ בעלייה, ואחר כך שוב בכל שמירה בכספת
+# (scripts/watch-notes.mjs), והדפדפן מתעדכן.
 set -euo pipefail
 base="$(cd "$(dirname "$0")/.." && pwd)"
 course="$(cd "${1:-$base}" && pwd)"
@@ -18,6 +18,9 @@ if [[ -f "$course/import.config.mjs" ]]; then
 fi
 
 "$base/scripts/setup-quartz.sh" "$course"
+
+# ברקע: מייבא מחדש בכל שמירה בכספת, ונסגר יחד עם התצוגה.
+node "$base/scripts/watch-notes.mjs" "$course" &
 
 cd "$course/quartz"
 exec npx quartz build --serve -d ../content --port "${PORT:-8080}" --wsPort "${WS_PORT:-3001}"

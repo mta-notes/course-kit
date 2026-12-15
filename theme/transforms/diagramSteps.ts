@@ -2,15 +2,15 @@
 // התמונות שלו כבר בעמוד, עם הטקסט של כל שלב וסרגל כפתורים מוסתר (scripts/import/sketcode.mjs,
 // stepsMarkup של Sketcode). הנגן (sketcode-steps.min.js, ש-scripts/import/sketcode.mjs בונה
 // ו-scripts/import-notes.mjs כותב ל-content/ רק בקורס שיש בו בלוק כזה) מראה שלב אחד בכל פעם:
-// כפתורים, החצים במקלדת, ניגון, ומעבר מונפש מתמונה לתמונה. בלעדיו, ובהדפסה, כל השלבים
+// כפתורים, החצים במקלדת, ומעבר מונפש מתמונה לתמונה. בלעדיו, ובהדפסה, כל השלבים
 // מוצגים זה מתחת לזה, עם המספר והטקסט שלהם (הסגנונות ב-content/sketcode.css).
 //
 // הקובץ עצמו עובר לאתר כקובץ של תוסף (static/plugins/sketcode/), ולא כ-content/ (ignorePatterns
 // ב-theme/site.ts). כל עמוד מקבל רק את הסקריפט הקטן שלמטה, והוא טוען את הנגן רק בעמוד שיש
 // בו בלוק עם שלבים, פעם אחת: לא <script> בתוך העמוד, כי במעבר בין עמודים באתר (SPA) Quartz
 // מחליף את התוכן בלי להריץ סקריפטים שבו. "nav" מגיע גם בטעינה הראשונה וגם אחרי כל מעבר,
-// ולכן שם מחיים את הבלוקים של העמוד. hydrateSteps מחזיר לבלוק שכבר חי את אותו נגן, ולפני
-// המעבר הבא הנגינה נעצרת, כדי שבלוק שירד מהעמוד לא ימשיך להתנגן.
+// ולכן שם מחיים את הבלוקים של העמוד. hydrateSteps מחזיר לבלוק שכבר חי את אותו נגן. אין לנגן
+// ניגון אוטומטי, ולכן אין מה לעצור לפני המעבר הבא.
 
 import { existsSync } from "node:fs"
 import { resolve } from "node:path"
@@ -52,8 +52,7 @@ if (!window.__hdSketcodeSteps) {
     }
     for (const root of roots) {
       if (!root.isConnected) continue
-      const player = steps.hydrateSteps(root)
-      window.addCleanup?.(() => player.pause())
+      steps.hydrateSteps(root)
     }
   })
 }
