@@ -7,8 +7,9 @@
 // מריצים אותו דרך scripts/import-notes.mjs של הקורס, שמושך את הבסיס. הכספת היא הארגומנט,
 // ואם לא נתנו אחד, NOTES_DIR, ואם גם הוא לא מוגדר, vault ב-import.config.mjs.
 //
-// הוא מוחק ובונה מחדש את כל התיקיות שב-content/ (העמודים ו-images), ולא נוגע
-// ב-content/index.md. לכן את content/ לא עורכים ביד: עורכים בכספת ומייבאים מחדש.
+// הוא בונה מחדש את כל התיקיות שב-content/ (העמודים ו-images): כותב רק קובץ שהשתנה, ומוחק
+// את מה שכבר לא באתר. ב-content/index.md הוא לא נוגע. לכן את content/ לא עורכים ביד:
+// עורכים בכספת ומייבאים מחדש.
 //
 // כספת בתוך ריפו הקורס (<קורס>-notes/): הבנייה (build.sh, dev.sh) מריצה את הייבוא בעצמה, עם
 // --if-in-repo, שלא עושה כלום כשהכספת מחוץ לריפו. content/ לא נשמר ב-Git
@@ -45,7 +46,7 @@
 // בסוף הוא מדפיס "לידיעה" ו"בעיות שמונעות פרסום". עם בעיה הוא יוצא עם קוד 1. כספת בלי
 // אף חלק מפורסם (למשל נתיב שגוי) לא מוחקת את content/.
 
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
 import { basename, dirname, join, resolve } from "node:path"
 import { pathToFileURL } from "node:url"
@@ -202,8 +203,43 @@ const engine = pages.some((page) => hasDiagrams(page.lines)) ? await loadSketcod
 if (inRepo) hideGenerated(course)
 
 // כל תיקייה ב-content/ נוצרת כאן (עמודים ו-images), כך שחלק שהפסיק להתפרסם נמחק מהאתר.
-for (const entry of readdirSync(content, { withFileTypes: true })) {
-  if (entry.isDirectory()) rmSync(join(content, entry.name), { recursive: true, force: true })
+// לא מוחקים אותן מראש: כותבים רק קובץ שהשתנה, ובסוף מוחקים את מה שלא נכתב (stale).
+// כך התצוגה המקומית (Quartz, שבונה מחדש כשמשהו ב-content/ משתנה) לא רואה אתר חצי כתוב.
+const stale = new Set(
+  readdirSync(content, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .flatMap((entry) => filesUnder(join(content, entry.name))),
+)
+
+// כל הקבצים שבתיקייה, בכל עומק.
+function filesUnder(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory() ? filesUnder(join(dir, entry.name)) : [join(dir, entry.name)],
+  )
+}
+
+// כותב את הקובץ רק אם התוכן שלו שונה ממה שכבר שם, ומסמן שהוא עדיין חלק מהאתר.
+function writeIfChanged(file, data) {
+  stale.delete(file)
+  const bytes = Buffer.from(data)
+  if (existsSync(file) && readFileSync(file).equals(bytes)) return
+  mkdirSync(dirname(file), { recursive: true })
+  writeFileSync(file, bytes)
+}
+
+// מוחק את הקבצים שלא נכתבו הפעם, ואת התיקיות שנשארו ריקות.
+function removeStale() {
+  for (const file of stale) rmSync(file, { force: true })
+  for (const entry of readdirSync(content, { withFileTypes: true })) {
+    if (entry.isDirectory()) removeEmptyDirs(join(content, entry.name))
+  }
+}
+
+function removeEmptyDirs(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) removeEmptyDirs(join(dir, entry.name))
+  }
+  if (!readdirSync(dir).length) rmSync(dir, { recursive: true, force: true })
 }
 
 const yamlString = (s) => JSON.stringify(s)
@@ -243,8 +279,7 @@ for (const { topic, pages } of topics) {
       if (modified) front.push(`modified: ${yamlString(modified)}`)
     }
     front.push(...exercisesFrontmatter(page.exercises), "---", "")
-    mkdirSync(dirname(join(content, `${page.slug}.md`)), { recursive: true })
-    writeFileSync(join(content, `${page.slug}.md`), front.join("\n") + "\n" + body + "\n")
+    writeIfChanged(join(content, `${page.slug}.md`), front.join("\n") + "\n" + body + "\n")
   }
 }
 
@@ -259,24 +294,24 @@ function fitSvgToBox(svg) {
   )
 }
 
-if (images.size) mkdirSync(join(content, "images"), { recursive: true })
 for (const [name, path] of images) {
   const target = join(content, "images", name)
-  if (/\.svg$/i.test(name)) writeFileSync(target, fitSvgToBox(readFileSync(path, "utf8")))
-  else copyFileSync(path, target)
+  if (/\.svg$/i.test(name)) writeIfChanged(target, fitSvgToBox(readFileSync(path, "utf8")))
+  else writeIfChanged(target, readFileSync(path))
 }
+removeStale()
 
 // הסגנונות של כל הציורים, מאותו מנוע שצייר אותם (theme/transforms/diagramStylesheet.ts טוען
 // אותם), והנגן של בלוקים עם שלבים, רק בקורס שיש בו כאלה (theme/transforms/diagramSteps.ts).
-if (engine) writeFileSync(join(content, "sketcode.css"), stylesheet(engine, { steps: stepped > 0 }))
+if (engine) writeIfChanged(join(content, "sketcode.css"), stylesheet(engine, { steps: stepped > 0 }))
 else rmSync(join(content, "sketcode.css"), { force: true })
-if (stepped) writeFileSync(join(content, "sketcode-steps.min.js"), engine.player)
+if (stepped) writeIfChanged(join(content, "sketcode-steps.min.js"), engine.player)
 else rmSync(join(content, "sketcode-steps.min.js"), { force: true })
 
 // ההגדרות של Callout Studio (צבעים, אייקונים), שהתוסף שלו ל-Quartz קורא בבנייה.
 // התוסף ב-Obsidian כותב את הקובץ בשורש הכספת מחדש בכל שינוי בתיבות.
 const studio = "callout-studio-quartz.md"
-if (existsSync(join(vault, studio))) copyFileSync(join(vault, studio), join(content, studio))
+if (existsSync(join(vault, studio))) writeIfChanged(join(content, studio), readFileSync(join(vault, studio)))
 else if (existsSync(join(content, studio))) report.problems.push(`לא נמצא ${studio} בכספת, אבל באתר יש אחד: תיבות ההבלטה יפסיקו להתעדכן`)
 
 if (config.examples === "files") unusedExamples(examplesDir, book, examplePages, report)
