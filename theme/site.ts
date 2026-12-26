@@ -47,8 +47,8 @@ import { SocialImages } from "./socialImage"
 import { BidiDirection } from "./transforms/bidiDirection"
 import { CalloutTitles } from "./transforms/calloutTitles"
 import { ChapterNumbers } from "./transforms/chapterNumbers"
-import { SketcodeSteps, STEPS_PLAYER } from "./transforms/diagramSteps"
-import { SketcodeStylesheet } from "./transforms/diagramStylesheet"
+import { SketchBitSteps, STEPS_PLAYER } from "./transforms/diagramSteps"
+import { SketchBitStylesheet } from "./transforms/diagramStylesheet"
 import { withoutDiagramDescriptions } from "./transforms/diagramText"
 import { LineBreaks } from "./transforms/lineBreaks"
 import { FontPreload } from "./transforms/fontPreload"
@@ -94,7 +94,7 @@ export async function createSite(site: SiteOptions) {
   config.configuration.pageTitle = name
   config.configuration.pageTitleSuffix = ` | ${name}`
   config.configuration.baseUrl = baseUrl
-  // התיאורים של ציורי Sketcode נשארים ב-HTML ולא בטקסט של העמוד (theme/transforms/diagramText.ts).
+  // התיאורים של ציורי SketchBit נשארים ב-HTML ולא בטקסט של העמוד (theme/transforms/diagramText.ts).
   config.plugins.transformers = config.plugins.transformers.map((plugin) =>
     plugin.name === "Description" ? withoutDiagramDescriptions(plugin) : plugin,
   )
@@ -111,15 +111,15 @@ export async function createSite(site: SiteOptions) {
   // תמונת השיתוף של כל עמוד, במקום התמונה של Quartz (theme/socialImage.tsx).
   config.plugins.emitters.push(SocialImages())
 
-  // הסגנונות של ציורי Sketcode, מ-content/sketcode.css שהייבוא כותב בקורס שיש בו ציורים.
+  // הסגנונות של ציורי SketchBit, מ-content/sketchbit.css שהייבוא כותב בקורס שיש בו ציורים.
   // את הקובץ עצמו לא מעתיקים לאתר (theme/transforms/diagramStylesheet.ts).
-  config.configuration.ignorePatterns.push("sketcode.css")
-  config.plugins.transformers.push(SketcodeStylesheet())
+  config.configuration.ignorePatterns.push("sketchbit.css")
+  config.plugins.transformers.push(SketchBitStylesheet())
 
-  // הנגן של ציורים עם שלבים, מ-content/sketcode-steps.min.js שהייבוא כותב בקורס שיש בו כאלה.
+  // הנגן של ציורים עם שלבים, מ-content/sketchbit-steps.min.js שהייבוא כותב בקורס שיש בו כאלה.
   // הוא עובר לאתר כקובץ של תוסף, ונטען רק בעמוד שיש בו שלבים (theme/transforms/diagramSteps.ts).
   config.configuration.ignorePatterns.push(STEPS_PLAYER)
-  config.plugins.transformers.push(SketcodeSteps())
+  config.plugins.transformers.push(SketchBitSteps())
 
   // הצבע והאייקון של הקורס (theme/brand.tsx).
   const colors = config.configuration.theme.colors

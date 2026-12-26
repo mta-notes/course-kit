@@ -1,5 +1,5 @@
 // פתק מוטמע: שורה ![[שם]] (או ![[תיקייה/שם]]) שמצביעה על פתק .md בכספת, ושהפתק הזה
-// הוא רק ציורי Sketcode. Obsidian מציג את הפתק במקום השורה, והאתר כמוהו: הייבוא מחליף
+// הוא רק ציורי SketchBit. Obsidian מציג את הפתק במקום השורה, והאתר כמוהו: הייבוא מחליף
 // את השורה בציורים עצמם, לפני שהם מצוירים. כך אפשר לשמור ציור ארוך (למשל הרצה של
 // אלגוריתם, בלוק עם שלבים) בפתק משלו, ולהשאיר בחלק רק את ההטמעה.
 //
@@ -26,7 +26,7 @@ function notesOf(vault) {
   return notes
 }
 
-// הגוף של פתק מוטמע: בלי המאפיינים שבראשו. הוא חייב להכיל רק בלוקי sketcode, כי זה
+// הגוף של פתק מוטמע: בלי המאפיינים שבראשו. הוא חייב להכיל רק בלוקי sketchbit, כי זה
 // מה שההטמעה בנויה בשבילו, ופתק עם טקסט, כותרות או הטמעות משלו לא היה מתנהג באתר כמו
 // ב-Obsidian.
 function bodyOf(file, where, report) {
@@ -39,7 +39,7 @@ function bodyOf(file, where, report) {
   while (lines.length && !lines.at(-1).trim()) lines.pop()
   const stray = [...scan(lines)].find(({ line, code }) => !code && line.trim())
   if (stray) {
-    report.problems.push(`${where}: הפתק המוטמע צריך להכיל רק בלוקי sketcode, ויש בו גם "${stray.line.trim().slice(0, 40)}"`)
+    report.problems.push(`${where}: הפתק המוטמע צריך להכיל רק בלוקי sketchbit, ויש בו גם "${stray.line.trim().slice(0, 40)}"`)
     return null
   }
   return lines

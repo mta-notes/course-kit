@@ -7,17 +7,17 @@
 #
 # הקורא צריך את ההרשאות pages: write ו-id-token: write.
 #
-# קורס שבכספת שלו יש ציורי Sketcode מעביר גם מפתח לקריאה של הריפו הפרטי שלו:
+# קורס שבכספת שלו יש ציורי SketchBit מעביר גם מפתח לקריאה של הריפו הפרטי שלו:
 #
 #       secrets:
-#         SKETCODE_DEPLOY_KEY: ${{ secrets.SKETCODE_DEPLOY_KEY }}
+#         ENGINE_DEPLOY_KEY: ${{ secrets.ENGINE_DEPLOY_KEY }}
 name: Build course
 
 on:
   workflow_call:
     secrets:
-      SKETCODE_DEPLOY_KEY:
-        description: מפתח deploy לקריאה בלבד ל-sketcode-dev/Sketcode, רק בקורס עם ציורי Sketcode.
+      ENGINE_DEPLOY_KEY:
+        description: מפתח deploy לקריאה בלבד ל-SketchBit/engine, רק בקורס עם ציורי SketchBit.
         required: false
 
 permissions:
@@ -33,7 +33,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     env:
-      WITH_SKETCODE: ${{ secrets.SKETCODE_DEPLOY_KEY != '' }}
+      WITH_ENGINE: ${{ secrets.ENGINE_DEPLOY_KEY != '' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -56,22 +56,22 @@ jobs:
         with:
           path: quartz
           key: quartz-${{ hashFiles('quartz-version.txt', '.theme/quartz-version.txt') }}
-      # Sketcode הוא ריפו פרטי. הייבוא מצייר איתו את בלוקי ה-sketcode ל-SVG, ורק ה-SVG
+      # SketchBit הוא ריפו פרטי. הייבוא מצייר איתו את בלוקי ה-sketchbit ל-SVG, ורק ה-SVG
       # מגיע לאתר. המפתח לא נשמר אחרי המשיכה.
-      - name: Check out Sketcode
-        if: env.WITH_SKETCODE == 'true'
+      - name: Check out SketchBit
+        if: env.WITH_ENGINE == 'true'
         uses: actions/checkout@v7
         with:
-          repository: sketcode-dev/Sketcode
-          ssh-key: ${{ secrets.SKETCODE_DEPLOY_KEY }}
+          repository: SketchBit/engine
+          ssh-key: ${{ secrets.ENGINE_DEPLOY_KEY }}
           persist-credentials: false
-          path: .sketcode
-      - name: Install Sketcode
-        if: env.WITH_SKETCODE == 'true'
-        working-directory: .sketcode
+          path: .engine
+      - name: Install SketchBit
+        if: env.WITH_ENGINE == 'true'
+        working-directory: .engine
         run: |
           npm ci --no-audit --no-fund
-          echo "SKETCODE_DIR=$PWD" >> "$GITHUB_ENV"
+          echo "ENGINE_DIR=$PWD" >> "$GITHUB_ENV"
       - name: Build
         run: ./build.sh
       - uses: actions/upload-pages-artifact@v5

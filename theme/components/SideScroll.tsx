@@ -1,11 +1,11 @@
-// כל מה שנגלל לצדדים בתוך המאמר: טבלה רחבה, שורת קוד ארוכה (גם בתוך הערה), ציור Sketcode
+// כל מה שנגלל לצדדים בתוך המאמר: טבלה רחבה, שורת קוד ארוכה (גם בתוך הערה), ציור SketchBit
 // רחב מהמסך ונוסחת בלוק רחבה. אין באתר פסי גלילה, ולכן הסקריפט הזה הוא מה שמראה שיש עוד,
 // ומה שעושה את הגלילה נוחה. המראה ב-custom.scss ("גלילה לצדדים").
 //
 // טבלה: Quartz עוטף כל טבלה ב-<div class="table-container"> שנגלל לצדדים. הטבלה עצמה
 // מקבלת את הרוחב שהיא צריכה ולא נדחסת לרוחב העמוד (custom.scss, "טבלאות"), ולכן טבלה
 // רחבה יוצאת מהתיבה שלה. קוד: ה-<code> שבתוך ה-<pre> נגלל כששורה ארוכה מהרוחב שלו;
-// ה-<pre> עצמו לא נגלל, ולכן הוא לא המטרה. ציור: <div class="sketcode-drawing"> שבתוך
+// ה-<pre> עצמו לא נגלל, ולכן הוא לא המטרה. ציור: <div class="sketchbit-drawing"> שבתוך
 // ה-<figure> (הכיתוב מחוץ לו). נוסחה: <span class="katex-display">. תרשימי Mermaid (גם
 // הם <pre><code>) מוקטנים לרוחב העמוד ולא נגללים, ולכן לא כאן.
 //
@@ -51,11 +51,11 @@ export default (() => {
 if (!window.__hdSideScroll) {
   window.__hdSideScroll = true
 
-  const HOSTS = ".table-container, pre > code:not(.mermaid), figure.sketcode > .sketcode-drawing, .katex-display"
+  const HOSTS = ".table-container, pre > code:not(.mermaid), figure.sketchbit > .sketchbit-drawing, .katex-display"
   // השם של אזור שנגלל, לקורא מסך (קוד: הדפדפן מטפל בו לבד).
   const LABELS = [
     [".table-container", "טבלה, נגללת לצדדים"],
-    [".sketcode-drawing", "ציור, נגלל לצדדים"],
+    [".sketchbit-drawing", "ציור, נגלל לצדדים"],
     [".katex-display", "נוסחה, נגללת לצדדים"],
   ]
   // כמה פיקסלים צריך לזוז כדי שזו תהיה גרירה ולא לחיצה.
@@ -76,7 +76,7 @@ if (!window.__hdSideScroll) {
   let observer
 
   function fit(box) {
-    if (!box.matches(".sketcode-drawing")) return
+    if (!box.matches(".sketchbit-drawing")) return
     const style = getComputedStyle(box)
     // 0 במחשב, שבו ציור תמיד מוקטן לרוחב העמוד.
     const min = parseFloat(style.getPropertyValue("--hd-drawing-min")) || 0

@@ -1,10 +1,10 @@
-// ציורי Sketcode: כל בלוק ```sketcode מצויר ל-SVG בתוך העמוד, עם המנוע של Sketcode. כך
-// האתר והבנייה ב-GitHub לא צריכים את Sketcode בכלל, והריפו שלו נשאר פרטי. את המנוע
-// לוקחים מ-SKETCODE_DIR, ואם הוא לא מוגדר, מ-~/Documents/GitHub/Sketcode.
+// ציורי SketchBit: כל בלוק ```sketchbit מצויר ל-SVG בתוך העמוד, עם המנוע של SketchBit. כך
+// האתר והבנייה ב-GitHub לא צריכים את SketchBit בכלל, והריפו שלו נשאר פרטי. את המנוע
+// לוקחים מ-ENGINE_DIR, ואם הוא לא מוגדר, מ-~/Documents/GitHub/SketchBit/engine.
 //
 // הגופן: ציור נכתב בגופן הקוד של האתר (--codeFont), והגודל של כל תיבה בו נקבע לפי הרוחב של
 // הטקסט שבה. ב-Node אין דפדפן שימדוד, ולכן המנוע מודד בקובצי הגופן עצמם, אלה שהאתר מגיש
-// (@sketcode/fonts): לפי כללי ה-@font-face ב-theme/custom.scss וב-overrides/custom.scss של
+// (@sketchbit/fonts): לפי כללי ה-@font-face ב-theme/custom.scss וב-overrides/custom.scss של
 // הקורס, ובאותו סדר שהדפדפן בוחר בו גופן לכל אות. הגופן נכתב על ה-SVG, כך שהוא מצויר בדיוק
 // במה שנמדד. תו שאין לו קובץ באתר מצויר בגופן של המערכת, ונכנס ל"לידיעה".
 
@@ -14,25 +14,28 @@ import { homedir } from "node:os"
 import { join, resolve } from "node:path"
 import { fileURLToPath, pathToFileURL } from "node:url"
 
-export const hasDiagrams = (lines) => lines.some((line) => /^((?:>\s?)*)\s*```sketcode\s*$/.test(line))
+// השורה שפותחת בלוק של ציור: sketchbit, או הקיצורים sk ו-skb (BLOCK_NAMES של SketchBit).
+const FENCE = /^((?:>\s?)*)\s*```(?:sketchbit|skb|sk)\s*$/
 
-// esbuild של Sketcode אורז את המנוע, את הנוסחאות (MathJax) ואת המדידה בגופנים לקובץ אחד, כמו
+export const hasDiagrams = (lines) => lines.some((line) => FENCE.test(line))
+
+// esbuild של SketchBit אורז את המנוע, את הנוסחאות (MathJax) ואת המדידה בגופנים לקובץ אחד, כמו
 // שהטסטים שלו עושים. HarfBuzz ו-wawoff2 (של המדידה) טוענים WebAssembly מהתיקייה שלהם, ולכן
-// הם נשארים מחוץ לקובץ, והקובץ נכתב בתוך Sketcode, כדי שימצא אותם ב-node_modules שלו.
-export async function loadSketcode(course) {
-  const dir = resolve(process.env.SKETCODE_DIR ?? join(homedir(), "Documents/GitHub/Sketcode"))
+// הם נשארים מחוץ לקובץ, והקובץ נכתב בתוך SketchBit, כדי שימצא אותם ב-node_modules שלו.
+export async function loadSketchBit(course) {
+  const dir = resolve(process.env.ENGINE_DIR ?? join(homedir(), "Documents/GitHub/SketchBit/engine"))
   if (!existsSync(join(dir, "packages/core/src/index.ts"))) {
     const how = process.env.CI
-      ? "ב-GitHub Actions: מגדירים בריפו הקורס secret בשם SKETCODE_DEPLOY_KEY, ומעבירים אותו מ-deploy.yml (build-course.yml)."
-      : "הגדירו SKETCODE_DIR לתיקייה של הריפו."
-    throw new Error(`אין Sketcode ב-${dir}. ${how}`)
+      ? "ב-GitHub Actions: מגדירים בריפו הקורס secret בשם ENGINE_DEPLOY_KEY, ומעבירים אותו מ-deploy.yml (build-course.yml)."
+      : "הגדירו ENGINE_DIR לתיקייה של הריפו."
+    throw new Error(`אין SketchBit ב-${dir}. ${how}`)
   }
   for (const [path, what] of [
     ["packages/fonts/src/index.ts", "packages/fonts"],
     ["packages/web/src/steps/markup.ts", "שלבים, packages/web/src/steps"],
   ]) {
     if (!existsSync(join(dir, path))) {
-      throw new Error(`ה-Sketcode שב-${dir} ישן מדי (אין בו ${what}). משכו את הגרסה האחרונה והריצו שם npm install.`)
+      throw new Error(`ה-SketchBit שב-${dir} ישן מדי (אין בו ${what}). משכו את הגרסה האחרונה והריצו שם npm install.`)
     }
   }
   let esbuild
@@ -43,7 +46,7 @@ export async function loadSketcode(course) {
   }
   const cache = join(dir, "node_modules/.cache")
   mkdirSync(cache, { recursive: true })
-  const outfile = join(cache, `sketcode-import-${process.pid}.mjs`)
+  const outfile = join(cache, `sketchbit-import-${process.pid}.mjs`)
   await esbuild.build({
     stdin: {
       contents: [
@@ -69,6 +72,10 @@ export async function loadSketcode(course) {
   } finally {
     rmSync(outfile, { force: true })
   }
+  // גרסה שבה הנגן עוד לא נקרא sketchbit-steps: העיצוב והנגן כאן לא היו מוצאים אותו ב-HTML.
+  if (!engine.STEPS_CSS.includes(".sketchbit-steps")) {
+    throw new Error(`ה-SketchBit שב-${dir} ישן מדי (אין בו sketchbit-steps). משכו את הגרסה האחרונה והריצו שם npm install.`)
+  }
   engine.useMath(await engine.prepare())
   const { family, faces } = siteFonts(course, engine.familyNames)
   const fonts = await engine.fontMeasure(faces, family)
@@ -76,8 +83,8 @@ export async function loadSketcode(course) {
   return { ...engine, font: family, measure: fonts.measure, missing: fonts.missing, player }
 }
 
-// הנגן של בלוק עם שלבים (sketcode-steps.min.js), מאותו קוד מקור ובאותן הגדרות כמו
-// ב-npm run build:web של Sketcode. הוא נבנה כאן ולא נלקח מ-packages/web/dist, כי dist לא
+// הנגן של בלוק עם שלבים (sketchbit-steps.min.js), מאותו קוד מקור ובאותן הגדרות כמו
+// ב-npm run build:web של SketchBit. הוא נבנה כאן ולא נלקח מ-packages/web/dist, כי dist לא
 // נשמר ב-Git, ובבנייה ב-GitHub אין אותו. scripts/import-notes.mjs כותב אותו ל-content/,
 // ו-theme/transforms/diagramSteps.ts מגיש אותו לעמודים שיש בהם שלבים.
 async function stepsPlayer(esbuild, dir) {
@@ -85,7 +92,7 @@ async function stepsPlayer(esbuild, dir) {
     entryPoints: [join(dir, "packages/web/src/steps/auto.ts")],
     bundle: true,
     format: "iife",
-    globalName: "SketcodeSteps",
+    globalName: "SketchBitSteps",
     minify: true,
     target: "es2021",
     write: false,
@@ -117,12 +124,12 @@ function siteFonts(course, familyNames) {
     }
     for (const [, value] of scss.matchAll(/--codeFont\s*:\s*([^;]+);/g)) family = value.replace(/\s+/g, " ").trim()
   }
-  if (!family) throw new Error("לא נמצא --codeFont ב-theme/custom.scss: זה הגופן של ציורי Sketcode.")
+  if (!family) throw new Error("לא נמצא --codeFont ב-theme/custom.scss: זה הגופן של ציורי SketchBit.")
   const names = familyNames(family).map((name) => name.toLowerCase())
   return { family, faces: faces.filter((face) => names.includes(face.family.toLowerCase())) }
 }
 
-// כלל @font-face אחד, כמו ש-@sketcode/fonts מקבל אותו.
+// כלל @font-face אחד, כמו ש-@sketchbit/fonts מקבל אותו.
 function fontFace(rule, statics) {
   const get = (name) => rule.match(new RegExp(`(?:^|;)\\s*${name}\\s*:\\s*([^;]+)`))?.[1].replace(/\s+/g, " ").trim()
   const family = get("font-family")?.replace(/^(["'])(.*)\1$/, "$2")
@@ -140,7 +147,7 @@ function fontFace(rule, statics) {
   }
 }
 
-// כל בלוק ```sketcode הופך ל-<figure class="sketcode"> עם ה-SVG (בתוך div), ואם יש בו שורת caption,
+// כל בלוק ```sketchbit הופך ל-<figure class="sketchbit"> עם ה-SVG (בתוך div), ואם יש בו שורת caption,
 // עם <figcaption> מתחתיו, ממוספר לפי הסדר בעמוד ("איור 1: …"). הכול בשורה אחת (גם בתוך
 // callout, עם ה-> שלו): שורה ריקה הייתה סוגרת את בלוק ה-HTML. steps: כמה מהבלוקים הם
 // בלוקים עם שלבים (שורות step), שהעמוד צריך בשבילם את הנגן.
@@ -152,7 +159,7 @@ export function drawDiagrams(body, { engine, page, report }) {
   const stepped = { count: 0 }
   const unfonted = new Set()
   for (let i = 0; i < lines.length; i++) {
-    const open = lines[i].match(/^((?:>\s?)*)\s*```sketcode\s*$/)
+    const open = lines[i].match(FENCE)
     if (!open) {
       out.push(lines[i])
       continue
@@ -165,7 +172,7 @@ export function drawDiagrams(body, { engine, page, report }) {
       if (/^\s*```\s*$/.test(line)) break
       source.push(line)
     }
-    if (j === lines.length) report.problems.push(`${page.slug}: בלוק sketcode שלא נסגר`)
+    if (j === lines.length) report.problems.push(`${page.slug}: בלוק sketchbit שלא נסגר`)
     count++
     const key = `${page.slug.replace(/\W+/g, "-")}-${count}`
     out.push(prefix + figure(source.join("\n"), key, { engine, page, report, captions, stepped, unfonted }))
@@ -185,11 +192,11 @@ const drawnText = (svg) =>
     .replace(/&(lt|gt|quot|amp);/g, (_, name) => ({ lt: "<", gt: ">", quot: '"', amp: "&" })[name])
 
 // stylesheet: "page": בלי <style> בתוך ה-SVG. עם 7 KB של CSS בכל ציור, הוא היה רוב
-// הטקסט של העמודים ושל אינדקס החיפוש. הסגנונות נטענים מ-content/sketcode.css.
+// הטקסט של העמודים ושל אינדקס החיפוש. הסגנונות נטענים מ-content/sketchbit.css.
 // description: true: ב-SVG יש <desc> עם תיאור ארוך, הקוד של הציור בלי הערות ובלי שורות
 // שרק מסדרות אותו, כך שקורא מסך וסוכן AI יודעים אילו צמתים וקשתות יש בו ולאן הן פונות.
 // theme/transforms/diagramText.ts משאיר אותו מחוץ לאינדקס החיפוש ולתיאור של העמוד.
-// font ו-measure: הגופן של האתר, והמדידה בקבצים שלו (loadSketcode).
+// font ו-measure: הגופן של האתר, והמדידה בקבצים שלו (loadSketchBit).
 function figure(source, key, { engine, page, report, captions, stepped, unfonted }) {
   try {
     const { font, measure } = engine
@@ -216,12 +223,12 @@ function figure(source, key, { engine, page, report, captions, stepped, unfonted
     // התיבה סביב ה-SVG היא מה שנגללת כשהציור רחב מהעמוד, והכיתוב מחוץ לה. --drawing-width
     // הוא הרוחב הטבעי של הציור, ש-theme/custom.scss לא מקטין בטלפון מתחת לחלק ממנו. לנגן
     // של בלוק עם שלבים יש מקום משלו, והוא מקטין את הציורים לרוחב העמוד בעצמו.
-    const box = steps ? drawing : `<div class="sketcode-drawing" style="--drawing-width:${width}px">${drawing}</div>`
-    const classes = steps ? "sketcode sketcode-stepped" : "sketcode"
+    const box = steps ? drawing : `<div class="sketchbit-drawing" style="--drawing-width:${width}px">${drawing}</div>`
+    const classes = steps ? "sketchbit sketchbit-stepped" : "sketchbit"
     return `<figure class="${classes}">${box}${below}</figure>`.replace(/>\s*\n\s*</g, "><").replace(/\n/g, " ")
   } catch (e) {
     report.problems.push(`${page.slug}: ציור ${key.split("-").pop()} לא נוצר (${why(e, source, engine)})`)
-    return `<div class="sketcode-error">Sketcode: ${escapeHtml(String(e.message))}</div>`
+    return `<div class="sketchbit-error">SketchBit: ${escapeHtml(String(e.message))}</div>`
   }
 }
 
@@ -232,17 +239,17 @@ function why(error, source, engine) {
 }
 
 // בלוק עם שלבים (שורות step): התמונה של כל שלב והטקסט שלו, וסרגל הכפתורים של הנגן, כמו
-// ש-Sketcode כותב אותם (stepsMarkup). בלי הנגן (theme/transforms/diagramSteps.ts), ובהדפסה,
+// ש-SketchBit כותב אותם (stepsMarkup). בלי הנגן (theme/transforms/diagramSteps.ts), ובהדפסה,
 // כל השלבים מוצגים זה מתחת לזה, עם המספר והטקסט שלהם. key: הסיומת של ה-id בציורים, כמו
 // ב-uniqueIds. הטקסט של שלב בלי dir="auto": כמו בכיתוב (captionLine), טקסט שיש בו עברית
 // נשאר RTL גם כשהוא מתחיל באנגלית, וטקסט באנגלית בלבד מקבל ltr מ-theme/transforms/bidiDirection.ts.
 function stepsHtml(result, source, key, engine) {
   const html = engine.stepsMarkup(result, source, { id: key })
-  return html.replace(/(<figcaption class="sketcode-step-text"[^>]*?) dir="auto"/g, "$1")
+  return html.replace(/(<figcaption class="sketchbit-step-text"[^>]*?) dir="auto"/g, "$1")
 }
 
 // ה-caption לא מצויר ב-SVG: הוא נכתב מתחתיו כטקסט של העמוד. ה-figure הוא HTML בתוך
-// ה-Markdown, ולכן remark-math לא רואה את הנוסחאות שבו: Sketcode מצייר אותן, כמו
+// ה-Markdown, ולכן remark-math לא רואה את הנוסחאות שבו: SketchBit מצייר אותן, כמו
 // packages/web/src/caption.ts שלו.
 function figcaption(label, caption, engine) {
   const lines = caption.split("\n").map((line) => captionLine(line, engine))
@@ -289,6 +296,6 @@ function uniqueIds(svg, key) {
 
 // הסגנונות של הציורים, ובקורס שיש בו בלוק עם שלבים גם של הנגן (STEPS_CSS). הנגן מוסיף
 // אותם לעמוד בעצמו, אבל רק כשהוא נטען: כאן הם גם בלי סקריפט, כדי שהשלבים יוצגו זה מתחת
-// לזה כמו ש-Sketcode מתכנן, וגם בהדפסה.
+// לזה כמו ש-SketchBit מתכנן, וגם בהדפסה.
 export const stylesheet = (engine, { steps = false } = {}) =>
-  `/* scripts/import-notes.mjs כותב את הקובץ: הסגנונות של ציורי Sketcode. */\n${engine.STYLESHEET}\n${steps ? `${engine.STEPS_CSS.trim()}\n` : ""}`
+  `/* scripts/import-notes.mjs כותב את הקובץ: הסגנונות של ציורי SketchBit. */\n${engine.STYLESHEET}\n${steps ? `${engine.STEPS_CSS.trim()}\n` : ""}`

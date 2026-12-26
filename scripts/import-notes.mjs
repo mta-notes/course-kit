@@ -30,7 +30,7 @@
 //   - "# חלק N: שם" הופך ל-title, ושם הנושא (בלי האות) ל-group;
 //   - מתקן קישורים של Obsidian לכתובות באתר. קישור לחלק שלא באתר נשאר טקסט;
 //   - מוריד הערות לעצמך, ==🔴…==, ומתקן דברים ש-Obsidian סולח עליהם והאתר לא;
-//   - מצייר בלוקי ```sketcode, וגם ![[פתק]] שהפתק שלו הוא רק בלוקי sketcode (embeds.mjs);
+//   - מצייר בלוקי ```sketchbit, וגם ![[פתק]] שהפתק שלו הוא רק בלוקי sketchbit (embeds.mjs);
 //   - מעתיק את התמונות שהעמודים מציגים ל-content/images, ואת callout-studio-quartz.md.
 //     ב-SVG שיש לו viewBox הוא מסיר את width ו-height מהתג <svg>, כדי שהציור ימלא את התיבה שלו
 //     ולא ייחתך (fitSvgToBox, למטה);
@@ -55,7 +55,7 @@ import { exercisesFrontmatter, inlineExamples, replaceExamples, unusedExamples }
 import { fixLinks, indexHeadings, keyOf, linkReferences, relatedSection, resolveKeys } from "./import/links.mjs"
 import { compactHtml, obsidianOnly, outsideCode, removeNotes } from "./import/markdown.mjs"
 import { hideGenerated, lastChange, vaultInRepo } from "./import/repo.mjs"
-import { drawDiagrams, hasDiagrams, loadSketcode, stylesheet } from "./import/sketcode.mjs"
+import { drawDiagrams, hasDiagrams, loadSketchBit, stylesheet } from "./import/sketchbit.mjs"
 import { checkOrder, compareSlugs, readBook } from "./import/vault.mjs"
 
 const fail = (message) => {
@@ -198,7 +198,7 @@ function collectImages(text, line, page) {
 
 // ---------------------------------------------------------------- כתיבת העמודים
 
-const engine = pages.some((page) => hasDiagrams(page.lines)) ? await loadSketcode(course) : null
+const engine = pages.some((page) => hasDiagrams(page.lines)) ? await loadSketchBit(course) : null
 
 if (inRepo) hideGenerated(course)
 
@@ -303,10 +303,10 @@ removeStale()
 
 // הסגנונות של כל הציורים, מאותו מנוע שצייר אותם (theme/transforms/diagramStylesheet.ts טוען
 // אותם), והנגן של בלוקים עם שלבים, רק בקורס שיש בו כאלה (theme/transforms/diagramSteps.ts).
-if (engine) writeIfChanged(join(content, "sketcode.css"), stylesheet(engine, { steps: stepped > 0 }))
-else rmSync(join(content, "sketcode.css"), { force: true })
-if (stepped) writeIfChanged(join(content, "sketcode-steps.min.js"), engine.player)
-else rmSync(join(content, "sketcode-steps.min.js"), { force: true })
+if (engine) writeIfChanged(join(content, "sketchbit.css"), stylesheet(engine, { steps: stepped > 0 }))
+else rmSync(join(content, "sketchbit.css"), { force: true })
+if (stepped) writeIfChanged(join(content, "sketchbit-steps.min.js"), engine.player)
+else rmSync(join(content, "sketchbit-steps.min.js"), { force: true })
 
 // ההגדרות של Callout Studio (צבעים, אייקונים), שהתוסף שלו ל-Quartz קורא בבנייה.
 // התוסף ב-Obsidian כותב את הקובץ בשורש הכספת מחדש בכל שינוי בתיבות.

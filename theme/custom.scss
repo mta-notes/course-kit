@@ -74,7 +74,7 @@
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 // כל שאר התווים של JetBrains Mono (גרסה 2.211, כמו הקבצים שלמעלה): יוונית, קירילית, חצים,
-// סימנים מתמטיים, ספרות קטנות למעלה ולמטה וקווי מסגרת. קובץ לכל משקל שציורי Sketcode
+// סימנים מתמטיים, ספרות קטנות למעלה ולמטה וקווי מסגרת. קובץ לכל משקל שציורי SketchBit
 // כותבים בו (רגיל, כותרת, מודגש), חתוכים מהגופן המלא. בשם נפרד, אחרי JetBrains Mono
 // ב---codeFont: הדפדפן בוחר בכל משפחה קבוצת קבצים אחת לפי המשקל, ואם הם היו באותו שם,
 // בחירה של אחד מהם הייתה משאירה את האותיות הלטיניות בלי גופן.
@@ -133,7 +133,7 @@
   // שם האתר (.page-title) כתוב ב---titleFont. Quartz גוזר אותו מ-typography, שהוא Rubik בשביל תמונת השיתוף.
   --titleFont: var(--headerFont);
   // עברית בתוך קוד (הערות, מחרוזות, תוויות בתרשים) נכתבת ב-Google Sans. זה גם הגופן של ציורי
-  // Sketcode: הייבוא (scripts/import/sketcode.mjs) מודד בו את הטקסט שלהם, לפי ה-@font-face שלמעלה.
+  // SketchBit: הייבוא (scripts/import/sketchbit.mjs) מודד בו את הטקסט שלהם, לפי ה-@font-face שלמעלה.
   --codeFont: "JetBrains Mono", "JetBrains Mono Symbols", "Google Sans Hebrew", ui-monospace, "SF Mono", Menlo, Consolas,
     monospace;
 
@@ -573,7 +573,7 @@ h6 {
 //
 // עם עכבר יש גם חצים על הקצוות (.hd-side-arrows, הסקריפט מוסיף אותם ל-<body>): זוג אחד
 // לכל העמוד, מעל התיבה שהעכבר עליה, באמצע החלק הגלוי שלה.
-$hd-side-scroll: ".table-container, pre > code, figure.sketcode > .sketcode-drawing, .katex-display";
+$hd-side-scroll: ".table-container, pre > code, figure.sketchbit > .sketchbit-drawing, .katex-display";
 
 @property --hd-side-fade-start {
   syntax: "<length>";
@@ -2142,16 +2142,16 @@ mjx-container[display="true"] {
   unicode-bidi: plaintext;
 }
 
-// ---------------------------------------------------------------- ציורי Sketcode
+// ---------------------------------------------------------------- ציורי SketchBit
 
-// scripts/import/sketcode.mjs מצייר כל בלוק ```sketcode ל-SVG, בתוך <figure class="sketcode">
-// ו-<div class="sketcode-drawing">. כאן המקום שלו בעמוד והצבעים שה-SVG צובע בהם, משתני
+// scripts/import/sketchbit.mjs מצייר כל בלוק ```sketchbit ל-SVG, בתוך <figure class="sketchbit">
+// ו-<div class="sketchbit-drawing">. כאן המקום שלו בעמוד והצבעים שה-SVG צובע בהם, משתני
 // --sk-*: ערכת Pele, ברירת המחדל של הפלאגין ב-Obsidian, בהירה וכהה (THEMES.pele
-// ו-paletteVars של Sketcode). שאר הסגנונות, אותם בכל הציורים, הם content/sketcode.css
+// ו-paletteVars של SketchBit). שאר הסגנונות, אותם בכל הציורים, הם content/sketchbit.css
 // (theme/transforms/diagramStylesheet.ts).
 // קורס שרוצה צבעים אחרים כותב ב-overrides/custom.scss את שני הסלקטורים שכאן, אחד לכל
 // מצב, עם המשתנים שהוא משנה בלבד.
-figure.sketcode {
+figure.sketchbit {
   margin: 1.25rem 0;
   // רשת של עמודה אחת: הציור ומתחתיו הכיתוב, וההצללה בקצוות מעל הציור (למטה).
   display: grid;
@@ -2179,7 +2179,7 @@ figure.sketcode {
 // מהתיבה רק בקצת (עד 10%) מוקטן לרוחבה, במקום להיגלל כמה פיקסלים: הסקריפט
 // (theme/components/SideScroll.tsx) מסמן אותו ב-data-fit. הכיתוב מחוץ לתיבה, ולכן נשאר
 // במקום.
-figure.sketcode > .sketcode-drawing {
+figure.sketchbit > .sketchbit-drawing {
   grid-area: 1 / 1;
   display: flex;
   overflow-x: auto;
@@ -2197,7 +2197,7 @@ figure.sketcode > .sketcode-drawing {
     // margin אוטומטי ממרכז.
     margin-inline: auto;
 
-    // --drawing-width הוא הרוחב הטבעי של הציור (scripts/import/sketcode.mjs).
+    // --drawing-width הוא הרוחב הטבעי של הציור (scripts/import/sketchbit.mjs).
     @media screen and not ($desktop) {
       max-width: max(100%, calc(var(--drawing-width, 0px) * var(--hd-drawing-min)));
     }
@@ -2212,7 +2212,7 @@ figure.sketcode > .sketcode-drawing {
 // נראה שלם. ההצללה נראית גם על רווח ריק. היא ה-::before וה-::after של ה-<figure>, באותו
 // תא ברשת כמו התיבה שנגללת ומעליה, ולכן היא לא נגללת ולא דוהה איתה. הצדדים פיזיים (left,
 // right), כמו הציור עצמו, שתמיד משמאל לימין.
-figure.sketcode {
+figure.sketchbit {
   &::before,
   &::after {
     content: "";
@@ -2233,13 +2233,13 @@ figure.sketcode {
     justify-self: right;
     background: linear-gradient(to left, var(--lightgray), transparent);
   }
-  &:has(> .sketcode-drawing[data-more-start])::before,
-  &:has(> .sketcode-drawing[data-more-end])::after {
+  &:has(> .sketchbit-drawing[data-more-start])::before,
+  &:has(> .sketchbit-drawing[data-more-end])::after {
     opacity: 1;
   }
 }
 
-:root[saved-theme="dark"] figure.sketcode {
+:root[saved-theme="dark"] figure.sketchbit {
   --sk-fg: #ececec;
   --sk-muted: #9a9a9a;
   --sk-line: #ececec;
@@ -2255,7 +2255,7 @@ figure.sketcode {
 }
 
 // שורת ה-caption של ציור נכתבת כ-<figcaption> מתחתיו, עם "איור N: " לפניה.
-figure.sketcode > figcaption {
+figure.sketchbit > figcaption {
   grid-row: 2;
   margin-block-start: 0.5rem;
   text-align: center;
@@ -2265,17 +2265,17 @@ figure.sketcode > figcaption {
   color: var(--gray);
 }
 
-// בלוק עם שלבים (<figure class="sketcode sketcode-stepped">): במקום התיבה שנגללת יש בו את
-// הנגן של Sketcode (div.sketcode-steps), שמקטין את התמונות לרוחב העמוד בעצמו, ומתחתיו את
+// בלוק עם שלבים (<figure class="sketchbit sketchbit-stepped">): במקום התיבה שנגללת יש בו את
+// הנגן של SketchBit (div.sketchbit-steps), שמקטין את התמונות לרוחב העמוד בעצמו, ומתחתיו את
 // הכיתוב. הנגן בתא הראשון של הרשת, כמו התיבה: בלי grid-area הוא היה יורד אל מתחת לכיתוב,
 // כי ההצללה (::before ו-::after, למעלה) כבר תופסת את התא הזה. הסגנונות של הנגן עצמו הם
-// STEPS_CSS של Sketcode, ב-content/sketcode.css (theme/transforms/diagramSteps.ts).
-figure.sketcode > .sketcode-steps {
+// STEPS_CSS של SketchBit, ב-content/sketchbit.css (theme/transforms/diagramSteps.ts).
+figure.sketchbit > .sketchbit-steps {
   grid-area: 1 / 1;
 }
 // הטקסט של כל שלב בגופן של העמוד, ולא ב-system-ui של הנגן, כך שעברית נראית כמו בשאר
 // העמוד. הסלקטור חזק משל הנגן, שמוסיף את הסגנונות שלו לעמוד גם אחרי ה-CSS של האתר.
-figure.sketcode .sketcode-step-text {
+figure.sketchbit .sketchbit-step-text {
   font-family: var(--bodyFont);
   font-size: 0.95rem;
 }
@@ -2284,12 +2284,12 @@ figure.sketcode .sketcode-step-text {
 // הוא גם נדבק אליו ("3BFS / 1"). plaintext ולא direction: ltr: הכיוון נקבע לפי התוכן,
 // שאין בו אות, ולכן משמאל לימין, אבל ה-direction של האלמנט נשאר של הטקסט שסביבו, וכך
 // הרווח שהנגן שם אחרי המספר (margin-inline-end) נשאר בצד של הטקסט.
-figure.sketcode :is(.sketcode-steps-counter, .sketcode-step-number) {
+figure.sketchbit :is(.sketchbit-steps-counter, .sketchbit-step-number) {
   unicode-bidi: plaintext;
 }
 
 // ציור שלא נוצר (הייבוא מדווח עליו בסוף הריצה).
-.sketcode-error {
+.sketchbit-error {
   margin: 1.25rem 0;
   padding: 0.5rem 0.75rem;
   border-inline-start: 3px solid #e45756;
@@ -4377,8 +4377,8 @@ svg[data-icon="messages"] {
   .hd-copy-note,
   .hd-scroll-more,
   .hd-side-arrows,
-  figure.sketcode::before,
-  figure.sketcode::after,
+  figure.sketchbit::before,
+  figure.sketchbit::after,
   .hd-heading-link,
   .page-footer,
   .expand-button {
@@ -4437,7 +4437,7 @@ svg[data-icon="messages"] {
   }
   .table-container,
   .katex-display,
-  figure.sketcode > .sketcode-drawing {
+  figure.sketchbit > .sketchbit-drawing {
     overflow: visible;
   }
   .table-container table {
@@ -4446,11 +4446,11 @@ svg[data-icon="messages"] {
   .table-container :is(th, td) {
     max-width: none;
   }
-  figure.sketcode > .sketcode-drawing > svg {
+  figure.sketchbit > .sketchbit-drawing > svg {
     max-width: 100%;
   }
   // תרשים גבוה מדף (Mermaid או ציור) מוקטן לגובה של דף, כדי שלא ייחתך.
-  :is(code.mermaid, figure.sketcode > .sketcode-drawing) > svg {
+  :is(code.mermaid, figure.sketchbit > .sketchbit-drawing) > svg {
     max-height: 23cm;
     width: auto;
   }
