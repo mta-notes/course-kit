@@ -2337,6 +2337,167 @@ figure.sketchbit :is(.sketchbit-steps-counter, .sketchbit-step-number) {
     fill: var(--dark) !important;
   }
 }
+// הצבעים של התרשימים. הסקריפט של Quartz נותן ל-Mermaid רק חלק מצבעי האתר, ובמצב כהה
+// Mermaid מתעלם מהם וצובע תיבות באפור משלו. לכן הצבעים נקבעים כאן, מהמשתנים של האתר,
+// ומתחלפים איתו. (!important: Mermaid כותב את שלו עם selector של id. צבע שכתוב בתרשים
+// עצמו, ב-style או ב-classDef, חזק גם מזה ונשאר.)
+.mermaid {
+  --mm-text: var(--dark);
+  --mm-box: color-mix(in srgb, var(--secondary) 7%, var(--light));
+  --mm-border: color-mix(in srgb, var(--secondary) 55%, var(--light));
+  --mm-group: color-mix(in srgb, var(--gray) 6%, var(--light));
+  --mm-group-border: color-mix(in srgb, var(--gray) 40%, var(--light));
+  --mm-line: var(--gray);
+
+  // הטקסט שבתיבות. Quartz צובע כל <p>, וזה גובר על הצבע שהוא יורש.
+  & foreignObject :is(p, span, div) {
+    color: var(--mm-text) !important;
+  }
+  & .node > :is(rect, circle, ellipse, polygon, path, .label-container),
+  & .node > g:not(.label) > :is(rect, circle, ellipse, polygon, path) {
+    fill: var(--mm-box) !important;
+    stroke: var(--mm-border) !important;
+  }
+  // נקודת ההתחלה ב-stateDiagram היא נקודה מלאה, ולא תיבה.
+  & .node > .state-start {
+    fill: var(--mm-line) !important;
+    stroke: var(--mm-line) !important;
+  }
+  & .cluster > :is(rect, path, polygon) {
+    fill: var(--mm-group) !important;
+    stroke: var(--mm-group-border) !important;
+  }
+
+  // חצים. חץ שהתרשים צובע בעצמו (linkStyle) נשאר בצבע שלו.
+  & :is(.flowchart-link, .transition, .relation):not([style*="stroke:"]) {
+    stroke: var(--mm-line) !important;
+  }
+  & marker :is(path, circle) {
+    stroke: var(--mm-line);
+  }
+  // ראש חץ מלא. סימן חלול (ירושה ב-classDiagram, ה"הרבה" ב-erDiagram) נשאר חלול.
+  & marker:not(.extension, .aggregation, .lollipop) :is(path, circle):not([fill]) {
+    fill: var(--mm-line);
+  }
+  & marker circle[fill="white"] {
+    fill: var(--light);
+  }
+  // הכיתוב שעל חץ: רקע אטום בצבע העמוד, כדי שהקו לא יעבור דרך המילים. הצל מרחיב את
+  // הרקע בלי לשנות את הגודל ש-Mermaid מדד (padding היה חותך את הטקסט).
+  & .edgeLabel,
+  & .edgeLabel :is(span, .labelBkg) {
+    background-color: transparent !important;
+  }
+  & .edgeLabel foreignObject {
+    overflow: visible;
+  }
+  & .edgeLabel p {
+    color: var(--darkgray) !important;
+    background-color: var(--light) !important;
+    border-radius: 4px;
+    box-shadow: 0 0 0 3px var(--light);
+  }
+
+  // sequenceDiagram
+  & :is(rect.actor, .actor-man circle, .labelBox) {
+    fill: var(--mm-box) !important;
+    stroke: var(--mm-border) !important;
+  }
+  & .note {
+    fill: var(--mm-group) !important;
+    stroke: var(--mm-group-border) !important;
+  }
+  & :is(text.actor, .noteText, .labelText, .loopText, .messageText),
+  & :is(text.actor, .noteText, .labelText, .loopText) > tspan {
+    fill: var(--mm-text) !important;
+  }
+  & .messageText {
+    paint-order: stroke;
+    stroke: var(--light) !important;
+    stroke-width: 5px;
+    stroke-linejoin: round;
+  }
+  & :is(.actor-line, .loopLine) {
+    stroke: var(--mm-group-border) !important;
+  }
+  & :is(.messageLine0, .messageLine1) {
+    stroke: var(--mm-line) !important;
+  }
+
+  // erDiagram
+  & :is(.entityBox, .attributeBoxOdd, .attributeBoxEven) {
+    fill: var(--mm-box) !important;
+    stroke: var(--mm-border) !important;
+  }
+  & .attributeBoxOdd {
+    fill: var(--light) !important;
+  }
+  & .attributeBoxEven {
+    fill: var(--mm-group) !important;
+  }
+  & .entityLabel {
+    fill: var(--mm-text) !important;
+  }
+  & .relationshipLine {
+    stroke: var(--mm-line) !important;
+  }
+  & .relationshipLabelBox {
+    fill: var(--light) !important;
+    opacity: 1 !important;
+  }
+  & .relationshipLabel {
+    fill: var(--darkgray) !important;
+  }
+
+  // timeline
+  & .timeline-node .node-bkg {
+    fill: var(--mm-box) !important;
+    stroke: var(--mm-border) !important;
+  }
+  & .timeline-node line {
+    stroke: var(--mm-border) !important;
+  }
+  & .timeline-node text {
+    fill: var(--mm-text) !important;
+  }
+
+  // gitGraph: צבע לכל ענף, מהפלטה של האתר (Mermaid גזר אותם מצבע האתר, וענף שני יצא שחור).
+  @each $i, $color
+    in (0: "blue", 1: "purple", 2: "green", 3: "orange", 4: "cyan", 5: "red", 6: "yellow", 7: "gray")
+  {
+    & .branchLabelBkg.label#{$i},
+    & .commit#{$i}:not(.commit-merge, .commit-reverse) {
+      fill: var(--hd-#{$color}-text) !important;
+      stroke: var(--hd-#{$color}-text) !important;
+    }
+    & .arrow#{$i} {
+      stroke: var(--hd-#{$color}-text) !important;
+    }
+    & .branch-label#{$i} {
+      fill: var(--hd-button-text) !important;
+    }
+  }
+  // שם של commit: הילה סביב האותיות במקום מלבן, שהיה מכסה את שם הענף שלידו.
+  & .commit-label-bkg {
+    opacity: 0 !important;
+  }
+  & .commit-label {
+    paint-order: stroke;
+    stroke: var(--light) !important;
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+}
+// תיבה שהתרשים צובע בעצמו (style X fill:#d6f5d6) נבחרה לרקע בהיר. במצב כהה הצבע נשאר
+// כגוון שקוף מעל הרקע, והטקסט בהיר כמו בשאר התיבות.
+:root[saved-theme="dark"] .mermaid {
+  --mm-box: color-mix(in srgb, var(--secondary) 13%, var(--light));
+
+  & .node > [style*="fill:"] {
+    fill-opacity: 0.2 !important;
+    filter: saturate(2.2);
+  }
+}
 // Quartz שם את התרשים בתוך <pre>, שהוא LTR (למעלה). התרשים ממורכז.
 pre:has(> code.mermaid),
 pre:has(> .mermaid) {
