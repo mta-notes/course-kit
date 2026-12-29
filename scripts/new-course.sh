@@ -79,4 +79,4 @@ fi
 echo "ומה שנשאר:"
 echo "  לפתוח ב-Obsidian את $target/$notes, לאשר את התוספים של הקהילה (כדי שהתוסף Git יפרסם לבד), ולכתוב"
 echo "  ב-course.ts: אייקון, צבע וטקסטים של עמוד הבית. ב-content/index.md: עמוד הבית"
-echo "  להוסיף את הקורס לרשימה ב-README.md של הבסיס"
+echo "  להוסיף את הקורס ל-readme/courses.json של הבסיס, ולהריץ שם: node scripts/readme-banners.mjs $repo"

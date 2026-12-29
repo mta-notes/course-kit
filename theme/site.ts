@@ -74,7 +74,8 @@ export interface SiteOptions {
    * אופציונלי: האייקון של האתר, בלשונית של הדפדפן ובראש האתר. אחד מאלה:
    *   - שם של אייקון מ-Lucide (https://lucide.dev/icons), בלבן על אריח בצבע
    *     האתר: "chart-column", "cpu", "sigma"
-   *   - נתיב לתמונה בריפו של הקורס: "icon.svg" או "icon.png" (ריבועית)
+   *   - נתיב לתמונה בריפו של הקורס: "icon.svg" או "icon.png" (ריבועית). SVG בפורמט
+   *     של Lucide מצויר בלבן על אריח, כמו אייקון של Lucide (theme/brand.tsx)
    * ברירת מחדל: הנוצה של הבסיס, בצבע האתר.
    */
   icon?: string

@@ -1,0 +1,10 @@
+[
+  { "repo": "algorithms", "tagline": "רדוקציה, תורת הגרפים, מיון טופולוגי ומעגל אוילר" },
+  { "repo": "aws", "tagline": "S3, IAM, Cognito, DynamoDB, Lambda ו-EC2" },
+  { "repo": "computer-architecture", "tagline": "מאלגברה בוליאנית ושערים לוגיים ועד המעבד והמטמון" },
+  { "repo": "deep-learning", "tagline": "מהנוירון של רוזנבלט ועד PyTorch, קונבולוציה ו-ResNets" },
+  { "repo": "java", "tagline": "יסודות השפה, תכנות מונחה עצמים, קולקשנים וג'נריקס" },
+  { "repo": "kaplat", "tagline": "ארכיטקטורת לקוח־שרת, טסטים, לוגים, DevOps ובינה מלאכותית" },
+  { "repo": "patmal", "tagline": "צד השרת של ג'אווה: Maven, Spring ו-Spring Boot" },
+  { "repo": "statistics", "tagline": "הסתברות, שרשראות מרקוב, בדיקת השערות ומבחני טי" }
+]

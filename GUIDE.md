@@ -21,7 +21,7 @@
 
 | קובץ | מה הוא |
 | --- | --- |
-| `course.ts` | ההגדרות היחידות שחובה: שם, ריפו, כתובת, אייקון (`icon`, שם מ-[Lucide](https://lucide.dev/icons) או קובץ), צבע (`color`), והטקסטים של עמוד הבית |
+| `course.ts` | ההגדרות היחידות שחובה: שם, ריפו, כתובת, אייקון (`icon`, שם מ-[Lucide](https://lucide.dev/icons) או קובץ; SVG בפורמט של Lucide מצויר בלבן על אריח בצבע הקורס, כמו ב-`java`), צבע (`color`), והטקסטים של עמוד הבית |
 | `<קורס>-notes/` | הכספת של Obsidian, מקום העריכה של התוכן |
 | `content/` | העמודים, ב-Markdown של Obsidian. `index.md` הוא עמוד הבית ונערך כאן; כל התיקיות נוצרות מהכספת, וכשהכספת בריפו הן לא נשמרות ב-Git |
 | `overrides/` | אופציונלי: `custom.scss`, `config.yaml` (מתמזג מעל `quartz.config.yaml` של הבסיס), `static/`. ההסבר ב-`course-template/overrides/README.md` |
@@ -30,7 +30,7 @@
 | `.github/workflows/deploy.yml` | בכל push ל-main: בונה ומפרסם ב-GitHub Pages, דרך `build-course.yml` של הבסיס |
 | `import.config.mjs` | איפה הכספת, ומה שמיוחד לקורס בייבוא ממנה (למטה) |
 | `scripts/import-notes.mjs` | מייבא את `content/` מהכספת: מושך את הבסיס ומריץ את סקריפט הייבוא המשותף. זהה בכל הקורסים |
-| `README.md` | רק הקישור לאתר |
+| `README.md`, `banner.svg` | באנר וקישור לאתר. נוצרים ב-`scripts/readme-banners.mjs` של הבסיס |
 
 `.theme/`, `quartz/` ו-`public/` נוצרים בבנייה ולא נשמרים ב-Git. אל תערכו אותם: `.theme/` נדרס בכל הרצה.
 
@@ -187,7 +187,7 @@ scripts/new-course.sh mta-notes/<שם> "<שם הקורס>" ../<שם>
 
 1. לפתוח ב-Obsidian את `../<שם>/<שם>-notes`, לאשר את התוספים של הקהילה (כדי שהתוסף Git יפרסם לבד), ולכתוב במבנה שלמעלה (עמודי הדוגמה הם התחלה).
 2. ב-`course.ts`: אייקון, צבע וטקסטים של עמוד הבית. ב-`content/index.md`: עמוד הבית.
-3. בבסיס: להוסיף את הריפו לרשימה ב-`README.md`. לבנייה מחדש כשהבסיס משתנה לא צריך לעשות כלום: הקורס נכנס אליה לבד, כי יש בו `deploy.yml` והאפליקציה מותקנת על כל הריפואים.
+3. בבסיס: להוסיף את הריפו ל-`readme/courses.json` ולהריץ `node scripts/readme-banners.mjs <שם>`. זה מצייר את השורה שלו ב-`README.md` של הבסיס ואת הבאנר ב-README של הקורס (ההסבר ב-`.claude/skills/readme-banners/SKILL.md`). לבנייה מחדש כשהבסיס משתנה לא צריך לעשות כלום: הקורס נכנס אליה לבד, כי יש בו `deploy.yml` והאפליקציה מותקנת על כל הריפואים.
 
 אין ריפו תבנית נפרד ב-GitHub, בכוונה: התבנית נמצאת פעם אחת בבסיס, והבסיס היה מתייחס לריפו תבנית כאל קורס (יש בו `deploy.yml`).
 
@@ -215,6 +215,7 @@ scripts/new-course.sh mta-notes/<שם> "<שם הקורס>" ../<שם>
 | הייבוא של קורס אחד | `import.config.mjs` של הקורס |
 | מה שקורס חדש מקבל | `course-template/` |
 | הטופס של "לדווח על טעות" | `org-defaults/.github/ISSUE_TEMPLATE/report.yml`, ואחר כך להעלות אותו גם ל-`mta-notes/.github` |
+| הבאנרים ב-README של הבסיס ושל הקורסים | `scripts/readme-banners.mjs`, והקורסים והתיאורים שלהם ב-`readme/courses.json` |
 | הלוגו של הארגון ב-GitHub | `org-defaults/logo.svg`, ואחר כך לייצא ממנו את `logo.png` ולהעלות אותו ידנית בהגדרות הארגון (Profile picture) |
 | טולטיפ על אלמנט | `data-tooltip="…"` עליו; העיצוב והסקריפט ב-`theme/components/Tooltip.tsx` ו-`custom.scss` |
 | איך אייקון זז, בריחוף או בהגדרות האתר | "אייקונים שזזים" ב-`theme/custom.scss` (האייקונים עצמם ב-`theme/components/icons.tsx`, ומתי הם זזים ב-`IconMotion.tsx`) |

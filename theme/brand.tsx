@@ -12,7 +12,9 @@
 //   - שם של אייקון מ-Lucide (https://lucide.dev/icons), למשל "chart-column":
 //     מצויר בלבן על אריח בצבע האתר. הבנייה מורידה רק את האייקון הזה, בגרסה
 //     הקבועה שב-LUCIDE_VERSION, ושומרת עותק ב-quartz/.hd-icons/;
-//   - נתיב לתמונה בריפו של הקורס ("icon.svg", "icon.png"): התמונה כמו שהיא.
+//   - נתיב לתמונה בריפו של הקורס ("icon.svg", "icon.png"): התמונה כמו שהיא. SVG בפורמט של
+//     Lucide (viewBox="0 0 24 24" ו-stroke="currentColor" על ה-<svg>) מצויר כמו אייקון של
+//     Lucide: בלבן, על אריח בצבע האתר. כך מציירים לוגו שאין ב-Lucide (java, patmal).
 // בלי icon, הלוגו של הבסיס (הנוצה), צבוע בצבע האתר אם יש color.
 //
 // Quartz רץ מתוך תיקיית quartz/ של הקורס (ראו scripts/build.sh), ולכן הנתיבים כאן
@@ -130,6 +132,18 @@ async function lucide(name: string) {
   return inner.trim()
 }
 
+/** הצורות של SVG שמצויר בפורמט של Lucide. undefined כשזו תמונה רגילה. */
+function lineIcon(svg: string) {
+  const [, root, inner] = /<svg([^>]*)>([\s\S]*)<\/svg>/.exec(svg) ?? []
+  const isLine = root?.includes('viewBox="0 0 24 24"') && root.includes('stroke="currentColor"')
+  return isLine ? inner.trim() : undefined
+}
+
+// 24 יחידות של Lucide, מוגדלות פי 1.5 וממורכזות באריח של 64.
+const onTile = (shapes: string) => `<g transform="translate(14 14) scale(1.5)" fill="none" stroke="#ffffff" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+    ${shapes}
+  </g>`
+
 const IMAGE_TYPES: Record<string, string> = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
@@ -150,6 +164,13 @@ export async function writeBrandIcon(name: string, icon: string | undefined, col
     const file = resolve(COURSE, icon)
     if (!existsSync(file)) throw new Error(`icon ב-course.ts: אין קובץ ${icon} בריפו של הקורס.`)
     const data = readFileSync(file)
+    const line = type === "image/svg+xml" ? lineIcon(data.toString("utf8")) : undefined
+    if (line) {
+      logo = Buffer.from(tile(rgb, onTile(line), name))
+      writeIfChanged(join(STATIC, "logo.svg"), logo)
+      writeIfChanged(join(STATIC, "icon.png"), await raster(logo))
+      return
+    }
     writeIfChanged(join(STATIC, "icon.png"), await raster(data))
     logo =
       type === "image/svg+xml"
@@ -158,11 +179,8 @@ export async function writeBrandIcon(name: string, icon: string | undefined, col
             `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><image href="data:${type};base64,${data.toString("base64")}" width="64" height="64" preserveAspectRatio="xMidYMid meet"/></svg>\n`,
           )
   } else if (icon) {
-    // 24 יחידות של Lucide, מוגדלות פי 1.5 וממורכזות באריח של 64.
     const shapes = `<!-- ${icon} מ-Lucide v${LUCIDE_VERSION}, ISC License -->
-  <g transform="translate(14 14) scale(1.5)" fill="none" stroke="#ffffff" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
-    ${await lucide(icon)}
-  </g>`
+  ${onTile(await lucide(icon))}`
     logo = Buffer.from(tile(rgb, shapes, name))
   } else {
     logo = Buffer.from(tile(rgb, QUILL, name))
