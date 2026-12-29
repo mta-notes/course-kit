@@ -215,6 +215,7 @@ scripts/new-course.sh mta-notes/<שם> "<שם הקורס>" ../<שם>
 | הייבוא של קורס אחד | `import.config.mjs` של הקורס |
 | מה שקורס חדש מקבל | `course-template/` |
 | הטופס של "לדווח על טעות" | `org-defaults/.github/ISSUE_TEMPLATE/report.yml`, ואחר כך להעלות אותו גם ל-`mta-notes/.github` |
+| הלוגו של הארגון ב-GitHub | `org-defaults/logo.svg`, ואחר כך לייצא ממנו את `logo.png` ולהעלות אותו ידנית בהגדרות הארגון (Profile picture) |
 | טולטיפ על אלמנט | `data-tooltip="…"` עליו; העיצוב והסקריפט ב-`theme/components/Tooltip.tsx` ו-`custom.scss` |
 | איך אייקון זז, בריחוף או בהגדרות האתר | "אייקונים שזזים" ב-`theme/custom.scss` (האייקונים עצמם ב-`theme/components/icons.tsx`, ומתי הם זזים ב-`IconMotion.tsx`) |
 | הגדרות האתר (מראה, גודל טקסט ועוד) | `theme/components/SiteSettings.tsx`, ומה שכל הגדרה עושה ב-`custom.scss` ("הגדרות האתר") |
