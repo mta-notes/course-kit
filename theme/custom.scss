@@ -2287,6 +2287,17 @@ figure.sketchbit .sketchbit-step-text {
 figure.sketchbit :is(.sketchbit-steps-counter, .sketchbit-step-number) {
   unicode-bidi: plaintext;
 }
+// בתצוגה מקדימה, של קישור (popover) ושל החיפוש: רק השלב הראשון, עד שהנגן נטען גם שם (ואם
+// הוא לא נטען), ולא כל השלבים זה מתחת לזה. את הגלילה שלה הסקריפט מתקן בעצמו
+// (diagramSteps.ts), ולכן בלי התיקון של הדפדפן, שיש רק בחלק מהם.
+:is(.popover-inner, .search .preview-container) {
+  &:has(.sketchbit-steps) {
+    overflow-anchor: none;
+  }
+  .sketchbit-steps:not([data-live]) .sketchbit-step:not(:first-child) {
+    display: none;
+  }
+}
 
 // ציור שלא נוצר (הייבוא מדווח עליו בסוף הריצה).
 .sketchbit-error {

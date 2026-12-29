@@ -26,8 +26,14 @@
 // הרכיב לא מציג כלום, ו-theme/site.ts מציב אותו פעם אחת. הוא נשען על מה שהתוסף בונה
 // (.results-container, .result-card, .preview-container, .preview-inner, ‏fetchData של
 // Quartz): אם עדכון של התוסף משנה את זה, מתקנים כאן.
+//
+// אחרי כל תצוגה מקדימה חדשה נשלח PREVIEW_EVENT, ובו box (.preview-container) ו-mark (הסימון
+// שגוללים אליו, אם יש): theme/transforms/diagramSteps.ts מפעיל בה את הציורים עם השלבים.
 
 import type { QuartzComponent, QuartzComponentConstructor } from "../../quartz/components/types"
+
+/** נשלח על document אחרי שתצוגה מקדימה חדשה סומנה. */
+export const PREVIEW_EVENT = "hd-search-preview"
 
 export default (() => {
   const Component: QuartzComponent = () => null
@@ -266,11 +272,14 @@ if (!window.__hdSearch) {
     following?.disconnect()
     following = null
   }
+  // סימון בשלב של ציור שעוד לא מוצג (עד שהנגן נטען רואים רק את הראשון): המקום של הציור.
+  const hasPlace = (element) => element?.getClientRects().length > 0
+  const placeOf = (mark) => [mark, mark?.closest(".sketchbit-steps")].find(hasPlace)
   function follow(container, inner, mark) {
     stopFollowing()
     const place = () => {
       if (!mark.isConnected) return stopFollowing()
-      const top = mark.getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop
+      const top = (placeOf(mark) ?? mark).getBoundingClientRect().top - container.getBoundingClientRect().top + container.scrollTop
       container.scrollTop = Math.max(0, top - container.clientHeight / 3)
     }
     // התוסף גולל בתמונה הבאה (requestAnimationFrame), אל המילה הארוכה ביותר. הבקשה שלנו
@@ -280,9 +289,10 @@ if (!window.__hdSearch) {
     following.observe(inner)
   }
 
+  // מחזיר את הסימון שגוללים אליו, אם יש.
   function rewritePreview(container) {
     const inner = container.querySelector(".preview-inner")
-    if (!inner) return stopFollowing()
+    if (!inner) return void stopFollowing()
     const query = queryOf(container)
     if (!query) return
     const before = collect(inner)
@@ -294,10 +304,10 @@ if (!window.__hdSearch) {
     const marks = wrap(collect(inner).nodes, found.spans)
     // גוללים אל הסימון הראשון מהמקום שנמצא והלאה שמוצג בעמוד: לא בתוך משהו מוסתר, כמו
     // "בעמוד הזה" שבראש העמוד, שמוצג רק בטלפון.
-    const shown = (mark) => mark?.getClientRects().length > 0
     const from = found.spans.findIndex(([start]) => start >= found.at)
-    const target = marks.slice(from).find(shown) ?? marks.find(shown)
+    const target = marks.slice(from).find(placeOf) ?? marks.find(placeOf)
     if (target) follow(container, inner, target)
+    return target
   }
 
   // ---------------------------------------------------------------- חיבור
@@ -320,7 +330,10 @@ if (!window.__hdSearch) {
     if (preview && !watched.has(preview))
       for (const type of ["wheel", "touchstart", "pointerdown"])
         preview.addEventListener(type, stopFollowing, { passive: true })
-    watch(preview, rewritePreview)
+    watch(preview, (box) => {
+      const mark = rewritePreview(box)
+      document.dispatchEvent(new CustomEvent("${PREVIEW_EVENT}", { detail: { box, mark } }))
+    })
   }
   document.addEventListener("nav", () => {
     for (const layout of document.querySelectorAll(".search-layout")) {
